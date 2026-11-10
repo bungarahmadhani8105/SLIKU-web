@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SLIKU - Aplikasi Simulasi Tabungan & Perencanaan Finansial",
-  description: "Simulasikan target tabungan impian, bunga majemuk, dan estimasi waktu pencapaian finansial Anda secara cerdas, akurat, dan mudah bersama SLIKU.",
+  title: "SLIKU - Sistem Informasi Kesehatan Usaha Mikro | Paspor SLIKU",
+  description:
+    "Kenali kesehatan usahamu lewat Paspor SLIKU. Catat uang masuk & keluar dengan mudah, rapi, dan terpercaya untuk kesiapan perbankan UMKM. Gratis dan bukan layanan pinjol.",
 };
 
 export default function RootLayout({
@@ -25,9 +26,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth dark`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-black text-white selection:bg-yellow-400 selection:text-black">
+      <body className="min-h-full flex flex-col bg-[#071E2B] text-white selection:bg-[#B4BD62] selection:text-[#0D3245]">
         {children}
       </body>
     </html>
