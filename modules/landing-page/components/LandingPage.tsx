@@ -1,34 +1,33 @@
 import React from "react";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
-import { WhySection } from "./WhySection";
-import { HowItWorksSection } from "./HowItWorksSection";
-import { PassportPreviewSection } from "./PassportPreviewSection";
-import { FinalCtaSection } from "./FinalCtaSection";
+import { FeaturesSection } from "./FeaturesSection";
+import { WorkflowSection } from "./WorkflowSection";
+import { WhySlikuSection } from "./WhySlikuSection";
+import { FooterSection } from "./FooterSection";
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#071E2B] flex flex-col justify-center items-center">
-      {/* MOBILE-FIRST CONTAINER */}
-      <div className="w-full max-w-md bg-[#0D3245] min-h-screen shadow-2xl flex flex-col relative overflow-hidden">
-        {/* TOP NAVBAR */}
-        <Navbar variant="dark" />
+    <div className="min-h-screen bg-[#0D3243] text-white flex flex-col font-sans selection:bg-[#B4BD62] selection:text-[#0D3243]">
+      {/* HEADER NAVIGATION */}
+      <Navbar />
 
-        {/* HERO SECTION */}
+      <main className="flex-1">
+        {/* HERO SECTION WITH HEADLINE, CTA & 3D CIKU MASCOT */}
         <HeroSection />
 
-        {/* KENAPA SLIKU SECTION */}
-        <WhySection />
+        {/* 4 CORE FEATURES (MATCHING LANDSCAPE MOCKUP) */}
+        <FeaturesSection />
 
-        {/* CARA KERJANYA SECTION */}
-        <HowItWorksSection />
+        {/* 3-STEP FLOATING WORKFLOW (FROM WIREFRAME) */}
+        <WorkflowSection />
 
-        {/* PASPOR PREVIEW SECTION */}
-        <PassportPreviewSection />
+        {/* BENTO GRID: ANTI-PINJOL, FREE, PERMISSION-BASED DATA */}
+        <WhySlikuSection />
+      </main>
 
-        {/* FINAL CTA & FOOTER SECTION */}
-        <FinalCtaSection />
-      </div>
+      {/* FOOTER & TRUST STRIP */}
+      <FooterSection />
     </div>
   );
 }
