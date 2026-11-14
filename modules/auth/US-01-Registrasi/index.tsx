@@ -82,7 +82,7 @@ export default function RegisterForm() {
             </p>
 
             <Link
-              href="/login"
+              href="/dashboard"
               className="min-h-[48px] px-8 py-3.5 rounded-full text-base font-bold bg-[#0D3243] text-white hover:bg-[#092230] active:scale-95 transition-all shadow-md inline-flex items-center justify-center gap-2"
             >
               <span>Mulai Menggunakan SLIKU</span>
