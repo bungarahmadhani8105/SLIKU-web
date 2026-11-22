@@ -83,6 +83,15 @@ export default function RegisterForm() {
 
             <Link
               href="/dashboard"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  localStorage.removeItem('sliku_logged_out');
+                  localStorage.setItem(
+                    'sliku_session_token',
+                    'demo-jwt-token-sliku'
+                  );
+                }
+              }}
               className="min-h-[48px] px-8 py-3.5 rounded-full text-base font-bold bg-[#0D3243] text-white hover:bg-[#092230] active:scale-95 transition-all shadow-md inline-flex items-center justify-center gap-2"
             >
               <span>Mulai Menggunakan SLIKU</span>

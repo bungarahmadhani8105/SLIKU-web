@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { LogoutModal, clearUserSession } from '../../us-04-logout';
 
 export type DashboardMenuKey =
   | 'beranda'
@@ -27,6 +28,7 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const router = useRouter();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const menuItems: {
     key: DashboardMenuKey;
@@ -134,11 +136,15 @@ export function Sidebar({
     },
   ];
 
-  const handleLogout = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('sliku_session_token');
-    }
-    router.push('/login');
+  const handleOpenLogoutModal = () => {
+    onCloseMobile();
+    setIsLogoutModalOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
+    clearUserSession();
+    setIsLogoutModalOpen(false);
+    router.replace('/login');
   };
 
   const sidebarContent = (
@@ -280,9 +286,10 @@ export function Sidebar({
           </button>
         </div>
 
+        {/* Tombol Keluar -> Buka Modal Konfirmasi US-04 */}
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={handleOpenLogoutModal}
           className="w-full flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition cursor-pointer"
         >
           <svg
@@ -319,6 +326,13 @@ export function Sidebar({
           <div className="relative z-10">{sidebarContent}</div>
         </div>
       )}
+
+      {/* Modal Konfirmasi Logout (US-04) */}
+      <LogoutModal
+        isOpen={isLogoutModalOpen}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setIsLogoutModalOpen(false)}
+      />
     </>
   );
 }

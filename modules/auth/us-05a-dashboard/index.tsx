@@ -1,15 +1,43 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Sidebar, DashboardMenuKey } from './components/Sidebar';
 import { DashboardHome } from './components/DashboardHome';
 
 export default function DashboardModule() {
+  const router = useRouter();
   const [activeMenu, setActiveMenu] = useState<DashboardMenuKey>('beranda');
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [storeName, setStoreName] = useState('Warung Maju');
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const isLoggedOut = localStorage.getItem('sliku_logged_out') === 'true';
+    if (isLoggedOut) {
+      router.replace('/login');
+      return;
+    }
+
+    const savedRaw = localStorage.getItem('sliku_business_profile');
+    if (savedRaw) {
+      try {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed?.nama_usaha) {
+          setStoreName(parsed.nama_usaha);
+        }
+      } catch {
+        // Abaikan
+      }
+    }
+
+    setIsCheckingSession(false);
+  }, [router]);
 
   const handleNavigateMenu = (
     menu: DashboardMenuKey,
@@ -21,23 +49,37 @@ export default function DashboardModule() {
       return;
     }
 
-    const defaultLabels: Record<Exclude<DashboardMenuKey, 'beranda'>, string> =
-      {
-        'daily-closing': 'US-09: Daily Closing',
-        'profil-usaha': 'US-05B: Profil Usaha',
-        riwayat: 'Riwayat Transaksi',
-        'credit-scoring': 'Credit Scoring UMKM',
-      };
+    if (menu === 'profil-usaha') {
+      router.push('/profil-usaha');
+      return;
+    }
+
+    const defaultLabels: Record<
+      Exclude<DashboardMenuKey, 'beranda' | 'profil-usaha'>,
+      string
+    > = {
+      'daily-closing': 'US-09: Daily Closing',
+      riwayat: 'Riwayat Transaksi',
+      'credit-scoring': 'Credit Scoring UMKM',
+    };
 
     setPendingFeatureModal(featureTitle || defaultLabels[menu]);
   };
+
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF8EF] text-[#0B3844] text-sm font-semibold">
+        Memeriksa sesi masuk...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-[#FAF8EF]">
       <Sidebar
         activeMenu={activeMenu}
         onSelectMenu={(menu) => handleNavigateMenu(menu)}
-        storeName="Warung Maju"
+        storeName={storeName}
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />

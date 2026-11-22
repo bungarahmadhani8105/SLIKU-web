@@ -96,7 +96,8 @@ export function LoginForm() {
                 return;
             }
 
-            // Simpan token sesi dummy dan arahkan ke Dashboard
+            // Reset status logout, simpan token sesi dummy, dan arahkan ke Dashboard
+            localStorage.removeItem('sliku_logged_out');
             localStorage.setItem('sliku_session_token', 'demo-jwt-token-sliku');
             router.push('/dashboard');
         }, 400);

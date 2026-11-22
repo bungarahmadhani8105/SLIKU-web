@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIKU - Profil & Konfirmasi Keluar</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            sliku: {
+              dark: '#0A2D39',
+              darker: '#062029',
+              cream: '#FAF8EF',
+              modalBg: '#FDF9E2',
+              sage: '#9AC798',
+              sageLight: '#D8F1C4',
+              text: '#0F2E38',
+              muted: '#4A5F66',
+              border: '#D6D3C4',
+            }
+          },
+          boxShadow: {
+            'modal': '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8EF;
+      color: #0F2E38;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen relative overflow-x-hidden">
+
+  <!-- ==================== BACKGROUND HALAMAN PROFIL ==================== -->
+  <div class="max-w-7xl mx-auto px-6 sm:px-10 py-8">
+    
+    <!-- Header Halaman -->
+    <header class="flex items-center justify-between mb-8">
+      <h1 class="text-3xl font-extrabold text-sliku-dark tracking-tight">Profil</h1>
+      
+      <!-- Logo SLIKU Kanan Atas -->
+      <div class="flex items-center gap-2 text-sliku-dark">
+        <div class="w-11 h-11 rounded-xl border-2 border-sliku-dark flex items-center justify-center">
+          <span class="font-extrabold text-2xl tracking-tighter">S</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grid Utama 3 Kolom -->
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+      <!-- KOLOM 1: Kartu Profil Pengguna & Daftar Menu -->
+      <div class="space-y-6">
+        <!-- Kartu Info User -->
+        <div class="border border-sliku-border rounded-2xl p-6 flex items-center gap-5 bg-white/40">
+          <!-- Avatar Inisial BS -->
+          <div class="w-20 h-20 rounded-full bg-sliku-sageLight flex items-center justify-center shrink-0">
+            <span class="text-xl font-extrabold text-sliku-dark">BS</span>
+          </div>
+
+          <!-- Detail User -->
+          <div>
+            <h2 class="text-xl font-bold text-sliku-dark">Bu Siti</h2>
+            <p class="text-sm font-medium text-sliku-muted mt-0.5">0812 3456 7890</p>
+            <span class="inline-block mt-2.5 bg-sliku-sageLight/80 text-sliku-dark text-xs font-semibold px-3.5 py-1 rounded-full">
+              Akun terverifikasi
+            </span>
+          </div>
+        </div>
+
+        <!-- Daftar Menu Kiri -->
+        <div class="border border-sliku-border rounded-2xl overflow-hidden divide-y divide-sliku-border bg-white/40">
+          <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-black/5 transition">
+            <i data-lucide="briefcase" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Data usaha</span>
+          </a>
+
+          <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-black/5 transition">
+            <i data-lucide="lock" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Persetujuan berbagi data</span>
+          </a>
+
+          <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-black/5 transition">
+            <i data-lucide="shield" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Kebijakan privasi</span>
+          </a>
+
+          <a href="#" class="flex items-center gap-4 px-6 py-4 hover:bg-black/5 transition">
+            <i data-lucide="help-circle" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Bantuan</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- KOLOM 2: Kartu Pintasan Data Usaha -->
+      <div>
+        <a href="#" class="border border-sliku-border rounded-2xl px-6 py-5 flex items-center justify-between bg-white/40 hover:bg-black/5 transition">
+          <div class="flex items-center gap-4">
+            <i data-lucide="briefcase" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Data usaha</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-sliku-dark"></i>
+        </a>
+      </div>
+
+      <!-- KOLOM 3: Kartu Menu Pengaturan & Keamanan -->
+      <div class="border border-sliku-border rounded-2xl overflow-hidden divide-y divide-sliku-border bg-white/40">
+        <a href="#" class="flex items-center justify-between px-6 py-5 hover:bg-black/5 transition">
+          <div class="flex items-center gap-4">
+            <i data-lucide="lock" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Persetujuan</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-sliku-dark"></i>
+        </a>
+
+        <a href="#" class="flex items-center justify-between px-6 py-5 hover:bg-black/5 transition">
+          <div class="flex items-center gap-4">
+            <i data-lucide="shield" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Kebijakan privasi</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-sliku-dark"></i>
+        </a>
+
+        <a href="#" class="flex items-center justify-between px-6 py-5 hover:bg-black/5 transition">
+          <div class="flex items-center gap-4">
+            <i data-lucide="help-circle" class="w-5 h-5 text-sliku-dark"></i>
+            <span class="text-base font-medium text-sliku-dark">Bantuan</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-sliku-dark"></i>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- Tombol Trigger Buka Modal Lagi (jika modal ditutup) -->
+    <div class="mt-8 flex justify-end">
+      <button onclick="openLogoutModal()" class="inline-flex items-center gap-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-5 py-2.5 rounded-xl transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Keluar dari Akun</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL OVERLAY: KELUAR DARI SLIKU? ==================== -->
+  <div id="logoutModal" class="fixed inset-0 z-50 bg-[#1B2B2D]/75 backdrop-blur-[1px] flex items-center justify-center p-4 transition-opacity duration-200">
+    
+    <!-- Kotak Dialog Modal -->
+    <div class="bg-sliku-modalBg w-full max-w-[440px] rounded-[28px] px-8 py-9 shadow-modal text-center relative animate-fadeIn">
+      
+      <!-- Ilustrasi Maskot Tupai SLIKU -->
+      <div class="w-24 h-24 mx-auto mb-5 rounded-xl bg-[#EAE8E4] flex items-center justify-center overflow-hidden shadow-inner">
+        <!-- Ganti src dengan path gambar maskot tupai kamu (misal: /assets/tupai-acorn.png) -->
+        <img 
+          src="https://placehold.co/120x120/EAE8E4/0A2D39?text=Tupai+SLIKU" 
+          alt="Maskot Tupai SLIKU" 
+          class="w-full h-full object-contain"
+        />
+      </div>
+
+      <!-- Judul Modal -->
+      <h2 class="text-2xl font-extrabold text-sliku-dark tracking-tight">
+        Keluar dari SLIKU?
+      </h2>
+
+      <!-- Subteks -->
+      <p class="text-[15px] text-sliku-muted leading-relaxed mt-2.5 mb-7 max-w-[300px] mx-auto">
+        Datamu tetap tersimpan aman. Kamu bisa masuk lagi kapan saja.
+      </p>
+
+      <!-- Tombol Aksi -->
+      <div class="space-y-3">
+        <!-- Tombol Ya, Logout -->
+        <button 
+          onclick="confirmLogout()" 
+          class="w-full bg-sliku-dark hover:bg-sliku-darker text-white font-semibold text-[15px] py-3.5 px-6 rounded-xl transition shadow-sm"
+        >
+          Ya, Logout
+        </button>
+
+        <!-- Tombol Batal -->
+        <button 
+          onclick="closeLogoutModal()" 
+          class="w-full bg-transparent hover:bg-black/5 text-sliku-dark font-semibold text-[15px] py-3.5 px-6 rounded-xl border border-sliku-dark transition"
+        >
+          Batal
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    lucide.createIcons();
+
+    const modal = document.getElementById('logoutModal');
+
+    function closeLogoutModal() {
+      modal.classList.add('hidden');
+    }
+
+    function openLogoutModal() {
+      modal.classList.remove('hidden');
+    }
+
+    function confirmLogout() {
+      alert('Berhasil keluar dari SLIKU!');
+      // Di Next.js, ganti dengan router.push('/login')
+    }
+  </script>
+</body>
+</html>
