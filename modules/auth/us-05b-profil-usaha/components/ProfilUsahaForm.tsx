@@ -182,16 +182,15 @@ export function ProfilUsahaForm({
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('sliku_business_profile', JSON.stringify(payload));
-        localStorage.setItem('sliku_profile_complete', 'true');
       }
 
       onStoreNameUpdated(payload.nama_usaha);
       setIsSaving(false);
       setIsSuccessSaved(true);
 
-      // Tampilkan notifikasi sukses lalu arahkan ke Dashboard sesuai User Flow & AC
+      // Lanjutkan ke tahap 2 onboarding: US-06 Tujuan Penggunaan
       setTimeout(() => {
-        router.push('/dashboard');
+        router.push('/tujuan-penggunaan');
       }, 1100);
     }, 500);
   };
@@ -419,7 +418,7 @@ export function ProfilUsahaForm({
                 ✓
               </span>
               <span>
-                Profil Usaha Berhasil Disimpan! Mengalihkan kembali ke Dashboard...
+                Profil Usaha Berhasil Disimpan! Melanjutkan ke Tujuan Penggunaan...
               </span>
             </div>
           )}
