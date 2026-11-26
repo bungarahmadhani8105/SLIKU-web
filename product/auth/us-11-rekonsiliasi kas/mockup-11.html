@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Konfirmasi Rekonsiliasi Kas</title>
+    <style>
+        :root {
+            --sidebar-bg: #0f4c54;
+            --sidebar-active: #397c76;
+            --page-bg: #f4f7f2;
+            --card-bg: #ffffff;
+            --accent-teal: #115e63;
+            --mint-soft: #e6f4ea;
+            --mint-border: #bfe3cb;
+            --sky-soft: #e8f3f4;
+            --text-main: #123942;
+            --text-muted: #5c757b;
+            --border-light: #dfeae8;
+            --success-green: #2c8a4b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f3f7f1 0%, #eaf3ef 50%, #f6f8f3 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 225px;
+            min-width: 225px;
+            background: linear-gradient(180deg, #11535b 0%, #0b3c43 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::after {
+            content: "";
+            position: absolute;
+            bottom: -40px;
+            left: -30px;
+            width: 220px;
+            height: 180px;
+            background: radial-gradient(circle at 30% 70%, rgba(154, 206, 150, 0.28), transparent 70%);
+            pointer-events: none;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 8px 28px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+
+        .brand svg {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s ease;
+        }
+
+        .nav-item a:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-item.active a {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-top: 20px;
+        }
+
+        .user-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .user-meta {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .user-meta strong {
+            display: block;
+            font-weight: 600;
+        }
+
+        .user-meta span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 36px;
+            border-bottom: 1px solid rgba(18, 57, 66, 0.08);
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(6px);
+        }
+
+        .topbar-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-teal);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-teal);
+        }
+
+        .notif-btn {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--accent-teal);
+            display: grid;
+            place-items: center;
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 0;
+            right: 1px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e0533c;
+        }
+
+        .content-wrapper {
+            padding: 24px 36px 40px;
+            max-width: 1120px;
+            width: 100%;
+            position: relative;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .breadcrumb strong {
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--accent-teal);
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .mascot-badge {
+            background: linear-gradient(135deg, #67d3df, #359fb0);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(53, 159, 176, 0.25);
+            white-space: nowrap;
+        }
+
+        /* Main Card */
+        .reconcile-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(18, 57, 66, 0.06);
+            border: 1px solid #e8efed;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .check-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #3aa35c;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .status-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .status-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: #f2f8f8;
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid #e2efef;
+        }
+
+        .summary-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 14px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid #e5eeec;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .metric-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #e6f4ef;
+            color: var(--accent-teal);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .metric-text span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .metric-text strong {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Calculation Row */
+        .calc-bar {
+            background: #f8fbfa;
+            border: 1px solid #e6efed;
+            border-radius: 16px;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .calc-col {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .calc-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e8f2f1;
+            color: var(--accent-teal);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .calc-col small {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .calc-col strong {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .calc-formula {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .selisih-col {
+            text-align: center;
+            border-left: 1px solid #dce8e6;
+            border-right: 1px solid #dce8e6;
+            padding: 0 36px;
+        }
+
+        .selisih-col small {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .selisih-col strong {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--success-green);
+        }
+
+        .match-badge {
+            background: var(--mint-soft);
+            border: 1px solid var(--mint-border);
+            color: var(--success-green);
+            padding: 10px 22px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .match-badge small {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .match-badge strong {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* Proof Section */
+        .proof-box {
+            border: 1px solid #e4ecea;
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .proof-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .receipt-thumb {
+            width: 78px;
+            height: 56px;
+            border-radius: 8px;
+            background: #f5f5f5;
+            border: 1px solid #dcdcdc;
+            padding: 6px;
+            font-size: 8px;
+            line-height: 1.25;
+            color: #333;
+            font-family: monospace;
+            overflow: hidden;
+        }
+
+        .proof-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .proof-file {
+            font-size: 13px;
+            color: var(--accent-teal);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .proof-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .v2-pill {
+            background: var(--mint-soft);
+            color: var(--success-green);
+            border: 1px solid var(--mint-border);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            border: 1px solid #c6d8d5;
+            color: var(--accent-teal);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover {
+            background: #f4f9f8;
+        }
+
+        /* Footer Actions */
+        .actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--accent-teal);
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(17, 94, 99, 0.22);
+        }
+
+        .btn-primary:hover {
+            background: #0c474b;
+        }
+
+        @media (max-width: 960px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .selisih-col {
+                border: none;
+                padding: 0;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                padding: 16px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-wrapper,
+            .topbar {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M18 6C13.5 6 10 9.5 10 14C10 16.5 11.2 18.8 13 20.3C11.2 21.8 10 24 10 26.5C10 29.5 12.2 31 15 31C16.8 31 18 30 18 28.5C18 30 19.2 31 21 31C23.8 31 26 29.5 26 26.5C26 24 24.8 21.8 23 20.3C24.8 18.8 26 16.5 26 14C26 9.5 22.5 6 18 6Z"
+                        stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+                    <path d="M18 11V25M14 15L18 11L22 15" stroke="#8CE0D0" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span>SLIKU</span>
+            </div>
+
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#">🏠 Beranda</a></li>
+                <li class="nav-item active"><a href="#">📅 Daily Closing</a></li>
+                <li class="nav-item"><a href="#">🏪 Profil Usaha</a></li>
+                <li class="nav-item"><a href="#">🕒 Riwayat</a></li>
+                <li class="nav-item"><a href="#">📈 Credit Scoring</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-box">
+                <div class="avatar">👤</div>
+                <div class="user-meta">
+                    <strong>Warung Maju ⌄</strong>
+                    <span>UMKM</span>
+                </div>
+            </div>
+            <a href="#" class="logout-btn">↪ Keluar</a>
+        </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-title">Konfirmasi Rekonsiliasi Kas</div>
+            <div class="topbar-right">
+                <button class="notif-btn" aria-label="Notifikasi">
+                    🔔
+                    <span class="notif-dot"></span>
+                </button>
+                <span>Warung Maju ⌄</span>
+            </div>
+        </header>
+
+        <main class="content-wrapper">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="#">🏠 Beranda</a>
+                <span>&gt;</span>
+                <a href="#">Daily Closing</a>
+                <span>&gt;</span>
+                <strong>Konfirmasi Rekonsiliasi</strong>
+            </nav>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Rekapitulasi Daily Closing</h1>
+                    <p class="page-subtitle">Pastikan data berikut sudah sesuai sebelum disimpan secara final.</p>
+                </div>
+                <div class="mascot-badge">👍 Siap Dikunci</div>
+            </div>
+
+            <section class="reconcile-card">
+                <div class="status-header">
+                    <div class="check-circle">✓</div>
+                    <div>
+                        <h2>Saldo Sesuai (Match)</h2>
+                        <p>Perhitungan sesuai dengan kas aktual. Data siap untuk dikunci.</p>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-label">🧾 Ringkasan Angka</div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">👛</div>
+                            <div class="metric-text">
+                                <span>Kas Awal</span>
+                                <strong>Rp 100.000</strong>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">📈</div>
+                            <div class="metric-text">
+                                <span>Pemasukan</span>
+                                <strong>Rp 850.000</strong>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">📥</div>
+                            <div class="metric-text">
+                                <span>Pengeluaran</span>
+                                <strong>Rp 200.000</strong>
+                            </div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-icon">🖼️</div>
+                            <div class="metric-text">
+                                <span>Kas Akhir Aktual</span>
+                                <strong>Rp 750.000</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-bar">
+                    <div class="calc-col">
+                        <div class="calc-icon">⚖️</div>
+                        <div>
+                            <small>Saldo Teoritis</small>
+                            <strong>Rp 750.000</strong>
+                            <div class="calc-formula">(Kas Awal + Pemasukan) – Pengeluaran = 100.000 + 850.000 – 200.000
+                                = 750.000</div>
+                        </div>
+                    </div>
+
+                    <div class="selisih-col">
+                        <small>Selisih Kas</small>
+                        <strong>Rp 0</strong>
+                    </div>
+
+                    <div class="match-badge">
+                        <span>✓</span>
+                        <div>
+                            <small>Status</small>
+                            <strong>Match</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="proof-box">
+                    <div class="proof-left">
+                        <div class="receipt-thumb">
+                            <strong>TOKO MAJU</strong><br />
+                            Beras 10.000<br />
+                            Gula 10.000<br />
+                            Total: Rp20.000<br />
+                            22/11/2026
+                        </div>
+                        <div>
+                            <div class="proof-title">Bukti Nota</div>
+                            <div class="proof-file">nota-belanja.jpg</div>
+                            <div class="proof-meta">2.4 MB • 22/11/2026, 17:24</div>
+                        </div>
+                        <span class="v2-pill">✓ V2 • Dengan Bukti</span>
+                    </div>
+
+                    <button type="button" class="btn-outline"
+                        onclick="alert('Membuka detail bukti nota: nota-belanja.jpg')">
+                        👁 Lihat Detail
+                    </button>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" class="btn-outline">✎ Ubah Data</button>
+                    <button type="button" class="btn-outline">← Kembali</button>
+                    <button type="button" class="btn-primary"
+                        onclick="alert('Data Daily Closing berhasil dikunci dan disimpan secara final!')">
+                        🔒 Kunci &amp; Simpan Final →
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+
+</html>
