@@ -20,6 +20,7 @@ interface DailyClosingRecord {
     kas_akhir_aktual: number;
     selisih: number;
     catatan: string | null;
+    confidence_level?: 'V1' | 'V2' | 'V3' | 'V4';
     created_at: string;
 }
 
@@ -115,6 +116,7 @@ export function DailyClosingForm({
                     kas_akhir_aktual: outcome.kasAkhirAktual,
                     selisih: outcome.selisih,
                     catatan: noteText.trim() ? noteText.trim() : null,
+                    confidence_level: 'V1',
                     created_at: now.toISOString(),
                 };
 
@@ -485,6 +487,22 @@ export function DailyClosingForm({
                             <span>
                                 Jika terdapat selisih, kamu dapat menambahkan catatan sebelum menyimpan.
                             </span>
+                        </div>
+
+                        {/* Pintasan ke US-10: Unggah Bukti & Simulasi OCR */}
+                        <div className="mt-5 rounded-2xl bg-[#EFF4E3] border border-[#DCE3CE] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-[#0B3844]">
+                                <span className="text-base shrink-0">🧾</span>
+                                <span>
+                                    Punya foto nota transaksi? Lampirkan melalui simulasi OCR untuk menaikkan Data Confidence menjadi <strong>V2</strong>.
+                                </span>
+                            </div>
+                            <Link
+                                href="/daily-closing/unggah-bukti"
+                                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border border-[#0B3844]/40 bg-white hover:bg-[#FAF8EF] text-[#0B3844] text-xs font-bold transition shrink-0 whitespace-nowrap"
+                            >
+                                <span>Unggah Foto Nota ›</span>
+                            </Link>
                         </div>
                     </div>
 
