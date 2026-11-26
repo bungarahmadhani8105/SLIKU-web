@@ -49,16 +49,20 @@ export default function DashboardModule() {
       return;
     }
 
+    if (menu === 'daily-closing') {
+      router.push('/daily-closing');
+      return;
+    }
+
     if (menu === 'profil-usaha') {
       router.push('/profil-usaha');
       return;
     }
 
     const defaultLabels: Record<
-      Exclude<DashboardMenuKey, 'beranda' | 'profil-usaha'>,
+      Exclude<DashboardMenuKey, 'beranda' | 'daily-closing' | 'profil-usaha'>,
       string
     > = {
-      'daily-closing': 'US-09: Daily Closing',
       riwayat: 'Riwayat Transaksi',
       'credit-scoring': 'Credit Scoring UMKM',
     };
