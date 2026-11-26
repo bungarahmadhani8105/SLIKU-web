@@ -1,9 +1,21 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+
+const subscribeNoop = () => () => {};
+
+function readEditModeFlag(): boolean {
+    if (typeof window === 'undefined') return false;
+    return window.location.search.includes('mode=edit');
+}
+
+function readClosingsRaw(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('sliku_daily_closings');
+}
 
 interface DailyClosingFormProps {
     onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -21,6 +33,7 @@ interface DailyClosingRecord {
     selisih: number;
     catatan: string | null;
     confidence_level?: 'V1' | 'V2' | 'V3' | 'V4';
+    closing_status?: 'DRAFT' | 'CLOSED';
     created_at: string;
 }
 
@@ -44,15 +57,37 @@ export function DailyClosingForm({
     const router = useRouter();
 
     const [storeName, setStoreName] = useState('Warung Maju');
-    const [kasAwal, setKasAwal] = useState('');
-    const [pemasukan, setPemasukan] = useState('');
-    const [pengeluaran, setPengeluaran] = useState('');
-    const [kasAkhirAktual, setKasAkhirAktual] = useState('');
+    const isEditMode = useSyncExternalStore(subscribeNoop, readEditModeFlag, () => false);
+    const rawClosings = useSyncExternalStore(subscribeNoop, readClosingsRaw, () => null);
+
+    const draftToEdit = useMemo<DailyClosingRecord | null>(() => {
+        if (!isEditMode || !rawClosings) return null;
+        try {
+            const parsed: unknown = JSON.parse(rawClosings);
+            if (!Array.isArray(parsed) || parsed.length === 0) return null;
+            const first = parsed[0] as DailyClosingRecord;
+            if (first && first.closing_status !== 'CLOSED') return first;
+            return null;
+        } catch {
+            return null;
+        }
+    }, [isEditMode, rawClosings]);
+
+    const [kasAwalDraft, setKasAwalDraft] = useState<string | null>(null);
+    const [pemasukanDraft, setPemasukanDraft] = useState<string | null>(null);
+    const [pengeluaranDraft, setPengeluaranDraft] = useState<string | null>(null);
+    const [kasAkhirAktualDraft, setKasAkhirAktualDraft] = useState<string | null>(null);
+
+    const kasAwal = kasAwalDraft !== null ? kasAwalDraft : (draftToEdit ? String(draftToEdit.kas_awal) : '');
+    const pemasukan = pemasukanDraft !== null ? pemasukanDraft : (draftToEdit ? String(draftToEdit.pemasukan) : '');
+    const pengeluaran = pengeluaranDraft !== null ? pengeluaranDraft : (draftToEdit ? String(draftToEdit.pengeluaran) : '');
+    const kasAkhirAktual = kasAkhirAktualDraft !== null ? kasAkhirAktualDraft : (draftToEdit ? String(draftToEdit.kas_akhir_aktual) : '');
 
     const [nonDigitAlert, setNonDigitAlert] = useState('');
     const [formError, setFormError] = useState('');
     const [calculation, setCalculation] = useState<CalculationOutcome | null>(null);
-    const [catatanSelisih, setCatatanSelisih] = useState('');
+    const [catatanSelisihDraft, setCatatanSelisihDraft] = useState<string | null>(null);
+    const catatanSelisih = catatanSelisihDraft !== null ? catatanSelisihDraft : (draftToEdit?.catatan || '');
     const [isSaving, setIsSaving] = useState(false);
     const [successBanner, setSuccessBanner] = useState('');
     const [showNotifPopover, setShowNotifPopover] = useState(false);
@@ -72,7 +107,7 @@ export function DailyClosingForm({
 
     const handleNumericInput = (
         rawValue: string,
-        setter: React.Dispatch<React.SetStateAction<string>>
+        setter: React.Dispatch<React.SetStateAction<string | null>>
     ) => {
         const hasNonDigit = /[^\d.]/.test(rawValue);
         if (hasNonDigit) {
@@ -106,36 +141,57 @@ export function DailyClosingForm({
                 }
 
                 const now = new Date();
-                const newRecord: DailyClosingRecord = {
-                    id: `dc-${Date.now()}`,
-                    user_id: 'umkm-warung-maju',
-                    tanggal_pencatatan: now.toISOString().split('T')[0],
-                    kas_awal: Number(kasAwal),
-                    pemasukan: Number(pemasukan),
-                    pengeluaran: Number(pengeluaran),
-                    kas_akhir_aktual: outcome.kasAkhirAktual,
-                    selisih: outcome.selisih,
-                    catatan: noteText.trim() ? noteText.trim() : null,
-                    confidence_level: 'V1',
-                    created_at: now.toISOString(),
-                };
+                if (draftToEdit) {
+                    const updatedList = list.map((item) =>
+                        item.id === draftToEdit.id
+                            ? {
+                                  ...item,
+                                  kas_awal: Number(kasAwal),
+                                  pemasukan: Number(pemasukan),
+                                  pengeluaran: Number(pengeluaran),
+                                  kas_akhir_aktual: outcome.kasAkhirAktual,
+                                  selisih: outcome.selisih,
+                                  catatan: noteText.trim() ? noteText.trim() : null,
+                              }
+                            : item
+                    );
+                    localStorage.setItem(
+                        'sliku_daily_closings',
+                        JSON.stringify(updatedList)
+                    );
+                } else {
+                    const newRecord: DailyClosingRecord = {
+                        id: `dc-${Date.now()}`,
+                        user_id: 'umkm-warung-maju',
+                        tanggal_pencatatan: now.toISOString().split('T')[0],
+                        kas_awal: Number(kasAwal),
+                        pemasukan: Number(pemasukan),
+                        pengeluaran: Number(pengeluaran),
+                        kas_akhir_aktual: outcome.kasAkhirAktual,
+                        selisih: outcome.selisih,
+                        catatan: noteText.trim() ? noteText.trim() : null,
+                        confidence_level: 'V1',
+                        closing_status: 'DRAFT',
+                        created_at: now.toISOString(),
+                    };
 
-                localStorage.setItem(
-                    'sliku_daily_closings',
-                    JSON.stringify([newRecord, ...list])
-                );
+                    localStorage.setItem(
+                        'sliku_daily_closings',
+                        JSON.stringify([newRecord, ...list])
+                    );
+                }
             }
 
             setIsSaving(false);
             setSuccessBanner(
                 outcome.isBalance
-                    ? 'Saldo Balance / Sesuai — Rekap Daily Closing berhasil disimpan!'
-                    : 'Rekap Daily Closing dengan catatan selisih berhasil disimpan!'
+                    ? 'Saldo Balance / Sesuai — Melanjutkan ke konfirmasi rekonsiliasi...'
+                    : 'Rekap Daily Closing disimpan — Melanjutkan ke konfirmasi rekonsiliasi...'
             );
 
             setTimeout(() => {
-                router.push('/dashboard');
-            }, 1200);
+                router.push('/daily-closing/konfirmasi-rekonsiliasi');
+            }, 1000);
         }, 400);
     };
 
@@ -185,7 +241,7 @@ export function DailyClosingForm({
             label: 'Kas Awal',
             subtitle: 'Saldo kas sebelum mulai berjualan',
             value: kasAwal,
-            setter: setKasAwal,
+            setter: setKasAwalDraft,
             icon: '🪙',
         },
         {
@@ -193,7 +249,7 @@ export function DailyClosingForm({
             label: 'Pemasukan',
             subtitle: 'Total penjualan tunai dan QRIS hari ini',
             value: pemasukan,
-            setter: setPemasukan,
+            setter: setPemasukanDraft,
             icon: '🛒',
         },
         {
@@ -201,7 +257,7 @@ export function DailyClosingForm({
             label: 'Pengeluaran',
             subtitle: 'Total uang yang keluar hari ini',
             value: pengeluaran,
-            setter: setPengeluaran,
+            setter: setPengeluaranDraft,
             icon: '🧾',
         },
         {
@@ -209,7 +265,7 @@ export function DailyClosingForm({
             label: 'Kas Akhir Aktual',
             subtitle: 'Uang fisik dan saldo rekening saat tutup',
             value: kasAkhirAktual,
-            setter: setKasAkhirAktual,
+            setter: setKasAkhirAktualDraft,
             icon: '👛',
         },
     ];
@@ -470,7 +526,7 @@ export function DailyClosingForm({
                                             id="catatan-selisih"
                                             rows={2}
                                             value={catatanSelisih}
-                                            onChange={(e) => setCatatanSelisih(e.target.value)}
+                                            onChange={(e) => setCatatanSelisihDraft(e.target.value)}
                                             placeholder="Contoh: Selisih kembalian tunai atau biaya parkir kurir..."
                                             className="w-full rounded-xl border border-[#DCE0D8] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#10343E] outline-none focus:border-[#0B3844]"
                                         />

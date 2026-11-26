@@ -446,11 +446,11 @@ export function UploadReceiptOcr({
         setSaveFeedback({
           type: 'v2',
           message:
-            'Bukti berhasil disimpan. Data Confidence meningkat menjadi V2 (Dengan Bukti).',
+            'Bukti berhasil disimpan. Data Confidence meningkat menjadi V2 (Dengan Bukti). Mengarahkan ke konfirmasi rekonsiliasi...',
         });
 
         setTimeout(() => {
-          router.push('/dashboard');
+          router.push('/daily-closing/konfirmasi-rekonsiliasi');
         }, 1200);
       } catch {
         setIsSaving(false);
@@ -466,10 +466,10 @@ export function UploadReceiptOcr({
     setSaveFeedback({
       type: 'v1',
       message:
-        'Melanjutkan pencatatan tanpa bukti. Data Confidence tetap berada pada level V1 (Catatan Mandiri).',
+        'Melanjutkan pencatatan tanpa bukti. Data Confidence tetap berada pada level V1 (Catatan Mandiri). Mengarahkan ke konfirmasi rekonsiliasi...',
     });
     setTimeout(() => {
-      router.push('/dashboard');
+      router.push('/daily-closing/konfirmasi-rekonsiliasi');
     }, 1000);
   };
 
