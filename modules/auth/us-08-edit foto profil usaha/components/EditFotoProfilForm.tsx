@@ -4,6 +4,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import {
+    fileToProfileLogoDataUrl,
+    readUserProfile,
+    saveUserProfile,
+} from '../../../../shared/utils/profileStorage';
 
 interface EditFotoProfilFormProps {
     onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -53,29 +58,33 @@ export function EditFotoProfilForm({
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
+        const syncedProfile = readUserProfile();
+        setStoreName(syncedProfile.storeName);
+        onStoreNameUpdated(syncedProfile.storeName);
+
         const savedRaw = localStorage.getItem('sliku_business_profile');
-        if (!savedRaw) return;
-        try {
-            const parsed = JSON.parse(savedRaw);
-            if (parsed?.nama_usaha) {
-                setStoreName(parsed.nama_usaha);
-                onStoreNameUpdated(parsed.nama_usaha);
+        let fileName = 'logo-warung.jpg';
+        let fileSize = '1,4 MB';
+        if (savedRaw) {
+            try {
+                const parsed = JSON.parse(savedRaw);
+                if (parsed?.logo_file_name) fileName = parsed.logo_file_name;
+                if (parsed?.logo_file_size) fileSize = parsed.logo_file_size;
+            } catch {
+                // Abaikan jika JSON tidak valid
             }
-            if (typeof parsed?.logo_url === 'string') {
-                if (parsed.logo_url) {
-                    setLogoState({
-                        logo_url: parsed.logo_url,
-                        file_name: parsed.logo_file_name || 'logo-warung.jpg',
-                        file_size: parsed.logo_file_size || '1,4 MB',
-                    });
-                    setHasCustomImage(true);
-                } else {
-                    setLogoState({ logo_url: null, file_name: '', file_size: '' });
-                    setHasCustomImage(false);
-                }
-            }
-        } catch {
-            // Abaikan jika JSON tidak valid
+        }
+
+        if (syncedProfile.logoUrl) {
+            setLogoState({
+                logo_url: syncedProfile.logoUrl,
+                file_name: fileName,
+                file_size: fileSize,
+            });
+            setHasCustomImage(true);
+        } else {
+            setLogoState({ logo_url: null, file_name: '', file_size: '' });
+            setHasCustomImage(false);
         }
     }, [onStoreNameUpdated]);
 
@@ -88,7 +97,7 @@ export function EditFotoProfilForm({
         if (!isSaving) fileInputRef.current?.click();
     };
 
-    const handleSelectPhoto = (file: File | undefined) => {
+    const handleSelectPhoto = async (file: File | undefined) => {
         if (!file) return;
         setErrorMessage('');
         const lowerName = file.name.toLowerCase();
@@ -101,14 +110,20 @@ export function EditFotoProfilForm({
             return;
         }
 
-        setLogoState({
-            logo_url: URL.createObjectURL(file),
-            file_name: file.name,
-            file_size: formatFileSize(file.size),
-        });
-        setHasCustomImage(true);
-        setStatusFeedback('Foto / Logo Berhasil Diubah.');
-        if (fileInputRef.current) fileInputRef.current.value = '';
+        try {
+            const dataUrl = await fileToProfileLogoDataUrl(file);
+            setLogoState({
+                logo_url: dataUrl,
+                file_name: file.name,
+                file_size: formatFileSize(file.size),
+            });
+            setHasCustomImage(true);
+            setStatusFeedback('Foto / Logo Berhasil Diubah.');
+        } catch {
+            setErrorMessage('Gagal membaca file foto. Silakan coba lagi.');
+        } finally {
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
     };
 
     const handleDeletePhoto = () => {
@@ -126,22 +141,16 @@ export function EditFotoProfilForm({
         setIsSaving(true);
 
         setTimeout(() => {
-            if (typeof window !== 'undefined') {
-                const savedRaw = localStorage.getItem('sliku_business_profile');
-                let nextProfile: Record<string, unknown> = { nama_usaha: storeName };
-                if (savedRaw) {
-                    try {
-                        nextProfile = { ...JSON.parse(savedRaw), nama_usaha: storeName };
-                    } catch {
-                        // Gunakan default
-                    }
+            saveUserProfile(
+                {
+                    storeName,
+                    logoUrl: logoState.logo_url,
+                },
+                {
+                    logo_file_name: logoState.file_name || null,
+                    logo_file_size: logoState.file_size || null,
                 }
-                nextProfile.logo_url = logoState.logo_url;
-                nextProfile.logo_file_name = logoState.file_name || null;
-                nextProfile.logo_file_size = logoState.file_size || null;
-                nextProfile.updated_at = new Date().toISOString();
-                localStorage.setItem('sliku_business_profile', JSON.stringify(nextProfile));
-            }
+            );
             setIsSaving(false);
             router.push('/profil-usaha');
         }, 350);
@@ -239,7 +248,7 @@ export function EditFotoProfilForm({
                         ref={fileInputRef}
                         type="file"
                         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                        onChange={(e) => handleSelectPhoto(e.target.files?.[0])}
+                        onChange={(e) => void handleSelectPhoto(e.target.files?.[0])}
                         className="hidden"
                     />
 

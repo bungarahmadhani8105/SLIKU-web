@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LogoutModal, clearUserSession } from '../../us-04-logout';
+import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
+import { DEFAULT_STORE_NAME } from '../../../../shared/utils/profileStorage';
 
 export type DashboardMenuKey =
   | 'beranda'
@@ -15,7 +17,8 @@ export type DashboardMenuKey =
 interface SidebarProps {
   activeMenu: DashboardMenuKey;
   onSelectMenu: (menu: DashboardMenuKey) => void;
-  storeName: string;
+  storeName?: string;
+  logoUrl?: string | null;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -24,11 +27,16 @@ export function Sidebar({
   activeMenu,
   onSelectMenu,
   storeName,
+  logoUrl,
   isMobileOpen,
   onCloseMobile,
 }: SidebarProps) {
   const router = useRouter();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const syncedProfile = useUserProfile();
+  const displayStoreName =
+    syncedProfile.storeName || storeName || DEFAULT_STORE_NAME;
+  const displayLogoUrl = syncedProfile.logoUrl ?? logoUrl ?? null;
 
   const menuItems: {
     key: DashboardMenuKey;
@@ -251,23 +259,31 @@ export function Sidebar({
             className="w-full flex items-center justify-between text-left group cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-[#0B3844] shrink-0">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+              <div className="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-[#0B3844] shrink-0 overflow-hidden">
+                {displayLogoUrl ? (
+                  <img
+                    src={displayLogoUrl}
+                    alt={`Logo ${displayStoreName}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                )}
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white leading-tight truncate">
-                  {storeName}
+                  {displayStoreName}
                 </p>
                 <p className="text-xs text-white/60 mt-0.5">UMKM</p>
               </div>

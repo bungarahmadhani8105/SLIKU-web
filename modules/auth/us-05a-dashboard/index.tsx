@@ -4,12 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar, DashboardMenuKey } from './components/Sidebar';
 import { DashboardHome } from './components/DashboardHome';
+import { useUserProfile } from '../../../shared/hooks/useUserProfile';
 
 export default function DashboardModule() {
   const router = useRouter();
   const [activeMenu, setActiveMenu] = useState<DashboardMenuKey>('beranda');
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [storeName, setStoreName] = useState('Warung Maju');
+  const profile = useUserProfile();
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
@@ -22,18 +23,6 @@ export default function DashboardModule() {
     if (isLoggedOut) {
       router.replace('/login');
       return;
-    }
-
-    const savedRaw = localStorage.getItem('sliku_business_profile');
-    if (savedRaw) {
-      try {
-        const parsed = JSON.parse(savedRaw);
-        if (parsed?.nama_usaha) {
-          setStoreName(parsed.nama_usaha);
-        }
-      } catch {
-        // Abaikan
-      }
     }
 
     setIsCheckingSession(false);
@@ -83,7 +72,8 @@ export default function DashboardModule() {
       <Sidebar
         activeMenu={activeMenu}
         onSelectMenu={(menu) => handleNavigateMenu(menu)}
-        storeName={storeName}
+        storeName={profile.storeName}
+        logoUrl={profile.logoUrl}
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { DashboardMenuKey } from './Sidebar';
+import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 
 interface DashboardHomeProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -40,6 +41,7 @@ export function DashboardHome({
     'minggu-ini' | 'minggu-lalu'
   >('minggu-ini');
   const [showNotifPopover, setShowNotifPopover] = useState(false);
+  const profile = useUserProfile();
 
   const bars = WEEKLY_BARS[activityFilter];
 
@@ -132,7 +134,7 @@ export function DashboardHome({
             }
             className="flex items-center gap-2 text-sm font-semibold text-[#0B3844] hover:opacity-80 transition cursor-pointer"
           >
-            <span>Warung Maju</span>
+            <span>{profile.storeName}</span>
             <svg
               className="w-4 h-4"
               fill="none"
@@ -169,7 +171,7 @@ export function DashboardHome({
         <div className="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between">
           <div className="z-10 max-w-xl">
             <h2 className="text-3xl md:text-[34px] font-extrabold text-[#0B3844] tracking-tight">
-              Selamat pagi, Bu Rina!
+              Selamat pagi, {profile.ownerName}!
             </h2>
             <p className="text-[#5A7178] text-base mt-2 font-medium">
               Yuk, pantau perkembangan usahamu hari ini.

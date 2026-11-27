@@ -4,6 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import {
+  DEFAULT_OWNER_NAME,
+  fileToProfileLogoDataUrl,
+  readUserProfile,
+  saveUserProfile,
+} from '../../../../shared/utils/profileStorage';
 
 interface EditProfilUsahaFormProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -40,6 +46,10 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
 
+const MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_LOGO_MIME_TYPES = ['image/jpeg', 'image/png'];
+const ALLOWED_LOGO_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
+
 const LAMA_USAHA_OPTIONS = [
   'Kurang dari 1 tahun',
   '1 - 2 tahun',
@@ -53,7 +63,11 @@ export function EditProfilUsahaForm({
 }: EditProfilUsahaFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [namaPemilik, setNamaPemilik] = useState(DEFAULT_OWNER_NAME);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState('');
   const [namaUsaha, setNamaUsaha] = useState(DEFAULT_PROFILE.nama_usaha);
   const [alamatUsaha, setAlamatUsaha] = useState(DEFAULT_PROFILE.alamat_usaha);
   const [lokasiUsaha, setLokasiUsaha] = useState(DEFAULT_PROFILE.lokasi_usaha);
@@ -87,11 +101,16 @@ export function EditProfilUsahaForm({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    const syncedProfile = readUserProfile();
+    setNamaPemilik(syncedProfile.ownerName);
+    setLogoUrl(syncedProfile.logoUrl);
+
     const savedRaw = localStorage.getItem('sliku_business_profile');
     if (savedRaw) {
       try {
         const parsed: Partial<StoredBusinessProfile> = JSON.parse(savedRaw);
         if (parsed.nama_usaha) setNamaUsaha(parsed.nama_usaha);
+        else setNamaUsaha(syncedProfile.storeName);
         if (parsed.alamat_usaha) setAlamatUsaha(parsed.alamat_usaha);
         if (parsed.lokasi_usaha) setLokasiUsaha(parsed.lokasi_usaha);
         if (parsed.lama_usaha) setLamaUsaha(parsed.lama_usaha);
@@ -108,8 +127,10 @@ export function EditProfilUsahaForm({
           });
         }
       } catch {
-        // Pertahankan nilai default jika JSON rusak
+        setNamaUsaha(syncedProfile.storeName);
       }
+    } else {
+      setNamaUsaha(syncedProfile.storeName);
     }
   }, []);
 
@@ -143,6 +164,39 @@ export function EditProfilUsahaForm({
     if (formError) setFormError('');
   };
 
+  const handleLogoChange = async (file: File | undefined) => {
+    if (!file) return;
+    setLogoError('');
+
+    const lowerName = file.name.toLowerCase();
+    const hasValidExt = ALLOWED_LOGO_EXTENSIONS.some((ext) =>
+      lowerName.endsWith(ext)
+    );
+    const hasValidMime = ALLOWED_LOGO_MIME_TYPES.includes(file.type);
+
+    if ((!hasValidExt && !hasValidMime) || file.size > MAX_LOGO_SIZE_BYTES) {
+      setLogoError('Format foto harus JPG/PNG dan maksimal 2MB');
+      if (logoInputRef.current) logoInputRef.current.value = '';
+      return;
+    }
+
+    try {
+      const dataUrl = await fileToProfileLogoDataUrl(file);
+      setLogoUrl(dataUrl);
+      if (formError) setFormError('');
+    } catch {
+      setLogoError('Gagal memproses gambar. Silakan coba lagi.');
+    } finally {
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveLogo = () => {
+    setLogoUrl(null);
+    setLogoError('');
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
@@ -162,8 +216,8 @@ export function EditProfilUsahaForm({
       return;
     }
 
-    if (fileError) {
-      setFormError(fileError);
+    if (fileError || logoError) {
+      setFormError(fileError || logoError);
       return;
     }
 
@@ -178,8 +232,9 @@ export function EditProfilUsahaForm({
 
     setIsSaving(true);
 
-    // Simulasi operasi UPDATE pada tabel business_profiles
+    // Simulasi operasi UPDATE pada tabel business_profiles & sinkronisasi localStorage
     setTimeout(() => {
+      const resolvedOwnerName = namaPemilik.trim() || DEFAULT_OWNER_NAME;
       const updatedPayload: StoredBusinessProfile = {
         nama_usaha: namaUsaha.trim(),
         alamat_usaha: alamatUsaha.trim(),
@@ -193,12 +248,14 @@ export function EditProfilUsahaForm({
         updated_at: new Date().toISOString(),
       };
 
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(
-          'sliku_business_profile',
-          JSON.stringify(updatedPayload)
-        );
-      }
+      saveUserProfile(
+        {
+          ownerName: resolvedOwnerName,
+          storeName: updatedPayload.nama_usaha,
+          logoUrl,
+        },
+        updatedPayload as unknown as Record<string, unknown>
+      );
 
       onStoreNameUpdated(updatedPayload.nama_usaha);
       setIsSaving(false);
@@ -461,6 +518,95 @@ export function EditProfilUsahaForm({
                 </div>
 
                 <div className="space-y-5">
+                  {/* Foto Profil / Logo Usaha */}
+                  <div>
+                    <label className="block text-sm font-bold text-[#0B3844] mb-2">
+                      Foto Profil / Logo Usaha
+                    </label>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                      onChange={(e) => void handleLogoChange(e.target.files?.[0])}
+                      className="hidden"
+                    />
+                    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#DCE0D8] bg-[#FBFBF8] p-3.5">
+                      <div className="w-14 h-14 rounded-full bg-[#FBF1D3] border-2 border-[#E5DEC9] flex items-center justify-center overflow-hidden shrink-0 text-[#0B3844]">
+                        {logoUrl ? (
+                          <img
+                            src={logoUrl}
+                            alt={`Logo ${namaUsaha.trim() || 'Usaha'}`}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <svg
+                            className="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                            <path d="M2 7h20" />
+                          </svg>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => logoInputRef.current?.click()}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#CBD3CC] bg-white hover:bg-[#F4F6F0] text-[#0B3844] text-xs font-bold transition cursor-pointer"
+                          >
+                            <span>{logoUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
+                          </button>
+                          {logoUrl && (
+                            <button
+                              type="button"
+                              onClick={handleRemoveLogo}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#F2C6C1] bg-white hover:bg-[#FDE8E5] text-[#B93829] text-xs font-bold transition cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#5A7178] mt-1.5">
+                          Format JPG atau PNG • Maks. 2 MB
+                        </p>
+                      </div>
+                    </div>
+                    {logoError && (
+                      <p className="mt-1.5 text-xs font-semibold text-[#B93829]">
+                        ⚠️ {logoError}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Nama Pemilik / Sapaan */}
+                  <div>
+                    <label
+                      htmlFor="edit-nama-pemilik"
+                      className="block text-sm font-bold text-[#0B3844] mb-2"
+                    >
+                      Nama Pemilik / Sapaan
+                    </label>
+                    <input
+                      id="edit-nama-pemilik"
+                      type="text"
+                      value={namaPemilik}
+                      onChange={(e) => {
+                        setNamaPemilik(e.target.value);
+                        if (formError) setFormError('');
+                      }}
+                      placeholder="Contoh: Bu Rina"
+                      className="w-full rounded-2xl border border-[#DCE0D8] bg-white px-4 py-3 text-sm text-[#10343E] outline-none transition-all focus:border-[#0B3844] focus:ring-2 focus:ring-[#0B3844]/10"
+                    />
+                  </div>
+
                   {/* Nama Usaha * */}
                   <div>
                     <label

@@ -7,11 +7,16 @@ import {
   DashboardMenuKey,
 } from '../us-05a-dashboard/components/Sidebar';
 import { ProfilUsahaForm } from './components/ProfilUsahaForm';
+import { useUserProfile } from '../../../shared/hooks/useUserProfile';
 
 export default function ProfilUsahaModule() {
   const router = useRouter();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [storeName, setStoreName] = useState('Warung Maju');
+  const profile = useUserProfile();
+  const [storeNameOverride, setStoreNameOverride] = useState<string | null>(
+    null
+  );
+  const storeName = storeNameOverride ?? profile.storeName;
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
@@ -24,18 +29,6 @@ export default function ProfilUsahaModule() {
     if (isLoggedOut) {
       router.replace('/login');
       return;
-    }
-
-    const savedRaw = localStorage.getItem('sliku_business_profile');
-    if (savedRaw) {
-      try {
-        const parsed = JSON.parse(savedRaw);
-        if (parsed?.nama_usaha) {
-          setStoreName(parsed.nama_usaha);
-        }
-      } catch {
-        // Abaikan
-      }
     }
 
     setIsCheckingSession(false);
@@ -81,6 +74,7 @@ export default function ProfilUsahaModule() {
         activeMenu="profil-usaha"
         onSelectMenu={(menu) => handleNavigateMenu(menu)}
         storeName={storeName}
+        logoUrl={profile.logoUrl}
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />
@@ -88,7 +82,7 @@ export default function ProfilUsahaModule() {
       <ProfilUsahaForm
         onNavigateMenu={handleNavigateMenu}
         onOpenMobileSidebar={() => setIsMobileOpen(true)}
-        onStoreNameUpdated={(updatedName) => setStoreName(updatedName)}
+        onStoreNameUpdated={(updatedName) => setStoreNameOverride(updatedName)}
       />
 
       {pendingFeatureModal && (
