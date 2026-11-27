@@ -149,4 +149,3 @@ export function LoginForm() {
                             <img
                                 src="/images/ciku-login.png"
                                 alt="Maskot Ciku SLIKU menggunakan laptop"
-                                onError={(e) => 
