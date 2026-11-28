@@ -1,18 +1,17 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
 import { AccountInfoCard } from '../../us-07-edit profil usaha/components/EditProfilUsahaForm';
 import { TujuanPenggunaanPanel } from '../../us-06-tujuan usaha/components/TujuanPenggunaanForm';
+import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import {
   DEFAULT_USER_PROFILE,
   DRAFT_TUJUAN_SESSION_KEY,
   JenisDokumenLegalitas,
-  SlikuUserProfile,
   TujuanOptionId,
-  readUserProfile,
   saveUserProfile,
 } from '../../../../shared/utils/profileStorage';
 
@@ -24,6 +23,11 @@ interface ProfilUsahaFormProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
   onOpenMobileSidebar: () => void;
   onRequestLogout: () => void;
+}
+
+interface SelectedDocFile {
+  name: string;
+  sizeLabel: string;
 }
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -38,6 +42,13 @@ const COMPACT_NAV_ITEMS: { key: DashboardMenuKey; label: string }[] = [
   { key: 'credit-scoring', label: 'Credit Scoring' },
 ];
 
+const subscribeNoop = () => () => {};
+
+function readSessionGoalsRaw(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(DRAFT_TUJUAN_SESSION_KEY);
+}
+
 export function ProfilUsahaForm({
   initialTab = 'profil-akun',
   autoFocusTarget = null,
@@ -49,30 +60,32 @@ export function ProfilUsahaForm({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const accountDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  const [activeTab, setActiveTab] = useState<ProfilUsahaTabKey>(initialTab);
-  const [savedSnapshot, setSavedSnapshot] =
-    useState<SlikuUserProfile>(DEFAULT_USER_PROFILE);
-
-  // Tab 1 state (Profil & Akun)
-  const [storeName, setStoreName] = useState(DEFAULT_USER_PROFILE.storeName);
-  const [ownerName, setOwnerName] = useState(DEFAULT_USER_PROFILE.ownerName);
-  const [email, setEmail] = useState(DEFAULT_USER_PROFILE.email);
-  const [phone, setPhone] = useState(DEFAULT_USER_PROFILE.phone);
-  const [logoUrl, setLogoUrl] = useState<string | null>(
-    DEFAULT_USER_PROFILE.logoUrl
+  const savedProfile = useUserProfile();
+  const sessionGoalsRaw = useSyncExternalStore(
+    subscribeNoop,
+    readSessionGoalsRaw,
+    () => null
   );
-  const [isVerified, setIsVerified] = useState(DEFAULT_USER_PROFILE.isVerified);
-  const [updatedAt, setUpdatedAt] = useState<string | undefined>(undefined);
 
-  const [jenisDokumen, setJenisDokumen] = useState<JenisDokumenLegalitas>('NIB');
-  const [nomorLegalitas, setNomorLegalitas] = useState('');
-  const [selectedFile, setSelectedFile] = useState<{
-    name: string;
-    sizeLabel: string;
-  } | null>(null);
+  const [activeTab, setActiveTab] = useState<ProfilUsahaTabKey>(initialTab);
 
-  // Tab 2 state (Tujuan Penggunaan - dipertahankan selama sesi navigasi antar tab)
-  const [draftGoals, setDraftGoals] = useState<TujuanOptionId[]>([]);
+  // Nullable draft overrides for Tab 1 (fallback to savedProfile when null)
+  const [logoUrlDraft, setLogoUrlDraft] = useState<string | null | undefined>(
+    undefined
+  );
+  const [jenisDokumenDraft, setJenisDokumenDraft] =
+    useState<JenisDokumenLegalitas | null>(null);
+  const [nomorLegalitasDraft, setNomorLegalitasDraft] = useState<string | null>(
+    null
+  );
+  const [selectedFileDraft, setSelectedFileDraft] = useState<
+    SelectedDocFile | null | undefined
+  >(undefined);
+
+  // Draft for Tab 2 (preserved across tab switches)
+  const [draftGoalsOverride, setDraftGoalsOverride] = useState<
+    TujuanOptionId[] | null
+  >(null);
 
   // UI state
   const [isDragging, setIsDragging] = useState(false);
@@ -85,49 +98,38 @@ export function ProfilUsahaForm({
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
 
-  // Sinkronisasi tab awal jika prop berubah
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+  const storeName = savedProfile.storeName;
+  const ownerName = savedProfile.ownerName;
+  const email = savedProfile.email;
+  const phone = savedProfile.phone;
+  const isVerified = savedProfile.isVerified;
+  const updatedAt = savedProfile.updatedAt;
 
-  // Muat data tersimpan dari localStorage saat mount (client-only -> bebas hydration error)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const loaded = readUserProfile();
-    setSavedSnapshot(loaded);
-    setStoreName(loaded.storeName);
-    setOwnerName(loaded.ownerName);
-    setEmail(loaded.email);
-    setPhone(loaded.phone);
-    setLogoUrl(loaded.logoUrl);
-    setIsVerified(loaded.isVerified);
-    setUpdatedAt(loaded.updatedAt);
-    setJenisDokumen(loaded.jenisDokumen);
-    setNomorLegalitas(loaded.nomorLegalitas);
-    setSelectedFile(
-      loaded.dokumenNama
-        ? {
-            name: loaded.dokumenNama,
-            sizeLabel: loaded.dokumenUkuran || 'Tersimpan',
-          }
-        : null
-    );
-
-    // Muat pilihan sementara tujuan penggunaan jika ada di sessionStorage
-    const sessionDraftRaw = sessionStorage.getItem(DRAFT_TUJUAN_SESSION_KEY);
-    if (sessionDraftRaw) {
-      try {
-        const parsedDraft = JSON.parse(sessionDraftRaw);
-        if (Array.isArray(parsedDraft)) {
-          setDraftGoals(parsedDraft as TujuanOptionId[]);
-          return;
-        }
-      } catch {
-        // Abaikan jika JSON session tidak valid
+  const logoUrl =
+    logoUrlDraft !== undefined ? logoUrlDraft : savedProfile.logoUrl;
+  const jenisDokumen = jenisDokumenDraft ?? savedProfile.jenisDokumen;
+  const nomorLegalitas = nomorLegalitasDraft ?? savedProfile.nomorLegalitas;
+  const savedFileObj: SelectedDocFile | null = savedProfile.dokumenNama
+    ? {
+        name: savedProfile.dokumenNama,
+        sizeLabel: savedProfile.dokumenUkuran || 'Tersimpan',
       }
+    : null;
+  const selectedFile =
+    selectedFileDraft !== undefined ? selectedFileDraft : savedFileObj;
+
+  const parsedSessionGoals: TujuanOptionId[] | null = (() => {
+    if (!sessionGoalsRaw) return null;
+    try {
+      const parsed = JSON.parse(sessionGoalsRaw);
+      return Array.isArray(parsed) ? (parsed as TujuanOptionId[]) : null;
+    } catch {
+      return null;
     }
-    setDraftGoals(loaded.tujuanPenggunaan);
-  }, []);
+  })();
+
+  const draftGoals =
+    draftGoalsOverride ?? parsedSessionGoals ?? savedProfile.tujuanPenggunaan;
 
   // Tutup dropdown menu akun saat klik di luar
   useEffect(() => {
@@ -180,7 +182,7 @@ export function ProfilUsahaForm({
       return;
     }
 
-    setSelectedFile({
+    setSelectedFileDraft({
       name: file.name,
       sizeLabel: formatFileSize(file.size),
     });
@@ -197,7 +199,7 @@ export function ProfilUsahaForm({
   };
 
   const handleRemoveFile = () => {
-    setSelectedFile(null);
+    setSelectedFileDraft(null);
     setFileError('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -210,42 +212,19 @@ export function ProfilUsahaForm({
     email?: string;
     phone?: string;
   }) => {
-    const updated = saveUserProfile(patch);
-    setSavedSnapshot(updated);
-    setStoreName(updated.storeName);
-    setOwnerName(updated.ownerName);
-    setEmail(updated.email);
-    setPhone(updated.phone);
-    setUpdatedAt(updated.updatedAt);
+    saveUserProfile(patch);
   };
 
   const handleSaveLogoImmediately = (nextLogoUrl: string | null) => {
-    const updated = saveUserProfile({ logoUrl: nextLogoUrl });
-    setSavedSnapshot(updated);
-    setLogoUrl(updated.logoUrl);
-    setUpdatedAt(updated.updatedAt);
+    saveUserProfile({ logoUrl: nextLogoUrl });
+    setLogoUrlDraft(undefined);
   };
 
   const handleCancelTab1 = () => {
-    const latestSaved = readUserProfile();
-    setSavedSnapshot(latestSaved);
-    setStoreName(latestSaved.storeName);
-    setOwnerName(latestSaved.ownerName);
-    setEmail(latestSaved.email);
-    setPhone(latestSaved.phone);
-    setLogoUrl(latestSaved.logoUrl);
-    setIsVerified(latestSaved.isVerified);
-    setUpdatedAt(latestSaved.updatedAt);
-    setJenisDokumen(latestSaved.jenisDokumen);
-    setNomorLegalitas(latestSaved.nomorLegalitas);
-    setSelectedFile(
-      latestSaved.dokumenNama
-        ? {
-            name: latestSaved.dokumenNama,
-            sizeLabel: latestSaved.dokumenUkuran || 'Tersimpan',
-          }
-        : null
-    );
+    setLogoUrlDraft(undefined);
+    setJenisDokumenDraft(null);
+    setNomorLegalitasDraft(null);
+    setSelectedFileDraft(undefined);
     setLogoError('');
     setFileError('');
     setFormError('');
@@ -293,7 +272,7 @@ export function ProfilUsahaForm({
         ? ownerName.trim()
         : trimmedStore;
 
-    const updated = saveUserProfile({
+    saveUserProfile({
       storeName: trimmedStore,
       ownerName: resolvedOwner,
       logoUrl,
@@ -306,24 +285,22 @@ export function ProfilUsahaForm({
       dokumenUkuran: selectedFile!.sizeLabel,
     });
 
-    setSavedSnapshot(updated);
-    setStoreName(updated.storeName);
-    setOwnerName(updated.ownerName);
-    setUpdatedAt(updated.updatedAt);
+    setLogoUrlDraft(undefined);
+    setJenisDokumenDraft(null);
+    setNomorLegalitasDraft(null);
+    setSelectedFileDraft(undefined);
     setIsSavingTab1(false);
     setActiveTab('tujuan-penggunaan');
   };
 
   const handleToggleGoal = (goalId: TujuanOptionId) => {
-    setDraftGoals((prev) => {
-      const next = prev.includes(goalId)
-        ? prev.filter((item) => item !== goalId)
-        : [...prev, goalId];
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem(DRAFT_TUJUAN_SESSION_KEY, JSON.stringify(next));
-      }
-      return next;
-    });
+    const next = draftGoals.includes(goalId)
+      ? draftGoals.filter((item) => item !== goalId)
+      : [...draftGoals, goalId];
+    setDraftGoalsOverride(next);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(DRAFT_TUJUAN_SESSION_KEY, JSON.stringify(next));
+    }
   };
 
   const switchToTab = (tab: ProfilUsahaTabKey) => {
@@ -573,7 +550,6 @@ export function ProfilUsahaForm({
 
       {/* ==================== AREA PENGENALAN & TAB ==================== */}
       <section className="relative bg-gradient-to-b from-[#FAF8EF] to-[#F5F2DE] px-5 sm:px-8 pt-6 pb-8 overflow-hidden z-10">
-        {/* Siluet daun pastel lembut di kanan */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -697,7 +673,7 @@ export function ProfilUsahaForm({
             </div>
           </div>
 
-          {/* Maskot Tupai SLIKU di sisi kanan area pengenalan tanpa menutupi judul/tab/form */}
+          {/* Maskot Tupai SLIKU */}
           <div className="hidden md:flex items-end justify-end relative z-10 -mb-8 pr-2 pointer-events-none select-none shrink-0">
             <img
               src="/images/ciku-dashboard.png"
@@ -735,17 +711,17 @@ export function ProfilUsahaForm({
                 <div className="lg:col-span-5 flex flex-col">
                   <div className="flex-1 flex flex-col [&>*]:flex-1">
                     <AccountInfoCard
+                      key={resetToken}
                       storeName={storeName}
                       email={email}
                       phone={phone}
                       logoUrl={logoUrl}
-                      savedLogoUrl={savedSnapshot.logoUrl}
+                      savedLogoUrl={savedProfile.logoUrl}
                       isVerified={isVerified}
                       updatedAt={updatedAt}
                       logoError={logoError}
                       autoFocusTarget={autoFocusTarget}
-                      resetToken={resetToken}
-                      onChangeLogoUrl={setLogoUrl}
+                      onChangeLogoUrl={setLogoUrlDraft}
                       onLogoError={setLogoError}
                       onSaveLogoImmediately={handleSaveLogoImmediately}
                       onCommitField={handleCommitInlineAccountField}
@@ -797,7 +773,7 @@ export function ProfilUsahaForm({
                                 role="radio"
                                 aria-checked={isSelected}
                                 onClick={() => {
-                                  setJenisDokumen(docType);
+                                  setJenisDokumenDraft(docType);
                                   setFieldErrors((prev) => ({
                                     ...prev,
                                     nomorLegalitas: false,
@@ -848,7 +824,7 @@ export function ProfilUsahaForm({
                               jenisDokumen === 'NIB'
                                 ? e.target.value.replace(/\D/g, '')
                                 : e.target.value;
-                            setNomorLegalitas(val);
+                            setNomorLegalitasDraft(val);
                             if (fieldErrors.nomorLegalitas) {
                               setFieldErrors((prev) => ({
                                 ...prev,

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ProfileAvatarUploader } from '../../us-08-edit foto profil usaha/components/EditFotoProfilForm';
 import { formatUpdatedAtWib } from '../../../../shared/utils/profileStorage';
 
@@ -14,7 +14,6 @@ export interface AccountInfoCardProps {
   updatedAt?: string;
   logoError: string;
   autoFocusTarget?: 'foto' | 'akun' | null;
-  resetToken: number;
   onChangeLogoUrl: (nextLogoUrl: string | null) => void;
   onLogoError: (message: string) => void;
   onSaveLogoImmediately: (nextLogoUrl: string | null) => void;
@@ -38,32 +37,19 @@ export function AccountInfoCard({
   updatedAt,
   logoError,
   autoFocusTarget,
-  resetToken,
   onChangeLogoUrl,
   onLogoError,
   onSaveLogoImmediately,
   onCommitField,
 }: AccountInfoCardProps) {
-  const [activeEditor, setActiveEditor] = useState<ActiveEditor>(null);
+  const [activeEditor, setActiveEditor] = useState<ActiveEditor>(
+    autoFocusTarget === 'akun' ? 'name' : null
+  );
   const [draftName, setDraftName] = useState(storeName);
   const [draftEmail, setDraftEmail] = useState(email);
   const [draftPhone, setDraftPhone] = useState(phone);
   const [inlineError, setInlineError] = useState('');
   const [inlineFeedback, setInlineFeedback] = useState('');
-
-  useEffect(() => {
-    setDraftName(storeName);
-    setDraftEmail(email);
-    setDraftPhone(phone);
-    setActiveEditor(null);
-    setInlineError('');
-  }, [resetToken, storeName, email, phone]);
-
-  useEffect(() => {
-    if (autoFocusTarget === 'akun') {
-      setActiveEditor('name');
-    }
-  }, [autoFocusTarget]);
 
   const showTempFeedback = (message: string) => {
     setInlineFeedback(message);

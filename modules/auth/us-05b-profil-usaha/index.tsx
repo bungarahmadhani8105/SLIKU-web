@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Sidebar,
@@ -17,6 +17,22 @@ interface ProfilUsahaModuleProps {
   initialTab?: ProfilUsahaTabKey;
 }
 
+const subscribeNoop = () => () => {};
+
+function readClientMount(): boolean {
+  return true;
+}
+
+function readSearchString(): string {
+  if (typeof window === 'undefined') return '';
+  return window.location.search;
+}
+
+function readIsLoggedOut(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem('sliku_logged_out') === 'true';
+}
+
 export default function ProfilUsahaModule({
   initialTab = 'profil-akun',
 }: ProfilUsahaModuleProps) {
@@ -27,40 +43,42 @@ export default function ProfilUsahaModule({
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
-  const [resolvedInitialTab, setResolvedInitialTab] =
-    useState<ProfilUsahaTabKey>(initialTab);
-  const [autoFocusTarget, setAutoFocusTarget] = useState<
-    'foto' | 'akun' | null
-  >(null);
+
+  const isClientMounted = useSyncExternalStore(
+    subscribeNoop,
+    readClientMount,
+    () => false
+  );
+  const searchString = useSyncExternalStore(
+    subscribeNoop,
+    readSearchString,
+    () => ''
+  );
+  const isLoggedOut = useSyncExternalStore(
+    subscribeNoop,
+    readIsLoggedOut,
+    () => false
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const isLoggedOut = localStorage.getItem('sliku_logged_out') === 'true';
-    if (isLoggedOut) {
+    if (isClientMounted && isLoggedOut) {
       router.replace('/login');
-      return;
     }
+  }, [isClientMounted, isLoggedOut, router]);
 
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab');
-    const fokusParam = params.get('fokus');
+  const params = new URLSearchParams(searchString);
+  const tabParam = params.get('tab');
+  const fokusParam = params.get('fokus');
 
-    if (tabParam === 'tujuan-penggunaan') {
-      setResolvedInitialTab('tujuan-penggunaan');
-    } else if (tabParam === 'profil-akun') {
-      setResolvedInitialTab('profil-akun');
-    } else {
-      setResolvedInitialTab(initialTab);
-    }
+  const resolvedInitialTab: ProfilUsahaTabKey =
+    tabParam === 'tujuan-penggunaan'
+      ? 'tujuan-penggunaan'
+      : tabParam === 'profil-akun'
+      ? 'profil-akun'
+      : initialTab;
 
-    if (fokusParam === 'foto' || fokusParam === 'akun') {
-      setAutoFocusTarget(fokusParam);
-    }
-
-    setIsCheckingSession(false);
-  }, [initialTab, router]);
+  const autoFocusTarget: 'foto' | 'akun' | null =
+    fokusParam === 'foto' || fokusParam === 'akun' ? fokusParam : null;
 
   const handleNavigateMenu = (
     menu: DashboardMenuKey,
@@ -98,7 +116,7 @@ export default function ProfilUsahaModule({
     router.replace('/login');
   };
 
-  if (isCheckingSession) {
+  if (!isClientMounted || isLoggedOut) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF8EF] text-[#0B3844] text-sm font-semibold">
         Memeriksa sesi masuk...
@@ -118,6 +136,7 @@ export default function ProfilUsahaModule({
       />
 
       <ProfilUsahaForm
+        key={resolvedInitialTab}
         initialTab={resolvedInitialTab}
         autoFocusTarget={autoFocusTarget}
         onNavigateMenu={handleNavigateMenu}
