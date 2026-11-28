@@ -1,6 +1,6 @@
 import React from 'react';
-import TujuanPenggunaanModule from '../../modules/auth/us-06-tujuan usaha';
+import ProfilUsahaModule from '../../modules/auth/us-05b-profil-usaha';
 
 export default function TujuanPenggunaanPage() {
-  return <TujuanPenggunaanModule />;
+  return <ProfilUsahaModule initialTab="tujuan-penggunaan" />;
 }

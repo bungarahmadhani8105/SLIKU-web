@@ -1,14 +1,34 @@
 export const USER_PROFILE_STORAGE_KEY = 'sliku_user_profile';
 export const BUSINESS_PROFILE_STORAGE_KEY = 'sliku_business_profile';
+export const USER_PREFERENCES_STORAGE_KEY = 'sliku_user_preferences';
+export const DRAFT_TUJUAN_SESSION_KEY = 'sliku_draft_tujuan_penggunaan';
 export const PROFILE_UPDATED_EVENT = 'sliku-profile-updated';
 
 export const DEFAULT_OWNER_NAME = 'Bu Rina';
 export const DEFAULT_STORE_NAME = 'Warung Maju';
+export const DEFAULT_EMAIL = 'user@email.com';
+export const DEFAULT_PHONE = '0812 3456 7890';
+export const DEFAULT_UPDATED_LABEL = '20 Nov 2026, 14.30 WIB';
+
+export type JenisDokumenLegalitas = 'NIB' | 'SKU';
+
+export type TujuanOptionId =
+  | 'pencatatan_keuangan'
+  | 'pengajuan_kredit'
+  | 'manajemen_stok';
 
 export interface SlikuUserProfile {
   ownerName: string;
   storeName: string;
   logoUrl: string | null;
+  email: string;
+  phone: string;
+  isVerified: boolean;
+  jenisDokumen: JenisDokumenLegalitas;
+  nomorLegalitas: string;
+  dokumenNama: string;
+  dokumenUkuran: string;
+  tujuanPenggunaan: TujuanOptionId[];
   updatedAt?: string;
 }
 
@@ -16,6 +36,14 @@ export const DEFAULT_USER_PROFILE: SlikuUserProfile = {
   ownerName: DEFAULT_OWNER_NAME,
   storeName: DEFAULT_STORE_NAME,
   logoUrl: null,
+  email: DEFAULT_EMAIL,
+  phone: DEFAULT_PHONE,
+  isVerified: true,
+  jenisDokumen: 'NIB',
+  nomorLegalitas: '',
+  dokumenNama: '',
+  dokumenUkuran: '',
+  tujuanPenggunaan: [],
 };
 
 interface LegacyBusinessProfileShape {
@@ -26,9 +54,34 @@ interface LegacyBusinessProfileShape {
   storeName?: unknown;
   logo_url?: unknown;
   logoUrl?: unknown;
+  email?: unknown;
+  phone?: unknown;
+  nomor_telepon?: unknown;
+  is_verified?: unknown;
+  isVerified?: unknown;
+  jenis_dokumen?: unknown;
+  jenisDokumen?: unknown;
+  nomor_legalitas?: unknown;
+  nomorLegalitas?: unknown;
+  dokumen_nama?: unknown;
+  dokumenNama?: unknown;
+  dokumen_ukuran?: unknown;
+  dokumenUkuran?: unknown;
+  tujuan_penggunaan?: unknown;
+  tujuanPenggunaan?: unknown;
   updated_at?: unknown;
   updatedAt?: unknown;
 }
+
+interface LegacyPreferencesShape {
+  tujuan_penggunaan?: unknown;
+}
+
+const VALID_TUJUAN_IDS: TujuanOptionId[] = [
+  'pencatatan_keuangan',
+  'pengajuan_kredit',
+  'manajemen_stok',
+];
 
 function safeParseJson<T>(raw: string | null): T | null {
   if (!raw) return null;
@@ -45,10 +98,48 @@ function nonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function stringOrEmpty(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value.trim();
+}
+
 function validLogoUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function sanitizeTujuanArray(value: unknown): TujuanOptionId[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is TujuanOptionId =>
+      typeof item === 'string' &&
+      VALID_TUJUAN_IDS.includes(item as TujuanOptionId)
+  );
+}
+
+export function formatUpdatedAtWib(isoString?: string): string {
+  if (!isoString) return DEFAULT_UPDATED_LABEL;
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) return DEFAULT_UPDATED_LABEL;
+
+  const datePart = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).format(parsed);
+
+  const timeParts = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta',
+  })
+    .format(parsed)
+    .replace(':', '.');
+
+  return `${datePart}, ${timeParts} WIB`;
 }
 
 export function readUserProfile(): SlikuUserProfile {
@@ -56,11 +147,16 @@ export function readUserProfile(): SlikuUserProfile {
     return DEFAULT_USER_PROFILE;
   }
 
-  const userProfile = safeParseJson<Partial<SlikuUserProfile> & LegacyBusinessProfileShape>(
-    localStorage.getItem(USER_PROFILE_STORAGE_KEY)
-  );
+  const userProfile = safeParseJson<
+    Partial<SlikuUserProfile> & LegacyBusinessProfileShape
+  >(localStorage.getItem(USER_PROFILE_STORAGE_KEY));
+
   const businessProfile = safeParseJson<LegacyBusinessProfileShape>(
     localStorage.getItem(BUSINESS_PROFILE_STORAGE_KEY)
+  );
+
+  const preferences = safeParseJson<LegacyPreferencesShape>(
+    localStorage.getItem(USER_PREFERENCES_STORAGE_KEY)
   );
 
   const ownerName =
@@ -87,6 +183,69 @@ export function readUserProfile(): SlikuUserProfile {
     ? validLogoUrl(userProfile?.logoUrl ?? userProfile?.logo_url)
     : validLogoUrl(businessProfile?.logo_url ?? businessProfile?.logoUrl);
 
+  const email =
+    nonEmptyString(userProfile?.email) ??
+    nonEmptyString(businessProfile?.email) ??
+    DEFAULT_EMAIL;
+
+  const phone =
+    nonEmptyString(userProfile?.phone) ??
+    nonEmptyString(userProfile?.nomor_telepon) ??
+    nonEmptyString(businessProfile?.phone) ??
+    nonEmptyString(businessProfile?.nomor_telepon) ??
+    DEFAULT_PHONE;
+
+  const isVerified =
+    typeof userProfile?.isVerified === 'boolean'
+      ? userProfile.isVerified
+      : typeof businessProfile?.is_verified === 'boolean'
+      ? businessProfile.is_verified
+      : true;
+
+  const rawJenis =
+    userProfile?.jenisDokumen ??
+    userProfile?.jenis_dokumen ??
+    businessProfile?.jenis_dokumen ??
+    businessProfile?.jenisDokumen;
+  const jenisDokumen: JenisDokumenLegalitas =
+    rawJenis === 'SKU' ? 'SKU' : 'NIB';
+
+  const hasExplicitNomor =
+    userProfile !== null &&
+    ('nomorLegalitas' in userProfile || 'nomor_legalitas' in userProfile);
+  const nomorLegalitas = hasExplicitNomor
+    ? stringOrEmpty(userProfile?.nomorLegalitas ?? userProfile?.nomor_legalitas)
+    : stringOrEmpty(
+        businessProfile?.nomor_legalitas ?? businessProfile?.nomorLegalitas
+      );
+
+  const hasExplicitDocName =
+    userProfile !== null &&
+    ('dokumenNama' in userProfile || 'dokumen_nama' in userProfile);
+  const dokumenNama = hasExplicitDocName
+    ? stringOrEmpty(userProfile?.dokumenNama ?? userProfile?.dokumen_nama)
+    : stringOrEmpty(
+        businessProfile?.dokumen_nama ?? businessProfile?.dokumenNama
+      );
+
+  const hasExplicitDocSize =
+    userProfile !== null &&
+    ('dokumenUkuran' in userProfile || 'dokumen_ukuran' in userProfile);
+  const dokumenUkuran = hasExplicitDocSize
+    ? stringOrEmpty(userProfile?.dokumenUkuran ?? userProfile?.dokumen_ukuran)
+    : stringOrEmpty(
+        businessProfile?.dokumen_ukuran ?? businessProfile?.dokumenUkuran
+      );
+
+  const hasExplicitTujuan =
+    userProfile !== null &&
+    ('tujuanPenggunaan' in userProfile || 'tujuan_penggunaan' in userProfile);
+  const tujuanPenggunaan = hasExplicitTujuan
+    ? sanitizeTujuanArray(
+        userProfile?.tujuanPenggunaan ?? userProfile?.tujuan_penggunaan
+      )
+    : sanitizeTujuanArray(preferences?.tujuan_penggunaan);
+
   const updatedAt =
     nonEmptyString(userProfile?.updatedAt) ??
     nonEmptyString(businessProfile?.updated_at) ??
@@ -96,6 +255,14 @@ export function readUserProfile(): SlikuUserProfile {
     ownerName,
     storeName,
     logoUrl,
+    email,
+    phone,
+    isVerified,
+    jenisDokumen,
+    nomorLegalitas,
+    dokumenNama,
+    dokumenUkuran,
+    tujuanPenggunaan,
     ...(updatedAt ? { updatedAt } : {}),
   };
 }
@@ -124,6 +291,38 @@ export function saveUserProfile(
       profilePatch.logoUrl !== undefined
         ? validLogoUrl(profilePatch.logoUrl)
         : current.logoUrl,
+    email:
+      profilePatch.email !== undefined
+        ? nonEmptyString(profilePatch.email) ?? DEFAULT_EMAIL
+        : current.email,
+    phone:
+      profilePatch.phone !== undefined
+        ? nonEmptyString(profilePatch.phone) ?? DEFAULT_PHONE
+        : current.phone,
+    isVerified:
+      profilePatch.isVerified !== undefined
+        ? profilePatch.isVerified
+        : current.isVerified,
+    jenisDokumen:
+      profilePatch.jenisDokumen !== undefined
+        ? profilePatch.jenisDokumen
+        : current.jenisDokumen,
+    nomorLegalitas:
+      profilePatch.nomorLegalitas !== undefined
+        ? stringOrEmpty(profilePatch.nomorLegalitas)
+        : current.nomorLegalitas,
+    dokumenNama:
+      profilePatch.dokumenNama !== undefined
+        ? stringOrEmpty(profilePatch.dokumenNama)
+        : current.dokumenNama,
+    dokumenUkuran:
+      profilePatch.dokumenUkuran !== undefined
+        ? stringOrEmpty(profilePatch.dokumenUkuran)
+        : current.dokumenUkuran,
+    tujuanPenggunaan:
+      profilePatch.tujuanPenggunaan !== undefined
+        ? sanitizeTujuanArray(profilePatch.tujuanPenggunaan)
+        : current.tujuanPenggunaan,
     updatedAt: new Date().toISOString(),
   };
 
@@ -152,6 +351,13 @@ export function saveUserProfile(
       nama_pemilik: nextProfile.ownerName,
       nama_usaha: nextProfile.storeName,
       logo_url: nextProfile.logoUrl,
+      email: nextProfile.email,
+      nomor_telepon: nextProfile.phone,
+      is_verified: nextProfile.isVerified,
+      jenis_dokumen: nextProfile.jenisDokumen,
+      nomor_legalitas: nextProfile.nomorLegalitas,
+      dokumen_nama: nextProfile.dokumenNama,
+      dokumen_ukuran: nextProfile.dokumenUkuran,
       updated_at: nextProfile.updatedAt,
     };
 
@@ -164,6 +370,16 @@ export function saveUserProfile(
       localStorage.setItem(
         BUSINESS_PROFILE_STORAGE_KEY,
         JSON.stringify({ ...mergedBusiness, logo_url: null })
+      );
+    }
+
+    if (profilePatch.tujuanPenggunaan !== undefined) {
+      localStorage.setItem(
+        USER_PREFERENCES_STORAGE_KEY,
+        JSON.stringify({
+          tujuan_penggunaan: nextProfile.tujuanPenggunaan,
+          updated_at: nextProfile.updatedAt,
+        })
       );
     }
 
@@ -184,7 +400,6 @@ export function fileToProfileLogoDataUrl(file: File): Promise<string> {
         return;
       }
 
-      // Jika ukuran sudah kecil, gunakan langsung tanpa kompresi ulang
       if (rawDataUrl.length <= 200_000) {
         resolve(rawDataUrl);
         return;

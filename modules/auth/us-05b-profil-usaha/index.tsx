@@ -6,21 +6,33 @@ import {
   Sidebar,
   DashboardMenuKey,
 } from '../us-05a-dashboard/components/Sidebar';
-import { ProfilUsahaForm } from './components/ProfilUsahaForm';
+import {
+  ProfilUsahaForm,
+  ProfilUsahaTabKey,
+} from './components/ProfilUsahaForm';
+import { LogoutModal, clearUserSession } from '../us-04-logout';
 import { useUserProfile } from '../../../shared/hooks/useUserProfile';
 
-export default function ProfilUsahaModule() {
+interface ProfilUsahaModuleProps {
+  initialTab?: ProfilUsahaTabKey;
+}
+
+export default function ProfilUsahaModule({
+  initialTab = 'profil-akun',
+}: ProfilUsahaModuleProps) {
   const router = useRouter();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const profile = useUserProfile();
-  const [storeNameOverride, setStoreNameOverride] = useState<string | null>(
-    null
-  );
-  const storeName = storeNameOverride ?? profile.storeName;
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
   const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [resolvedInitialTab, setResolvedInitialTab] =
+    useState<ProfilUsahaTabKey>(initialTab);
+  const [autoFocusTarget, setAutoFocusTarget] = useState<
+    'foto' | 'akun' | null
+  >(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -31,8 +43,24 @@ export default function ProfilUsahaModule() {
       return;
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    const fokusParam = params.get('fokus');
+
+    if (tabParam === 'tujuan-penggunaan') {
+      setResolvedInitialTab('tujuan-penggunaan');
+    } else if (tabParam === 'profil-akun') {
+      setResolvedInitialTab('profil-akun');
+    } else {
+      setResolvedInitialTab(initialTab);
+    }
+
+    if (fokusParam === 'foto' || fokusParam === 'akun') {
+      setAutoFocusTarget(fokusParam);
+    }
+
     setIsCheckingSession(false);
-  }, [router]);
+  }, [initialTab, router]);
 
   const handleNavigateMenu = (
     menu: DashboardMenuKey,
@@ -43,21 +71,31 @@ export default function ProfilUsahaModule() {
       return;
     }
 
+    if (menu === 'daily-closing') {
+      router.push('/daily-closing');
+      return;
+    }
+
     if (menu === 'profil-usaha') {
       setPendingFeatureModal(null);
       return;
     }
 
     const defaultLabels: Record<
-      Exclude<DashboardMenuKey, 'beranda' | 'profil-usaha'>,
+      Exclude<DashboardMenuKey, 'beranda' | 'daily-closing' | 'profil-usaha'>,
       string
     > = {
-      'daily-closing': 'US-09: Daily Closing',
       riwayat: 'Riwayat Transaksi',
       'credit-scoring': 'Credit Scoring UMKM',
     };
 
     setPendingFeatureModal(featureTitle || defaultLabels[menu]);
+  };
+
+  const handleConfirmLogout = () => {
+    clearUserSession();
+    setIsLogoutModalOpen(false);
+    router.replace('/login');
   };
 
   if (isCheckingSession) {
@@ -73,16 +111,18 @@ export default function ProfilUsahaModule() {
       <Sidebar
         activeMenu="profil-usaha"
         onSelectMenu={(menu) => handleNavigateMenu(menu)}
-        storeName={storeName}
+        storeName={profile.storeName}
         logoUrl={profile.logoUrl}
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />
 
       <ProfilUsahaForm
+        initialTab={resolvedInitialTab}
+        autoFocusTarget={autoFocusTarget}
         onNavigateMenu={handleNavigateMenu}
         onOpenMobileSidebar={() => setIsMobileOpen(true)}
-        onStoreNameUpdated={(updatedName) => setStoreNameOverride(updatedName)}
+        onRequestLogout={() => setIsLogoutModalOpen(true)}
       />
 
       {pendingFeatureModal && (
@@ -107,6 +147,12 @@ export default function ProfilUsahaModule() {
           </div>
         </div>
       )}
+
+      <LogoutModal
+        isOpen={isLogoutModalOpen}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setIsLogoutModalOpen(false)}
+      />
     </div>
   );
 }

@@ -1,379 +1,179 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
-import {
-    fileToProfileLogoDataUrl,
-    readUserProfile,
-    saveUserProfile,
-} from '../../../../shared/utils/profileStorage';
+import { fileToProfileLogoDataUrl } from '../../../../shared/utils/profileStorage';
 
-interface EditFotoProfilFormProps {
-    onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
-    onOpenMobileSidebar: () => void;
-    onStoreNameUpdated: (newStoreName: string) => void;
-}
-
-interface LogoDataState {
-    logo_url: string | null;
-    file_name: string;
-    file_size: string;
-}
-
-const MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024;
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/png'];
 const ALLOWED_IMAGE_EXTS = ['.jpg', '.jpeg', '.png'];
 
-function StoreIcon({ className = 'w-6 h-6' }: { className?: string }) {
-    return (
-        <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-            <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
-            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-            <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
-            <path d="M2 7h20" />
-        </svg>
-    );
+export interface ProfileAvatarUploaderProps {
+  logoUrl: string | null;
+  storeName: string;
+  hasUnsavedChange?: boolean;
+  errorMessage?: string;
+  autoOpenPicker?: boolean;
+  onChangeLogoUrl: (nextLogoUrl: string | null) => void;
+  onErrorChange: (message: string) => void;
+  onSaveLogoImmediately?: (nextLogoUrl: string | null) => void;
+  onRevertPendingLogo?: () => void;
 }
 
-export function EditFotoProfilForm({
-    onOpenMobileSidebar,
-    onStoreNameUpdated,
-}: EditFotoProfilFormProps) {
-    const router = useRouter();
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
+export function ProfileAvatarUploader({
+  logoUrl,
+  storeName,
+  hasUnsavedChange = false,
+  errorMessage = '',
+  autoOpenPicker = false,
+  onChangeLogoUrl,
+  onErrorChange,
+  onSaveLogoImmediately,
+  onRevertPendingLogo,
+}: ProfileAvatarUploaderProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
-    const [storeName, setStoreName] = useState('Warung Maju');
-    const [logoState, setLogoState] = useState<LogoDataState>({
-        logo_url: null,
-        file_name: 'logo-warung.jpg',
-        file_size: '1,4 MB',
-    });
-    const [hasCustomImage, setHasCustomImage] = useState(true);
-    const [errorMessage, setErrorMessage] = useState('');
-    const [statusFeedback, setStatusFeedback] = useState('Foto akan langsung diperbarui setelah berhasil diunggah.');
-    const [isSaving, setIsSaving] = useState(false);
-    const [showNotifPopover, setShowNotifPopover] = useState(false);
+  useEffect(() => {
+    if (autoOpenPicker && fileInputRef.current) {
+      fileInputRef.current.focus();
+    }
+  }, [autoOpenPicker]);
 
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const syncedProfile = readUserProfile();
-        setStoreName(syncedProfile.storeName);
-        onStoreNameUpdated(syncedProfile.storeName);
+  const openFilePicker = () => {
+    if (!isProcessing) {
+      fileInputRef.current?.click();
+    }
+  };
 
-        const savedRaw = localStorage.getItem('sliku_business_profile');
-        let fileName = 'logo-warung.jpg';
-        let fileSize = '1,4 MB';
-        if (savedRaw) {
-            try {
-                const parsed = JSON.parse(savedRaw);
-                if (parsed?.logo_file_name) fileName = parsed.logo_file_name;
-                if (parsed?.logo_file_size) fileSize = parsed.logo_file_size;
-            } catch {
-                // Abaikan jika JSON tidak valid
-            }
-        }
+  const handleSelectPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    onErrorChange('');
 
-        if (syncedProfile.logoUrl) {
-            setLogoState({
-                logo_url: syncedProfile.logoUrl,
-                file_name: fileName,
-                file_size: fileSize,
-            });
-            setHasCustomImage(true);
-        } else {
-            setLogoState({ logo_url: null, file_name: '', file_size: '' });
-            setHasCustomImage(false);
-        }
-    }, [onStoreNameUpdated]);
+    const lowerName = file.name.toLowerCase();
+    const validExt = ALLOWED_IMAGE_EXTS.some((ext) => lowerName.endsWith(ext));
+    const validMime = ALLOWED_IMAGE_MIMES.includes(file.type);
 
-    const formatFileSize = (bytes: number) =>
-        bytes < 1024 * 1024
-            ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-            : `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+    if ((!validExt && !validMime) || file.size > MAX_AVATAR_SIZE_BYTES) {
+      onErrorChange('Format foto harus JPG atau PNG dengan ukuran maksimal 5 MB.');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
 
-    const openFilePicker = () => {
-        if (!isSaving) fileInputRef.current?.click();
-    };
+    setIsProcessing(true);
+    try {
+      const dataUrl = await fileToProfileLogoDataUrl(file);
+      onChangeLogoUrl(dataUrl);
+    } catch {
+      onErrorChange('Gagal memproses foto profil. Silakan coba lagi.');
+    } finally {
+      setIsProcessing(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
-    const handleSelectPhoto = async (file: File | undefined) => {
-        if (!file) return;
-        setErrorMessage('');
-        const lowerName = file.name.toLowerCase();
-        const validExt = ALLOWED_IMAGE_EXTS.some((ext) => lowerName.endsWith(ext));
-        const validMime = ALLOWED_IMAGE_MIMES.includes(file.type);
+  return (
+    <div className="shrink-0 flex flex-col items-center">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+        onChange={(e) => void handleSelectPhoto(e.target.files?.[0])}
+        className="hidden"
+      />
 
-        if ((!validExt && !validMime) || file.size > MAX_LOGO_SIZE_BYTES) {
-            setErrorMessage('Format foto harus JPG/PNG dan maksimal 2MB');
-            if (fileInputRef.current) fileInputRef.current.value = '';
-            return;
-        }
+      <div className="relative">
+        <button
+          type="button"
+          onClick={openFilePicker}
+          aria-label="Unggah atau ganti foto profil usaha"
+          className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#DCE1E2] border-4 border-[#F4F2E8] flex items-center justify-center overflow-hidden shadow-2xs cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#0B3844]/40"
+        >
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={`Foto profil ${storeName}`}
+              className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
+            />
+          ) : (
+            <svg
+              className="w-11 h-11 sm:w-12 sm:h-12 text-[#9AA3A6]"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+            </svg>
+          )}
+        </button>
 
-        try {
-            const dataUrl = await fileToProfileLogoDataUrl(file);
-            setLogoState({
-                logo_url: dataUrl,
-                file_name: file.name,
-                file_size: formatFileSize(file.size),
-            });
-            setHasCustomImage(true);
-            setStatusFeedback('Foto / Logo Berhasil Diubah.');
-        } catch {
-            setErrorMessage('Gagal membaca file foto. Silakan coba lagi.');
-        } finally {
-            if (fileInputRef.current) fileInputRef.current.value = '';
-        }
-    };
+        <button
+          type="button"
+          onClick={openFilePicker}
+          aria-label="Pilih foto profil baru"
+          title="Unggah atau ganti foto profil"
+          className="w-8 h-8 rounded-full bg-[#0B3844] hover:bg-[#082A33] text-white border-2 border-white flex items-center justify-center shadow-sm transition cursor-pointer absolute bottom-0 right-0"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            viewBox="0 0 24 24"
+          >
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+      </div>
 
-    const handleDeletePhoto = () => {
-        if (isSaving) return;
-        setErrorMessage('');
-        setLogoState({ logo_url: null, file_name: '', file_size: '' });
-        setHasCustomImage(false);
-        setStatusFeedback('Foto profil berhasil dihapus.');
-        if (fileInputRef.current) fileInputRef.current.value = '';
-    };
-
-    const handleSaveChanges = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (errorMessage || isSaving) return;
-        setIsSaving(true);
-
-        setTimeout(() => {
-            saveUserProfile(
-                {
-                    storeName,
-                    logoUrl: logoState.logo_url,
-                },
-                {
-                    logo_file_name: logoState.file_name || null,
-                    logo_file_size: logoState.file_size || null,
+      {(hasUnsavedChange || logoUrl) && (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          {hasUnsavedChange && onSaveLogoImmediately && (
+            <button
+              type="button"
+              onClick={() => onSaveLogoImmediately(logoUrl)}
+              className="px-2.5 py-1 rounded-full bg-[#0B3844] hover:bg-[#082A33] text-white text-[11px] font-bold transition cursor-pointer"
+            >
+              Simpan Foto
+            </button>
+          )}
+          {hasUnsavedChange && onRevertPendingLogo && (
+            <button
+              type="button"
+              onClick={onRevertPendingLogo}
+              className="px-2.5 py-1 rounded-full border border-[#D4D8D2] bg-white hover:bg-[#F5F7F4] text-[#5A7178] text-[11px] font-bold transition cursor-pointer"
+            >
+              Batal
+            </button>
+          )}
+          {logoUrl && !hasUnsavedChange && (
+            <button
+              type="button"
+              onClick={() => {
+                onErrorChange('');
+                onChangeLogoUrl(null);
+                if (onSaveLogoImmediately) {
+                  onSaveLogoImmediately(null);
                 }
-            );
-            setIsSaving(false);
-            router.push('/profil-usaha');
-        }, 350);
-    };
-
-    return (
-        <div className="flex-1 flex flex-col min-w-0 bg-[#FAF8EF] text-[#10343E] relative overflow-x-hidden">
-            <header className="h-20 bg-[#FAF8EF] border-b border-[#EAE6D7] px-5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
-                <div className="flex items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={onOpenMobileSidebar}
-                        aria-label="Buka menu navigasi"
-                        className="lg:hidden p-2 rounded-xl border border-[#DCD7C6] text-[#0B3844] hover:bg-black/5"
-                    >
-                        ☰
-                    </button>
-                    <h1 className="text-2xl font-extrabold text-[#0B3844] tracking-tight">Profil Usaha</h1>
-                </div>
-
-                <div className="flex items-center gap-5">
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => setShowNotifPopover((prev) => !prev)}
-                            aria-label="Notifikasi"
-                            className="relative p-2 text-[#0B3844] hover:bg-black/5 rounded-full transition cursor-pointer"
-                        >
-                            🔔
-                            <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-[#FAF8EF]" />
-                        </button>
-
-                        {showNotifPopover && (
-                            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-[#F0EDE1] p-4 z-40 text-xs">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-bold text-[#0B3844]">Notifikasi</span>
-                                    <button type="button" onClick={() => setShowNotifPopover(false)} className="text-[#5A7178] hover:text-[#0B3844] cursor-pointer">
-                                        Tutup
-                                    </button>
-                                </div>
-                                <div className="p-2.5 rounded-xl bg-[#FAF8EF] text-[#5A7178]">
-                                    <p className="font-semibold text-[#0B3844]">Logo &amp; Foto Usaha</p>
-                                    <p className="mt-0.5">Unggah gambar JPG atau PNG maksimal 2 MB untuk tampilan Paspor SLIKU.</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="h-6 w-px bg-[#DCD7C6]" />
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#0B3844]">
-                        <span>{storeName}</span>
-                        <span>▾</span>
-                    </div>
-                </div>
-            </header>
-
-            <section className="relative bg-[#F6F4E1] px-5 sm:px-8 pt-6 pb-16 overflow-hidden">
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{ background: 'radial-gradient(circle at 82% 85%, rgba(134, 180, 132, 0.35) 0%, transparent 55%)' }}
-                />
-                <div className="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-end justify-between">
-                    <div className="z-10 max-w-2xl">
-                        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-semibold text-[#5A7178] mb-3">
-                            <Link href="/dashboard" className="hover:text-[#0B3844] transition-colors">Beranda</Link>
-                            <span>›</span>
-                            <Link href="/profil-usaha" className="hover:text-[#0B3844] transition-colors">Profil Usaha</Link>
-                        </nav>
-                        <h2 className="text-3xl md:text-[34px] font-extrabold text-[#0B3844] tracking-tight">
-                            Foto Profil &amp; Logo Usaha
-                        </h2>
-                        <p className="text-[#5A7178] text-sm sm:text-base mt-1.5 font-medium">
-                            Perbarui foto profil atau logo usahamu agar Paspor SLIKU terlihat lebih profesional.
-                        </p>
-                    </div>
-
-                    <div className="hidden md:flex items-end justify-end relative z-10 -mb-14 pr-6 pointer-events-none select-none">
-                        <img
-                            src="/images/ciku-profil.png"
-                            alt="Maskot Ciku SLIKU"
-                            onError={(e) => {
-                                const target = e.currentTarget;
-                                if (target.src.endsWith('/images/ciku-profil.png')) target.src = '/images/ciku-dashboard.png';
-                                else if (target.src.endsWith('/images/ciku-dashboard.png')) target.src = '/images/ciku-login.png';
-                            }}
-                            className="w-48 h-48 object-contain drop-shadow-sm"
-                        />
-                    </div>
-                </div>
-            </section>
-
-            <main className="px-5 sm:px-8 -mt-8 pb-12 z-20 relative">
-                <form onSubmit={handleSaveChanges} className="max-w-6xl mx-auto" noValidate>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                        onChange={(e) => void handleSelectPhoto(e.target.files?.[0])}
-                        className="hidden"
-                    />
-
-                    {errorMessage && (
-                        <div role="alert" className="mb-6 rounded-2xl bg-[#FDE8E5] border border-[#B93829]/30 px-5 py-3.5 flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#B93829]">
-                            <span>⚠️</span>
-                            <span>{errorMessage}</span>
-                        </div>
-                    )}
-
-                    <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1]">
-                        <div className="flex items-center gap-3 mb-7">
-                            <div className="w-10 h-10 rounded-xl bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
-                                <StoreIcon className="w-5 h-5" />
-                            </div>
-                            <h3 className="text-lg sm:text-xl font-bold text-[#0B3844]">Foto Profil / Logo Usaha</h3>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
-                            <div className="relative shrink-0">
-                                <button
-                                    type="button"
-                                    onClick={openFilePicker}
-                                    aria-label="Unggah atau ubah foto profil usaha"
-                                    className="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-[#FBF1D3] border-4 border-[#F4ECD4] flex items-center justify-center overflow-hidden shadow-2xs cursor-pointer"
-                                >
-                                    {logoState.logo_url ? (
-                                        <img src={logoState.logo_url} alt={`Logo ${storeName}`} className="w-full h-full object-cover" />
-                                    ) : (
-                                        <StoreIcon className="w-14 h-14 text-[#0B3844]" />
-                                    )}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={openFilePicker}
-                                    aria-label="Pilih foto baru"
-                                    className="w-10 h-10 rounded-full bg-[#0B3844] hover:bg-[#082A33] text-white border-2 border-white flex items-center justify-center shadow-sm transition cursor-pointer absolute bottom-0.5 right-0.5 text-sm"
-                                >
-                                    📷
-                                </button>
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                                <h4 className="text-xl sm:text-2xl font-extrabold text-[#0B3844] truncate">{storeName}</h4>
-                                <p className="text-sm font-semibold text-[#5A7178] mt-1">
-                                    {hasCustomImage ? 'Logo usaha saat ini' : 'Menggunakan avatar bawaan (default)'}
-                                </p>
-                                <p className="text-xs sm:text-sm text-[#6B7E84] mt-0.5">
-                                    Gunakan foto yang jelas agar usaha mudah dikenali.
-                                </p>
-
-                                <div className="mt-4 flex flex-wrap items-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={openFilePicker}
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#C6D1CC] bg-white hover:bg-[#F5F8F6] text-[#0B3844] text-xs sm:text-sm font-bold transition cursor-pointer"
-                                    >
-                                        <span>⬆ Ubah Foto</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={handleDeletePhoto}
-                                        disabled={!hasCustomImage && !logoState.logo_url}
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#C6D1CC] bg-white hover:bg-[#FDE8E5]/50 disabled:opacity-45 text-[#0B3844] hover:text-[#B93829] text-xs sm:text-sm font-bold transition cursor-pointer"
-                                    >
-                                        <span>🗑 Hapus Foto</span>
-                                    </button>
-                                </div>
-
-                                <p className="mt-3 text-xs text-[#5A7178]">ⓘ Format JPG atau PNG • Maks. 2 MB</p>
-                            </div>
-                        </div>
-
-                        <hr className="my-6 border-[#ECE9DC]" />
-
-                        <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5 min-w-0">
-                                {logoState.logo_url ? (
-                                    <img src={logoState.logo_url} alt={logoState.file_name || 'Preview'} className="w-12 h-12 rounded-xl object-cover border border-[#E5DEC9] shrink-0" />
-                                ) : (
-                                    <div className="w-12 h-12 rounded-xl bg-[#F7E8BA] flex items-center justify-center text-[#0B3844] shrink-0">
-                                        <StoreIcon className="w-6 h-6" />
-                                    </div>
-                                )}
-                                <div className="min-w-0">
-                                    <p className="text-sm font-bold text-[#0B3844] truncate">
-                                        {hasCustomImage ? logoState.file_name || 'logo-warung.jpg' : 'Belum ada file foto (Avatar default aktif)'}
-                                    </p>
-                                    <p className="text-xs text-[#5A7178] mt-0.5">{hasCustomImage ? logoState.file_size || '1,4 MB' : '0 KB'}</p>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={openFilePicker}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#C6D1CC] bg-white hover:bg-[#F5F8F6] text-[#0B3844] text-xs sm:text-sm font-bold transition cursor-pointer"
-                            >
-                                <span>↻ Ganti Foto</span>
-                            </button>
-                        </div>
-
-                        <div role="status" className="mt-6 rounded-2xl bg-[#EEF5E6] px-4 py-3.5 flex items-center gap-3 text-xs sm:text-sm font-semibold text-[#2E5A36]">
-                            <span className="w-5 h-5 rounded-full bg-[#4E9A51] text-white inline-flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                            <span>{statusFeedback}</span>
-                        </div>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-end gap-3.5">
-                        <button
-                            type="button"
-                            onClick={() => router.push('/profil-usaha')}
-                            className="min-w-[130px] py-3 px-7 rounded-full border border-[#0B3844]/40 bg-[#FAF8EF] hover:bg-[#EFECE0] text-[#0B3844] text-sm font-bold transition cursor-pointer"
-                        >
-                            Batal
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isSaving || Boolean(errorMessage)}
-                            className="min-w-[205px] py-3 px-7 rounded-full bg-[#0B3844] hover:bg-[#082A33] disabled:opacity-60 text-white text-sm font-bold transition shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                            <span>{isSaving ? 'Menyimpan...' : 'Simpan Perubahan ›'}</span>
-                        </button>
-                    </div>
-                </form>
-            </main>
+              }}
+              className="text-[11px] font-semibold text-[#B93829] hover:underline cursor-pointer"
+            >
+              Hapus foto
+            </button>
+          )}
         </div>
-    );
+      )}
+
+      {errorMessage && (
+        <p className="mt-1.5 text-[11px] font-semibold text-[#B93829] text-center max-w-[140px]">
+          {errorMessage}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function EditFotoProfilForm() {
+  return null;
 }

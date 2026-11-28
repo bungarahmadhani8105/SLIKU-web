@@ -235,7 +235,7 @@ export function Sidebar({
                 }}
                 className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm transition cursor-pointer ${
                   isActive
-                    ? 'bg-[#2D5862] text-white font-semibold'
+                    ? 'bg-[#528070] text-white font-semibold shadow-xs'
                     : 'text-white/80 hover:text-white hover:bg-white/10 font-medium'
                 }`}
               >
