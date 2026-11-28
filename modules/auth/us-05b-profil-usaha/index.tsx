@@ -99,15 +99,12 @@ export default function ProfilUsahaModule({
       return;
     }
 
-    const defaultLabels: Record<
-      Exclude<DashboardMenuKey, 'beranda' | 'daily-closing' | 'profil-usaha'>,
-      string
-    > = {
-      riwayat: 'Riwayat Transaksi',
-      'credit-scoring': 'Credit Scoring UMKM',
-    };
+    if (menu === 'riwayat') {
+      router.push('/riwayat');
+      return;
+    }
 
-    setPendingFeatureModal(featureTitle || defaultLabels[menu]);
+    setPendingFeatureModal(featureTitle || 'Credit Scoring UMKM');
   };
 
   const handleConfirmLogout = () => {

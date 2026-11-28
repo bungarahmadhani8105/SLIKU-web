@@ -1,10 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar, DashboardMenuKey } from './components/Sidebar';
 import { DashboardHome } from './components/DashboardHome';
 import { useUserProfile } from '../../../shared/hooks/useUserProfile';
+
+const subscribeNoop = () => () => {};
+
+function readIsLoggedOut(): boolean {
+  if (typeof window === 'undefined') return false;
+  return localStorage.getItem('sliku_logged_out') === 'true';
+}
 
 export default function DashboardModule() {
   const router = useRouter();
@@ -14,19 +21,23 @@ export default function DashboardModule() {
   const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
     null
   );
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+  const isLoggedOut = useSyncExternalStore(
+    subscribeNoop,
+    readIsLoggedOut,
+    () => false
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const isLoggedOut = localStorage.getItem('sliku_logged_out') === 'true';
-    if (isLoggedOut) {
+    if (isClient && isLoggedOut) {
       router.replace('/login');
-      return;
     }
-
-    setIsCheckingSession(false);
-  }, [router]);
+  }, [isClient, isLoggedOut, router]);
 
   const handleNavigateMenu = (
     menu: DashboardMenuKey,
@@ -48,18 +59,15 @@ export default function DashboardModule() {
       return;
     }
 
-    const defaultLabels: Record<
-      Exclude<DashboardMenuKey, 'beranda' | 'daily-closing' | 'profil-usaha'>,
-      string
-    > = {
-      riwayat: 'Riwayat Transaksi',
-      'credit-scoring': 'Credit Scoring UMKM',
-    };
+    if (menu === 'riwayat') {
+      router.push('/riwayat');
+      return;
+    }
 
-    setPendingFeatureModal(featureTitle || defaultLabels[menu]);
+    setPendingFeatureModal(featureTitle || 'Credit Scoring UMKM');
   };
 
-  if (isCheckingSession) {
+  if (!isClient || isLoggedOut) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF8EF] text-[#0B3844] text-sm font-semibold">
         Memeriksa sesi masuk...

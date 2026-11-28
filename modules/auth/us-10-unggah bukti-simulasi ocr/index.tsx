@@ -74,16 +74,12 @@ export default function UnggahBuktiOcrModule() {
       router.push('/profil-usaha');
       return;
     }
+    if (menu === 'riwayat') {
+      router.push('/riwayat');
+      return;
+    }
 
-    const defaultLabels: Record<
-      Exclude<DashboardMenuKey, 'beranda' | 'daily-closing' | 'profil-usaha'>,
-      string
-    > = {
-      riwayat: 'Riwayat Transaksi',
-      'credit-scoring': 'Credit Scoring UMKM',
-    };
-
-    setPendingFeatureModal(featureTitle || defaultLabels[menu]);
+    setPendingFeatureModal(featureTitle || 'Credit Scoring UMKM');
   };
 
   if (!isClient || isLoggedOut) {

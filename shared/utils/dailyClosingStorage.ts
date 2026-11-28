@@ -1,0 +1,320 @@
+export const DAILY_CLOSINGS_STORAGE_KEY = 'sliku_daily_closings';
+export const EVIDENCE_RECEIPTS_STORAGE_KEY = 'sliku_evidence_receipts';
+export const RECONCILIATION_AUDITS_STORAGE_KEY = 'sliku_reconciliation_audits';
+export const DAILY_CLOSINGS_UPDATED_EVENT = 'sliku-daily-closings-updated';
+export const DEFAULT_MERCHANT_ID = 'umkm-warung-maju';
+
+export interface DailyClosingReceiptFile {
+  receipt_id?: string;
+  file_url: string;
+  file_name?: string;
+  file_type?: string;
+  file_size_kb?: number;
+  uploaded_at?: string;
+}
+
+export interface ClosedDailyClosingRecord {
+  closing_id: string;
+  merchant_id: string;
+  closing_date: string; // YYYY-MM-DD
+  opening_balance: number;
+  total_income: number;
+  total_expense: number;
+  actual_closing_balance: number;
+  theoretical_balance: number;
+  variance_amount: number;
+  reconciliation_status: 'MATCH' | 'DISCREPANCY';
+  confidence_level: 'V1' | 'V2';
+  closing_status: 'CLOSED';
+  discrepancy_note: string | null;
+  receipt_file: DailyClosingReceiptFile | null;
+  locked_at?: string;
+  created_at?: string;
+}
+
+interface RawDailyClosingShape {
+  closing_id?: unknown;
+  id?: unknown;
+  merchant_id?: unknown;
+  user_id?: unknown;
+  closing_date?: unknown;
+  tanggal_pencatatan?: unknown;
+  opening_balance?: unknown;
+  kas_awal?: unknown;
+  total_income?: unknown;
+  pemasukan?: unknown;
+  total_expense?: unknown;
+  pengeluaran?: unknown;
+  actual_closing_balance?: unknown;
+  kas_akhir_aktual?: unknown;
+  theoretical_balance?: unknown;
+  variance_amount?: unknown;
+  selisih?: unknown;
+  reconciliation_status?: unknown;
+  is_matched?: unknown;
+  confidence_level?: unknown;
+  closing_status?: unknown;
+  discrepancy_note?: unknown;
+  catatan?: unknown;
+  receipt_file?: unknown;
+  locked_at?: unknown;
+  created_at?: unknown;
+}
+
+interface RawEvidenceReceiptShape {
+  receipt_id?: unknown;
+  closing_id?: unknown;
+  merchant_id?: unknown;
+  file_url?: unknown;
+  file_name?: unknown;
+  file_type?: unknown;
+  file_size_kb?: unknown;
+  is_user_confirmed?: unknown;
+  uploaded_at?: unknown;
+}
+
+interface RawReconciliationAuditShape {
+  closing_id?: unknown;
+  reconciliation_status?: unknown;
+  discrepancy_note?: unknown;
+}
+
+function toFiniteNumber(value: unknown, fallback = 0): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+}
+
+function toOptionalString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeDateString(rawDate: unknown, fallbackIso?: unknown): string {
+  if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
+    return rawDate.trim().slice(0, 10);
+  }
+  if (typeof fallbackIso === 'string') {
+    const parsed = new Date(fallbackIso);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().slice(0, 10);
+    }
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function parseJsonArrayStrict<T>(raw: string | null): T[] {
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error('Format data riwayat Daily Closing tidak valid.');
+  }
+  return parsed as T[];
+}
+
+function parseJsonArraySafe<T>(raw: string | null): T[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function getActiveMerchantId(): string {
+  if (typeof window === 'undefined') return DEFAULT_MERCHANT_ID;
+
+  try {
+    const userRaw = localStorage.getItem('sliku_user');
+    if (userRaw) {
+      const parsed = JSON.parse(userRaw) as Record<string, unknown>;
+      const fromUser =
+        toOptionalString(parsed.merchant_id) ??
+        toOptionalString(parsed.merchantId);
+      if (fromUser) return fromUser;
+    }
+
+    const profileRaw = localStorage.getItem('sliku_user_profile');
+    if (profileRaw) {
+      const parsed = JSON.parse(profileRaw) as Record<string, unknown>;
+      const fromProfile =
+        toOptionalString(parsed.merchant_id) ??
+        toOptionalString(parsed.merchantId);
+      if (fromProfile) return fromProfile;
+    }
+  } catch {
+    // Fallback ke merchant default bila parsing gagal
+  }
+
+  return DEFAULT_MERCHANT_ID;
+}
+
+function normalizeReceiptFile(
+  rawReceipt: unknown
+): DailyClosingReceiptFile | null {
+  if (typeof rawReceipt !== 'object' || rawReceipt === null) return null;
+  const obj = rawReceipt as RawEvidenceReceiptShape;
+  const fileUrl = toOptionalString(obj.file_url);
+  if (!fileUrl) return null;
+
+  return {
+    ...(toOptionalString(obj.receipt_id)
+      ? { receipt_id: toOptionalString(obj.receipt_id)! }
+      : {}),
+    file_url: fileUrl,
+    ...(toOptionalString(obj.file_name)
+      ? { file_name: toOptionalString(obj.file_name)! }
+      : {}),
+    ...(toOptionalString(obj.file_type)
+      ? { file_type: toOptionalString(obj.file_type)! }
+      : {}),
+    ...(typeof obj.file_size_kb === 'number'
+      ? { file_size_kb: obj.file_size_kb }
+      : {}),
+    ...(toOptionalString(obj.uploaded_at)
+      ? { uploaded_at: toOptionalString(obj.uploaded_at)! }
+      : {}),
+  };
+}
+
+export function readClosedDailyClosings(
+  merchantId = getActiveMerchantId()
+): ClosedDailyClosingRecord[] {
+  if (typeof window === 'undefined') return [];
+
+  const rawClosings = localStorage.getItem(DAILY_CLOSINGS_STORAGE_KEY);
+  const closings = parseJsonArrayStrict<RawDailyClosingShape>(rawClosings);
+  const receipts = parseJsonArraySafe<RawEvidenceReceiptShape>(
+    localStorage.getItem(EVIDENCE_RECEIPTS_STORAGE_KEY)
+  );
+  const audits = parseJsonArraySafe<RawReconciliationAuditShape>(
+    localStorage.getItem(RECONCILIATION_AUDITS_STORAGE_KEY)
+  );
+
+  const normalized: ClosedDailyClosingRecord[] = [];
+
+  for (const item of closings) {
+    if (typeof item !== 'object' || item === null) continue;
+    if (item.closing_status !== 'CLOSED') continue;
+
+    const itemMerchantId =
+      toOptionalString(item.merchant_id) ??
+      toOptionalString(item.user_id) ??
+      DEFAULT_MERCHANT_ID;
+
+    if (itemMerchantId !== merchantId) continue;
+
+    const closingId =
+      toOptionalString(item.closing_id) ?? toOptionalString(item.id);
+    if (!closingId) continue;
+
+    const openingBalance = toFiniteNumber(
+      item.opening_balance ?? item.kas_awal,
+      0
+    );
+    const totalIncome = toFiniteNumber(
+      item.total_income ?? item.pemasukan,
+      0
+    );
+    const totalExpense = toFiniteNumber(
+      item.total_expense ?? item.pengeluaran,
+      0
+    );
+    const actualClosingBalance = toFiniteNumber(
+      item.actual_closing_balance ?? item.kas_akhir_aktual,
+      0
+    );
+    const theoreticalBalance =
+      item.theoretical_balance !== undefined
+        ? toFiniteNumber(item.theoretical_balance, 0)
+        : openingBalance + totalIncome - totalExpense;
+    const varianceAmount =
+      item.variance_amount !== undefined
+        ? toFiniteNumber(item.variance_amount, 0)
+        : item.selisih !== undefined
+        ? toFiniteNumber(item.selisih, 0)
+        : actualClosingBalance - theoreticalBalance;
+
+    const matchedAudit = audits.find(
+      (a) => toOptionalString(a.closing_id) === closingId
+    );
+
+    const rawRecStatus =
+      toOptionalString(item.reconciliation_status) ??
+      toOptionalString(matchedAudit?.reconciliation_status);
+    const reconciliationStatus: 'MATCH' | 'DISCREPANCY' =
+      rawRecStatus === 'MATCH' || rawRecStatus === 'DISCREPANCY'
+        ? rawRecStatus
+        : varianceAmount === 0
+        ? 'MATCH'
+        : 'DISCREPANCY';
+
+    const embeddedReceipt = normalizeReceiptFile(item.receipt_file);
+    const linkedReceiptRaw = receipts.find(
+      (r) =>
+        toOptionalString(r.closing_id) === closingId &&
+        r.is_user_confirmed !== false
+    );
+    const linkedReceipt = linkedReceiptRaw
+      ? normalizeReceiptFile(linkedReceiptRaw)
+      : null;
+
+    const receiptFile = embeddedReceipt ?? linkedReceipt;
+
+    const rawConfidence = toOptionalString(item.confidence_level);
+    const confidenceLevel: 'V1' | 'V2' =
+      rawConfidence === 'V2' || receiptFile !== null ? 'V2' : 'V1';
+
+    const discrepancyNote =
+      toOptionalString(item.discrepancy_note) ??
+      toOptionalString(item.catatan) ??
+      toOptionalString(matchedAudit?.discrepancy_note) ??
+      null;
+
+    const closingDate = normalizeDateString(
+      item.closing_date ?? item.tanggal_pencatatan,
+      item.locked_at ?? item.created_at
+    );
+
+    normalized.push({
+      closing_id: closingId,
+      merchant_id: itemMerchantId,
+      closing_date: closingDate,
+      opening_balance: openingBalance,
+      total_income: totalIncome,
+      total_expense: totalExpense,
+      actual_closing_balance: actualClosingBalance,
+      theoretical_balance: theoreticalBalance,
+      variance_amount: varianceAmount,
+      reconciliation_status: reconciliationStatus,
+      confidence_level: confidenceLevel,
+      closing_status: 'CLOSED',
+      discrepancy_note: discrepancyNote,
+      receipt_file: receiptFile,
+      ...(toOptionalString(item.locked_at)
+        ? { locked_at: toOptionalString(item.locked_at)! }
+        : {}),
+      ...(toOptionalString(item.created_at)
+        ? { created_at: toOptionalString(item.created_at)! }
+        : {}),
+    });
+  }
+
+  return normalized.sort((a, b) => {
+    const dateCompare = b.closing_date.localeCompare(a.closing_date);
+    if (dateCompare !== 0) return dateCompare;
+    const bTime = Date.parse(b.locked_at ?? b.created_at ?? '');
+    const aTime = Date.parse(a.locked_at ?? a.created_at ?? '');
+    return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime);
+  });
+}
+
+export function dispatchDailyClosingsUpdatedEvent(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(DAILY_CLOSINGS_UPDATED_EVENT));
+}

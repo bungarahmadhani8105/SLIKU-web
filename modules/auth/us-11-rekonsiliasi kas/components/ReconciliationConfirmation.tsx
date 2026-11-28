@@ -4,6 +4,7 @@ import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import { dispatchDailyClosingsUpdatedEvent } from '../../../../shared/utils/dailyClosingStorage';
 
 interface ReconciliationConfirmationProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -296,17 +297,39 @@ export function ReconciliationConfirmation({
         );
         const targetIdx = findLatestClosingIndex(currentClosings);
         if (targetIdx >= 0) {
+          const receiptPayload = matchedReceipt
+            ? {
+                receipt_id: matchedReceipt.receipt_id,
+                file_url: matchedReceipt.file_url,
+                file_name: matchedReceipt.file_name,
+                file_type: matchedReceipt.file_type,
+                file_size_kb: matchedReceipt.file_size_kb,
+                uploaded_at: matchedReceipt.uploaded_at,
+              }
+            : null;
+
           const updatedClosings = currentClosings.map((item, idx) =>
             idx === targetIdx
               ? {
                   ...item,
+                  closing_id: item.id,
+                  merchant_id: item.user_id || 'umkm-warung-maju',
+                  closing_date:
+                    item.tanggal_pencatatan || nowIso.split('T')[0],
+                  opening_balance: item.kas_awal,
+                  total_income: item.pemasukan,
+                  total_expense: item.pengeluaran,
+                  actual_closing_balance: item.kas_akhir_aktual,
                   theoretical_balance: saldoTeoritis,
                   variance_amount: selisihKas,
                   selisih: selisihKas,
+                  reconciliation_status: reconciliationStatus,
                   is_matched: isMatched,
+                  discrepancy_note: finalNote,
                   catatan: finalNote,
                   confidence_level: confidenceLevel,
                   closing_status: 'CLOSED' as const,
+                  receipt_file: receiptPayload,
                   is_immutable: true,
                   locked_at: nowIso,
                 }
@@ -316,6 +339,7 @@ export function ReconciliationConfirmation({
             'sliku_daily_closings',
             JSON.stringify(updatedClosings)
           );
+          dispatchDailyClosingsUpdatedEvent();
         }
 
         // Sinkronisasi saldo kas berjalan ke profil usaha (sliku_business_profile)
