@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { DashboardMenuKey } from './Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
+import { calculateProfileCompletion } from '../../../../shared/utils/profileStorage';
 
 interface DashboardHomeProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -42,6 +43,8 @@ export function DashboardHome({
   >('minggu-ini');
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const profile = useUserProfile();
+  const profileCompletion = calculateProfileCompletion(profile);
+  const isProfileComplete = profileCompletion >= 100;
 
   const bars = WEEKLY_BARS[activityFilter];
 
@@ -227,13 +230,23 @@ export function DashboardHome({
                   </h3>
                 </div>
 
-                {/* Progress Bar 80% */}
+                {/* Progress Bar Dinamis */}
                 <div className="flex items-center gap-3 mb-4 pr-16">
-                  <div className="flex-1 h-3 bg-[#EFECE0] rounded-full overflow-hidden">
-                    <div className="h-full w-[80%] rounded-full bg-gradient-to-r from-[#5D8768] to-[#98C592]" />
+                  <div
+                    role="progressbar"
+                    aria-label="Kelengkapan Profil Usaha"
+                    aria-valuenow={profileCompletion}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="flex-1 h-3 bg-[#EFECE0] rounded-full overflow-hidden"
+                  >
+                    <div
+                      style={{ width: `${profileCompletion}%` }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#5D8768] to-[#98C592] transition-all duration-500"
+                    />
                   </div>
-                  <span className="text-sm font-extrabold text-[#0B3844]">
-                    80%
+                  <span className="text-sm font-extrabold text-[#0B3844] tabular-nums">
+                    {profileCompletion}%
                   </span>
                 </div>
 
@@ -270,44 +283,65 @@ export function DashboardHome({
                 </button>
               </div>
 
-              {/* Decorative Clipboard Illustration Right */}
+              {/* Decorative Illustration / Mascot Right */}
               <div className="absolute right-4 bottom-4 w-28 h-32 pointer-events-none select-none flex items-center justify-center">
-                <div className="w-20 h-24 bg-[#F4F6F0] border-2 border-[#C8D6C5] rounded-xl p-2.5 flex flex-col items-center justify-between relative shadow-sm">
-                  <div className="w-8 h-2 bg-[#7EA384] rounded-full -mt-3.5" />
-                  <div className="w-10 h-9 bg-[#E6EFE4] rounded-lg flex items-center justify-center text-[#D97736]">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
-                      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                      <path d="M2 7h20" />
-                    </svg>
+                {isProfileComplete ? (
+                  <img
+                    src="/images/ciku-register-Success.png"
+                    alt="Maskot Ciku Profil Lengkap 100%"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (
+                        target.dataset.fallbackStep !== '1' &&
+                        target.src.includes('ciku-register-Success.png')
+                      ) {
+                        target.dataset.fallbackStep = '1';
+                        target.src = '/images/ciku-register-success.png';
+                      } else if (target.dataset.fallbackStep !== '2') {
+                        target.dataset.fallbackStep = '2';
+                        target.src = '/images/ciku-dashboard.png';
+                      }
+                    }}
+                    className="w-28 h-28 object-contain drop-shadow-sm [mask-image:radial-gradient(ellipse_at_center,black_70%,transparent_100%)]"
+                  />
+                ) : (
+                  <div className="w-20 h-24 bg-[#F4F6F0] border-2 border-[#C8D6C5] rounded-xl p-2.5 flex flex-col items-center justify-between relative shadow-sm">
+                    <div className="w-8 h-2 bg-[#7EA384] rounded-full -mt-3.5" />
+                    <div className="w-10 h-9 bg-[#E6EFE4] rounded-lg flex items-center justify-center text-[#D97736]">
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                        <path d="M2 7h20" />
+                      </svg>
+                    </div>
+                    <div className="w-full space-y-1.5">
+                      <div className="h-1.5 bg-[#CBD8C8] rounded w-full" />
+                      <div className="h-1.5 bg-[#CBD8C8] rounded w-3/4" />
+                    </div>
+                    {/* Green Check Badge */}
+                    <div className="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-[#87B67D] text-white flex items-center justify-center ring-2 ring-white">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
                   </div>
-                  <div className="w-full space-y-1.5">
-                    <div className="h-1.5 bg-[#CBD8C8] rounded w-full" />
-                    <div className="h-1.5 bg-[#CBD8C8] rounded w-3/4" />
-                  </div>
-                  {/* Green Check Badge */}
-                  <div className="absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-[#87B67D] text-white flex items-center justify-center ring-2 ring-white">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 

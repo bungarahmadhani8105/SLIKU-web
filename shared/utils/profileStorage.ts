@@ -272,6 +272,41 @@ export function dispatchProfileUpdatedEvent(): void {
   window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
 }
 
+export function calculateProfileCompletion(profile: SlikuUserProfile): number {
+  let score = 0;
+
+  if (profile.storeName.trim().length > 0 || profile.ownerName.trim().length > 0) {
+    score += 20;
+  }
+
+  if (profile.email.trim().length > 0 && profile.phone.trim().length > 0) {
+    score += 20;
+  }
+
+  if (profile.logoUrl && profile.logoUrl.trim().length > 0) {
+    score += 15;
+  }
+
+  const hasValidDocType =
+    profile.jenisDokumen === 'NIB' || profile.jenisDokumen === 'SKU';
+  if (
+    hasValidDocType &&
+    profile.nomorLegalitas.trim().length > 0 &&
+    profile.dokumenNama.trim().length > 0
+  ) {
+    score += 25;
+  }
+
+  if (
+    Array.isArray(profile.tujuanPenggunaan) &&
+    profile.tujuanPenggunaan.length > 0
+  ) {
+    score += 20;
+  }
+
+  return Math.round(Math.min(100, Math.max(0, score)));
+}
+
 export function saveUserProfile(
   profilePatch: Partial<SlikuUserProfile>,
   businessProfilePatch?: Record<string, unknown>
