@@ -30,6 +30,10 @@ export interface SlikuUserProfile {
   dokumenUkuran: string;
   tujuanPenggunaan: TujuanOptionId[];
   updatedAt?: string;
+  completionFlags?: {
+    hasStoreOrOwner: boolean;
+    hasEmailAndPhone: boolean;
+  };
 }
 
 export const DEFAULT_USER_PROFILE: SlikuUserProfile = {
@@ -44,6 +48,10 @@ export const DEFAULT_USER_PROFILE: SlikuUserProfile = {
   dokumenNama: '',
   dokumenUkuran: '',
   tujuanPenggunaan: [],
+  completionFlags: {
+    hasStoreOrOwner: false,
+    hasEmailAndPhone: false,
+  },
 };
 
 interface LegacyBusinessProfileShape {
@@ -251,6 +259,30 @@ export function readUserProfile(): SlikuUserProfile {
     nonEmptyString(businessProfile?.updated_at) ??
     undefined;
 
+  const hasStoredStoreOrOwner = Boolean(
+    nonEmptyString(userProfile?.storeName) ??
+      nonEmptyString(userProfile?.nama_usaha) ??
+      nonEmptyString(userProfile?.ownerName) ??
+      nonEmptyString(userProfile?.nama_pemilik) ??
+      nonEmptyString(userProfile?.owner_name) ??
+      nonEmptyString(businessProfile?.nama_usaha) ??
+      nonEmptyString(businessProfile?.storeName) ??
+      nonEmptyString(businessProfile?.nama_pemilik) ??
+      nonEmptyString(businessProfile?.ownerName) ??
+      nonEmptyString(businessProfile?.owner_name)
+  );
+
+  const hasStoredEmail = Boolean(
+    nonEmptyString(userProfile?.email) ?? nonEmptyString(businessProfile?.email)
+  );
+
+  const hasStoredPhone = Boolean(
+    nonEmptyString(userProfile?.phone) ??
+      nonEmptyString(userProfile?.nomor_telepon) ??
+      nonEmptyString(businessProfile?.phone) ??
+      nonEmptyString(businessProfile?.nomor_telepon)
+  );
+
   return {
     ownerName,
     storeName,
@@ -264,6 +296,10 @@ export function readUserProfile(): SlikuUserProfile {
     dokumenUkuran,
     tujuanPenggunaan,
     ...(updatedAt ? { updatedAt } : {}),
+    completionFlags: {
+      hasStoreOrOwner: hasStoredStoreOrOwner,
+      hasEmailAndPhone: hasStoredEmail && hasStoredPhone,
+    },
   };
 }
 
@@ -275,11 +311,20 @@ export function dispatchProfileUpdatedEvent(): void {
 export function calculateProfileCompletion(profile: SlikuUserProfile): number {
   let score = 0;
 
-  if (profile.storeName.trim().length > 0 || profile.ownerName.trim().length > 0) {
+  const hasStoreOrOwner = profile.completionFlags
+    ? profile.completionFlags.hasStoreOrOwner
+    : profile.storeName.trim().length > 0 ||
+      profile.ownerName.trim().length > 0;
+
+  if (hasStoreOrOwner) {
     score += 20;
   }
 
-  if (profile.email.trim().length > 0 && profile.phone.trim().length > 0) {
+  const hasEmailAndPhone = profile.completionFlags
+    ? profile.completionFlags.hasEmailAndPhone
+    : profile.email.trim().length > 0 && profile.phone.trim().length > 0;
+
+  if (hasEmailAndPhone) {
     score += 20;
   }
 

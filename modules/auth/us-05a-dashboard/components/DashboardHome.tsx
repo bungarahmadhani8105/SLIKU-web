@@ -44,7 +44,18 @@ export function DashboardHome({
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const profile = useUserProfile();
   const profileCompletion = calculateProfileCompletion(profile);
-  const isProfileComplete = profileCompletion >= 100;
+  const isProfileComplete = profileCompletion === 100;
+
+  const profileCardDescription =
+    profileCompletion === 0
+      ? 'Profil usahamu belum dilengkapi. Yuk, isi identitas, legalitas, dan tujuan penggunaan agar fitur SLIKU optimal.'
+      : isProfileComplete
+      ? 'Profil usahamu sudah lengkap! Analisis kesehatan usaha dan rekomendasi fitur kini lebih akurat.'
+      : 'Sedikit lagi! Lengkapi data usaha agar analisis kesehatan usahamu lebih akurat.';
+
+  const profileCardActionLabel = isProfileComplete
+    ? 'Lihat Profil'
+    : 'Lengkapi Profil';
 
   const bars = WEEKLY_BARS[activityFilter];
 
@@ -251,8 +262,8 @@ export function DashboardHome({
                 </div>
 
                 {/* Description */}
-                <p className="text-sm text-[#5A7178] leading-relaxed max-w-[240px] mb-6">
-                  Sedikit lagi! Lengkapi data usaha agar analisis kesehatan usahamu lebih akurat.
+                <p className="text-sm text-[#5A7178] leading-relaxed pr-28 mb-6 relative z-10">
+                  {profileCardDescription}
                 </p>
               </div>
 
@@ -268,7 +279,7 @@ export function DashboardHome({
                   }
                   className="inline-flex items-center gap-2 bg-[#0B3844] hover:bg-[#082A33] text-white text-sm font-semibold px-6 py-3 rounded-full transition shadow-sm cursor-pointer"
                 >
-                  <span>Lengkapi Profil</span>
+                  <span>{profileCardActionLabel}</span>
                   <svg
                     className="w-4 h-4"
                     fill="none"
