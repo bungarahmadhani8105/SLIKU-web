@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { DashboardMenuKey } from './Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
+import { useDigitalIntegrations } from '../../../../shared/hooks/useDigitalIntegrations';
 import { calculateProfileCompletion } from '../../../../shared/utils/profileStorage';
 
 interface DashboardHomeProps {
@@ -43,6 +45,20 @@ export function DashboardHome({
   >('minggu-ini');
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const profile = useUserProfile();
+  const integrationStore = useDigitalIntegrations();
+  const activeDigitalSources = integrationStore.sources.filter(
+    (s) => s.connection_status === 'ACTIVE'
+  );
+  const isV3Verified = activeDigitalSources.length > 0;
+  const activeSourceNames = activeDigitalSources
+    .map((s) =>
+      s.provider_type === 'QRIS'
+        ? 'QRIS'
+        : s.provider_type === 'POS'
+        ? 'POS'
+        : 'Rekening Bank'
+    )
+    .join(' & ');
   const profileCompletion = calculateProfileCompletion(profile);
   const isProfileComplete = profileCompletion === 100;
 
@@ -484,16 +500,145 @@ export function DashboardHome({
             </div>
           </div>
 
-          {/* ROW 2: Ringkasan Aktivitas (5 Cols) & Akses Cepat (7 Cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Card 3: Ringkasan Aktivitas (5 Cols) */}
-            <div className="lg:col-span-5 bg-white rounded-3xl p-6 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
-              {/* Header */}
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
+          {/* ROW 2: Integrasi Data (4 Cols), Ringkasan Aktivitas (4 Cols) & Akses Cepat (4 Cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            {/* Card 3: Integrasi Data (4 Cols) */}
+            <div
+              className={`lg:col-span-4 rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] relative overflow-hidden flex flex-col justify-between transition ${
+                isV3Verified
+                  ? 'bg-[#E6F5E3] border-2 border-[#57B876]'
+                  : 'bg-white border border-[#F0EDE1]'
+              }`}
+            >
+              {/* Header + Badge */}
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
                     <svg
-                      className="w-5 h-5"
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                  </div>
+                  <h3 className="text-base font-extrabold text-[#0B3844] truncate">
+                    Integrasi Data
+                  </h3>
+                </div>
+
+                {isV3Verified ? (
+                  <span className="inline-flex items-center gap-1 bg-[#D3EFCF] text-[#1E6B38] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                    <span>V3 – Terverifikasi</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center bg-[#EBF0F2] text-[#49636C] text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">
+                    {integrationStore.highest_confidence_level} • Belum V3
+                  </span>
+                )}
+              </div>
+
+              {/* Body: Text + Button on Left, Mini QRIS Centered Vertically on Right */}
+              <div className="flex items-center justify-between gap-3 flex-1">
+                <div className="min-w-0 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-extrabold text-[#0B3844] leading-snug mb-1.5">
+                      {isV3Verified
+                        ? 'Sumber data digital Anda sudah terhubung!'
+                        : 'Tingkatkan ke level V3 (Terverifikasi)'}
+                    </p>
+                    <p className="text-xs text-[#5A7178] leading-relaxed">
+                      {isV3Verified
+                        ? `Data transaksi dari ${activeSourceNames} kini mendukung akurasi laporan usaha.`
+                        : 'Hubungkan QRIS, POS, atau rekening bank untuk menaikkan kepercayaan data.'}
+                    </p>
+                  </div>
+
+                  {/* CTA Button -> /integrasi-data */}
+                  <div>
+                    <Link
+                      href="/integrasi-data"
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold px-5 py-2.5 rounded-full transition ${
+                        isV3Verified
+                          ? 'bg-[#D4ECD0] hover:bg-[#C5E4C0] border border-[#84C488] text-[#0B3844]'
+                          : 'bg-[#0B3844] hover:bg-[#082A33] text-white shadow-sm'
+                      }`}
+                    >
+                      <span>
+                        {isV3Verified ? 'Kelola Integrasi' : 'Hubungkan Data'}
+                      </span>
+                      <svg
+                        className="w-3.5 h-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Decorative QRIS Card Graphic Centered Vertically */}
+                <div
+                  className={`relative shrink-0 w-20 h-24 bg-white rounded-xl border p-2 shadow-sm flex flex-col items-center justify-between pointer-events-none select-none ${
+                    isV3Verified ? 'border-[#B5D7B4]' : 'border-[#DCD7C6]'
+                  }`}
+                >
+                  <div className="w-full flex items-center justify-center text-[10px] font-extrabold tracking-wide text-[#0B3844]">
+                    <span>QRIS</span>
+                  </div>
+                  <div className="w-11 h-11 bg-[#0B3844]/90 rounded-md flex items-center justify-center text-white">
+                    <svg
+                      className="w-7 h-7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="3" y="3" width="7" height="7" />
+                      <rect x="14" y="3" width="7" height="7" />
+                      <rect x="3" y="14" width="7" height="7" />
+                      <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" />
+                    </svg>
+                  </div>
+                  <div className="w-8 h-1 bg-gray-200 rounded-full" />
+
+                  {isV3Verified && (
+                    <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#1E824C] text-white flex items-center justify-center ring-2 ring-[#E6F5E3] text-xs font-bold">
+                      ✓
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Card 4: Ringkasan Aktivitas (4 Cols) */}
+            <div className="lg:col-span-4 bg-white rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
+              {/* Header */}
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
+                    <svg
+                      className="w-4 h-4"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
@@ -506,7 +651,7 @@ export function DashboardHome({
                       <line x1="6" y1="20" x2="6" y2="14" />
                     </svg>
                   </div>
-                  <h3 className="text-lg font-bold text-[#0B3844]">
+                  <h3 className="text-base font-bold text-[#0B3844] truncate">
                     Ringkasan Aktivitas
                   </h3>
                 </div>
@@ -520,7 +665,7 @@ export function DashboardHome({
                       e.target.value as 'minggu-ini' | 'minggu-lalu'
                     )
                   }
-                  className="text-xs font-semibold text-[#0B3844] border border-gray-200 rounded-full px-3.5 py-1.5 bg-white hover:bg-gray-50 transition outline-none cursor-pointer"
+                  className="text-[11px] font-semibold text-[#0B3844] border border-gray-200 rounded-full px-3 py-1 bg-white hover:bg-gray-50 transition outline-none cursor-pointer shrink-0"
                 >
                   <option value="minggu-ini">Minggu Ini</option>
                   <option value="minggu-lalu">Minggu Lalu</option>
@@ -528,10 +673,10 @@ export function DashboardHome({
               </div>
 
               {/* Custom Bar Chart */}
-              <div className="relative pt-2">
-                <div className="flex items-end gap-3 h-36">
+              <div className="relative pt-1">
+                <div className="flex items-end gap-2 h-32">
                   {/* Y-Axis Labels */}
-                  <div className="flex flex-col justify-between h-full text-[11px] font-semibold text-[#5A7178] pb-6 pr-1 select-none">
+                  <div className="flex flex-col justify-between h-full text-[10px] font-semibold text-[#5A7178] pb-5 pr-0.5 select-none">
                     <span>2 jt</span>
                     <span>1 jt</span>
                     <span>0 jt</span>
@@ -540,12 +685,12 @@ export function DashboardHome({
                   {/* Chart Area */}
                   <div className="flex-1 h-full flex flex-col justify-end relative">
                     {/* Horizontal Grid Lines */}
-                    <div className="absolute inset-x-0 top-1.5 border-t border-gray-100" />
-                    <div className="absolute inset-x-0 top-1/2 -translate-y-3 border-t border-gray-100" />
-                    <div className="absolute inset-x-0 bottom-6 border-t border-gray-200" />
+                    <div className="absolute inset-x-0 top-1 border-t border-gray-100" />
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-2.5 border-t border-gray-100" />
+                    <div className="absolute inset-x-0 bottom-5 border-t border-gray-200" />
 
                     {/* Bars (Sen - Min) */}
-                    <div className="grid grid-cols-7 gap-2.5 items-end h-[112px] px-1 z-10">
+                    <div className="grid grid-cols-7 gap-1.5 items-end h-[100px] px-0.5 z-10">
                       {bars.map((bar) => (
                         <div
                           key={bar.day}
@@ -556,14 +701,14 @@ export function DashboardHome({
                           </span>
                           <div
                             style={{ height: `${bar.percent}%` }}
-                            className="w-full max-w-[26px] bg-[#9AC798] rounded-t-md transition-all hover:opacity-85"
+                            className="w-full max-w-[20px] bg-[#9AC798] rounded-t-md transition-all hover:opacity-85"
                           />
                         </div>
                       ))}
                     </div>
 
                     {/* X-Axis Labels */}
-                    <div className="grid grid-cols-7 gap-2.5 text-center text-[11px] font-semibold text-[#0B3844] pt-2 px-1">
+                    <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold text-[#0B3844] pt-1.5 px-0.5">
                       {bars.map((bar) => (
                         <span key={bar.day}>{bar.day}</span>
                       ))}
@@ -572,9 +717,9 @@ export function DashboardHome({
                 </div>
 
                 {/* Bottom Caption with Lines */}
-                <div className="flex items-center gap-3 mt-4">
+                <div className="flex items-center gap-2.5 mt-3">
                   <div className="h-px bg-gray-200 flex-1" />
-                  <span className="text-xs font-semibold text-[#0B3844]">
+                  <span className="text-[11px] font-semibold text-[#0B3844]">
                     Pencatatan{' '}
                     {activityFilter === 'minggu-ini'
                       ? 'minggu ini'
@@ -585,13 +730,13 @@ export function DashboardHome({
               </div>
             </div>
 
-            {/* Card 4: Akses Cepat (7 Cols) */}
-            <div className="lg:col-span-7 bg-white rounded-3xl p-6 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
+            {/* Card 5: Akses Cepat (4 Cols - 2x2 Grid) */}
+            <div className="lg:col-span-4 bg-white rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
               {/* Header */}
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-9 h-9 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
+              <div className="flex items-center gap-2.5 mb-3.5">
+                <div className="w-8 h-8 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
                   <svg
-                    className="w-5 h-5"
+                    className="w-4 h-4"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -602,11 +747,13 @@ export function DashboardHome({
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-bold text-[#0B3844]">Akses Cepat</h3>
+                <h3 className="text-base font-bold text-[#0B3844]">
+                  Akses Cepat
+                </h3>
               </div>
 
-              {/* 4 Quick Access Sub-Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 flex-1">
+              {/* 4 Quick Access Sub-Cards (2x2 Grid) */}
+              <div className="grid grid-cols-2 gap-2.5 flex-1">
                 {/* Item 1: Daily Closing */}
                 <button
                   type="button"
@@ -616,46 +763,44 @@ export function DashboardHome({
                       'US-09: Ringkasan & Pencatatan Daily Closing'
                     )
                   }
-                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-4 flex flex-col items-center text-center justify-between transition cursor-pointer"
+                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-3 flex items-center justify-between gap-2 text-left transition cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                      <path d="m9 16 2 2 4-4" />
-                    </svg>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                        <path d="m9 16 2 2 4-4" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B3844] truncate">
+                        Daily Closing
+                      </p>
+                      <p className="text-[10px] text-[#5A7178] truncate mt-0.5">
+                        Catat transaksi harian
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0B3844]">
-                      Daily Closing
-                    </p>
-                    <p className="text-xs text-[#5A7178] mt-1 leading-snug">
-                      Catat transaksi harian
-                    </p>
-                  </div>
-                  <div className="w-full flex justify-end mt-3 text-[#0B3844]/70 group-hover:translate-x-0.5 transition-transform">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </div>
+                  <svg
+                    className="w-3.5 h-3.5 text-[#0B3844] shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
 
                 {/* Item 2: Profil Usaha */}
@@ -667,45 +812,43 @@ export function DashboardHome({
                       'US-05B: Input Identitas & Legalitas Usaha'
                     )
                   }
-                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-4 flex flex-col items-center text-center justify-between transition cursor-pointer"
+                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-3 flex items-center justify-between gap-2 text-left transition cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
-                      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                      <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
-                      <path d="M2 7h20" />
-                    </svg>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                        <path d="M2 7h20" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B3844] truncate">
+                        Profil Usaha
+                      </p>
+                      <p className="text-[10px] text-[#5A7178] truncate mt-0.5">
+                        Kelola data usaha
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0B3844]">
-                      Profil Usaha
-                    </p>
-                    <p className="text-xs text-[#5A7178] mt-1 leading-snug">
-                      Kelola data usaha
-                    </p>
-                  </div>
-                  <div className="w-full flex justify-end mt-3 text-[#0B3844]/70 group-hover:translate-x-0.5 transition-transform">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </div>
+                  <svg
+                    className="w-3.5 h-3.5 text-[#0B3844] shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
 
                 {/* Item 3: Riwayat */}
@@ -714,42 +857,42 @@ export function DashboardHome({
                   onClick={() =>
                     onNavigateMenu('riwayat', 'Riwayat Pencatatan & Transaksi')
                   }
-                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-4 flex flex-col items-center text-center justify-between transition cursor-pointer"
+                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-3 flex items-center justify-between gap-2 text-left transition cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                      <path d="M3 3v5h5" />
-                      <path d="M12 7v5l4 2" />
-                    </svg>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M12 7v5l4 2" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B3844] truncate">
+                        Riwayat
+                      </p>
+                      <p className="text-[10px] text-[#5A7178] truncate mt-0.5">
+                        Lihat catatan sebelumnya
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0B3844]">Riwayat</p>
-                    <p className="text-xs text-[#5A7178] mt-1 leading-snug">
-                      Lihat catatan sebelumnya
-                    </p>
-                  </div>
-                  <div className="w-full flex justify-end mt-3 text-[#0B3844]/70 group-hover:translate-x-0.5 transition-transform">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </div>
+                  <svg
+                    className="w-3.5 h-3.5 text-[#0B3844] shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
 
                 {/* Item 4: Credit Scoring */}
@@ -761,45 +904,43 @@ export function DashboardHome({
                       'Modul Analisis Credit Scoring UMKM'
                     )
                   }
-                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-4 flex flex-col items-center text-center justify-between transition cursor-pointer"
+                  className="group bg-[#FDFCF7] hover:bg-[#F6F4E8] border border-[#ECE8D9] rounded-2xl p-3 flex items-center justify-between gap-2 text-left transition cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <line x1="9" y1="14" x2="9" y2="11" />
-                      <line x1="12" y1="14" x2="12" y2="9" />
-                      <line x1="15" y1="14" x2="15" y2="12" />
-                    </svg>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <line x1="9" y1="14" x2="9" y2="11" />
+                        <line x1="12" y1="14" x2="12" y2="9" />
+                        <line x1="15" y1="14" x2="15" y2="12" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0B3844] truncate">
+                        Credit Scoring
+                      </p>
+                      <p className="text-[10px] text-[#5A7178] truncate mt-0.5">
+                        Pantau kesehatan usaha
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0B3844]">
-                      Credit Scoring
-                    </p>
-                    <p className="text-xs text-[#5A7178] mt-1 leading-snug">
-                      Pantau kesehatan usaha
-                    </p>
-                  </div>
-                  <div className="w-full flex justify-end mt-3 text-[#0B3844]/70 group-hover:translate-x-0.5 transition-transform">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      viewBox="0 0 24 24"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </div>
+                  <svg
+                    className="w-3.5 h-3.5 text-[#0B3844] shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
                 </button>
               </div>
             </div>
