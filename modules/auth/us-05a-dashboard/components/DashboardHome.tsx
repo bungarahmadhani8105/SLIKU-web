@@ -5,7 +5,40 @@ import Link from 'next/link';
 import { DashboardMenuKey } from './Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { useDigitalIntegrations } from '../../../../shared/hooks/useDigitalIntegrations';
+import { useCashBalanceSummary } from '../../../../shared/hooks/useCashBalanceSummary';
 import { calculateProfileCompletion } from '../../../../shared/utils/profileStorage';
+
+function formatRupiahCash(amount: number): string {
+  const absFormatted = Math.abs(amount).toLocaleString('id-ID');
+  return amount < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
+}
+
+function formatYmdToIndonesian(ymd: string): string {
+  if (!ymd) return '-';
+  const parts = ymd.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return ymd;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+}
+
+function formatUpdatedTimeWib(iso: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const timeStr = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta',
+  })
+    .format(parsed)
+    .replace(':', '.');
+  return `${timeStr} WIB`;
+}
 
 interface DashboardHomeProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -44,8 +77,23 @@ export function DashboardHome({
     'minggu-ini' | 'minggu-lalu'
   >('minggu-ini');
   const [showNotifPopover, setShowNotifPopover] = useState(false);
+  const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const profile = useUserProfile();
   const integrationStore = useDigitalIntegrations();
+  const cashSummary = useCashBalanceSummary();
+  const isClosedToday = cashSummary.todayClosingStatus === 'CLOSED_TODAY';
+  const formattedToday = cashSummary.todayYmd
+    ? formatYmdToIndonesian(cashSummary.todayYmd)
+    : 'Hari Ini';
+  const updatedTimeWib = formatUpdatedTimeWib(cashSummary.lastUpdatedAt);
+  const cashSubLabel = isClosedToday
+    ? updatedTimeWib
+      ? `Diperbarui hari ini, ${updatedTimeWib}`
+      : 'Diperbarui hari ini'
+    : cashSummary.todayClosingStatus === 'PENDING_TODAY' &&
+      cashSummary.lastClosingDate
+    ? `Saldo terakhir (${formatYmdToIndonesian(cashSummary.lastClosingDate)})`
+    : 'Belum ada riwayat tutup buku';
   const activeDigitalSources = integrationStore.sources.filter(
     (s) => s.connection_status === 'ACTIVE'
   );
@@ -146,7 +194,9 @@ export function DashboardHome({
                       Daily Closing Hari Ini
                     </p>
                     <p className="mt-0.5">
-                      Status masih belum diselesaikan untuk tanggal 20 November 2026.
+                      {isClosedToday
+                        ? `Tutup buku hari ini (${formattedToday}) sudah selesai dan terkunci.`
+                        : `Status masih belum diselesaikan untuk tanggal ${formattedToday}.`}
                     </p>
                   </div>
                 </div>
@@ -372,11 +422,11 @@ export function DashboardHome({
               </div>
             </div>
 
-            {/* Card 2: Daily Closing Hari Ini (7 Cols) */}
+            {/* Card 2: Saldo Sisa Kas & Daily Closing Hari Ini (7 Cols, US-14) */}
             <div className="lg:col-span-7 bg-white rounded-3xl p-6 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
               <div>
                 {/* Card Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] shrink-0">
                       <svg
@@ -395,12 +445,12 @@ export function DashboardHome({
                       </svg>
                     </div>
                     <h3 className="text-lg font-bold text-[#0B3844]">
-                      Daily Closing Hari Ini
+                      Saldo Sisa Kas
                     </h3>
                   </div>
 
                   {/* Date & Status Pill */}
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0B3844]">
                       <svg
                         className="w-4 h-4 text-[#5A7178]"
@@ -416,37 +466,118 @@ export function DashboardHome({
                         <line x1="8" y1="2" x2="8" y2="6" />
                         <line x1="3" y1="10" x2="21" y2="10" />
                       </svg>
-                      <span>20 November 2026</span>
+                      <span>{formattedToday}</span>
                     </div>
-                    <div className="h-4 w-px bg-gray-200" />
-                    <span className="inline-flex items-center gap-1.5 bg-[#FDE8E5] text-[#B93829] text-xs font-semibold px-3 py-1 rounded-full">
-                      <svg
-                        className="w-3.5 h-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                      </svg>
-                      <span>Belum diselesaikan</span>
-                    </span>
+                    <div className="h-4 w-px bg-gray-200 hidden sm:block" />
+                    {isClosedToday ? (
+                      <span className="inline-flex items-center gap-1.5 bg-[#D8F0D2] text-[#1E6B38] text-xs font-semibold px-3 py-1 rounded-full">
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          viewBox="0 0 24 24"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>{cashSummary.statusLabel}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 bg-[#FDE8E5] text-[#B93829] text-xs font-semibold px-3 py-1 rounded-full">
+                        <svg
+                          className="w-3.5 h-3.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{cashSummary.statusLabel}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {/* Financial Metrics Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-6">
-                  {/* Total Pemasukan Sementara */}
+                  {/* Saldo Sisa Kas + Toggle Mata */}
                   <div className="sm:col-span-6">
-                    <p className="text-xs font-semibold text-[#5A7178] mb-1">
-                      Total Pemasukan Sementara
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="text-xs font-semibold text-[#5A7178]">
+                        Saldo Sisa Kas Usaha
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setIsBalanceHidden((prev) => !prev)}
+                        aria-label={
+                          isBalanceHidden
+                            ? 'Tampilkan saldo kas'
+                            : 'Sembunyikan saldo kas'
+                        }
+                        aria-pressed={isBalanceHidden}
+                        title={
+                          isBalanceHidden
+                            ? 'Tampilkan nominal'
+                            : 'Sembunyikan nominal'
+                        }
+                        className="p-1 rounded-lg text-[#5A7178] hover:text-[#0B3844] hover:bg-[#F4F6F0] transition cursor-pointer"
+                      >
+                        {isBalanceHidden ? (
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                          </svg>
+                        ) : (
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-3xl font-extrabold text-[#0B3844] tracking-tight tabular-nums">
+                      {isBalanceHidden
+                        ? 'Rp •••••••'
+                        : formatRupiahCash(cashSummary.currentCashBalance)}
                     </p>
-                    <p className="text-3xl font-extrabold text-[#0B3844] tracking-tight">
-                      Rp1.250.000
+                    <p className="text-[11px] font-medium text-[#5A7178] mt-1">
+                      {cashSubLabel}
+                    </p>
+                  </div>
+
+                  {/* Pemasukan */}
+                  <div className="sm:col-span-3 sm:border-l sm:border-gray-200 sm:pl-4">
+                    <p className="text-xs font-semibold text-[#5A7178] mb-1">
+                      Pemasukan
+                    </p>
+                    <p className="text-lg font-extrabold text-[#0B3844] tabular-nums">
+                      {isBalanceHidden
+                        ? 'Rp •••••••'
+                        : formatRupiahCash(cashSummary.totalIncome)}
                     </p>
                   </div>
 
@@ -455,48 +586,64 @@ export function DashboardHome({
                     <p className="text-xs font-semibold text-[#5A7178] mb-1">
                       Pengeluaran
                     </p>
-                    <p className="text-lg font-extrabold text-[#0B3844]">
-                      Rp450.000
-                    </p>
-                  </div>
-
-                  {/* Selisih */}
-                  <div className="sm:col-span-3 sm:border-l sm:border-gray-200 sm:pl-4">
-                    <p className="text-xs font-semibold text-[#5A7178] mb-1">
-                      Selisih
-                    </p>
-                    <p className="text-lg font-extrabold text-[#0B3844]">
-                      Rp800.000
+                    <p className="text-lg font-extrabold text-[#0B3844] tabular-nums">
+                      {isBalanceHidden
+                        ? 'Rp •••••••'
+                        : formatRupiahCash(cashSummary.totalExpense)}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Full-Width CTA Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigateMenu(
-                    'daily-closing',
-                    'US-09: Ringkasan & Pencatatan Daily Closing'
-                  )
-                }
-                className="w-full bg-[#0B3844] hover:bg-[#082A33] text-white font-semibold text-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
-              >
-                <span>Mulai Daily Closing</span>
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  viewBox="0 0 24 24"
+              {/* Action Row: Daily Closing (US-09) & Pintasan Buku Kas / Riwayat (US-12) */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigateMenu(
+                      'daily-closing',
+                      'US-09: Ringkasan & Pencatatan Daily Closing'
+                    )
+                  }
+                  className="flex-1 bg-[#0B3844] hover:bg-[#082A33] text-white font-semibold text-sm py-3.5 px-6 rounded-full flex items-center justify-center gap-2 transition shadow-sm cursor-pointer"
                 >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </button>
+                  <span>
+                    {isClosedToday
+                      ? 'Catat Daily Closing Baru'
+                      : 'Mulai Daily Closing'}
+                  </span>
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+
+                <Link
+                  href="/riwayat"
+                  className="inline-flex items-center justify-center gap-1.5 py-3.5 px-5 rounded-full border border-[#0B3844]/35 bg-[#FAF8EF] hover:bg-[#EFECE0] text-[#0B3844] text-sm font-bold transition shrink-0"
+                >
+                  <span>Lihat Buku Kas</span>
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </Link>
+              </div>
             </div>
           </div>
 

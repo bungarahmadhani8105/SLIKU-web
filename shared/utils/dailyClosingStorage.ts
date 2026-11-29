@@ -2,7 +2,25 @@ export const DAILY_CLOSINGS_STORAGE_KEY = 'sliku_daily_closings';
 export const EVIDENCE_RECEIPTS_STORAGE_KEY = 'sliku_evidence_receipts';
 export const RECONCILIATION_AUDITS_STORAGE_KEY = 'sliku_reconciliation_audits';
 export const DAILY_CLOSINGS_UPDATED_EVENT = 'sliku-daily-closings-updated';
+export const CLOSING_UPDATED_EVENT = 'sliku-closing-updated';
 export const DEFAULT_MERCHANT_ID = 'umkm-warung-maju';
+
+export type TodayClosingStatus =
+  | 'CLOSED_TODAY'
+  | 'PENDING_TODAY'
+  | 'NO_HISTORY';
+
+export interface CashBalanceSummary {
+  currentCashBalance: number;
+  totalIncome: number;
+  totalExpense: number;
+  todayClosingStatus: TodayClosingStatus;
+  statusLabel: string;
+  lastClosingDate: string | null;
+  lastUpdatedAt: string | null;
+  latestConfidenceLevel: 'V1' | 'V2' | null;
+  todayYmd: string;
+}
 
 export interface DailyClosingReceiptFile {
   receipt_id?: string;
@@ -317,4 +335,66 @@ export function readClosedDailyClosings(
 export function dispatchDailyClosingsUpdatedEvent(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(DAILY_CLOSINGS_UPDATED_EVENT));
+  window.dispatchEvent(new Event(CLOSING_UPDATED_EVENT));
+}
+
+export function getLocalTodayYmd(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export const DEFAULT_CASH_BALANCE_SUMMARY: CashBalanceSummary = {
+  currentCashBalance: 0,
+  totalIncome: 0,
+  totalExpense: 0,
+  todayClosingStatus: 'NO_HISTORY',
+  statusLabel: 'Belum Tutup Buku Hari Ini',
+  lastClosingDate: null,
+  lastUpdatedAt: null,
+  latestConfidenceLevel: null,
+  todayYmd: '',
+};
+
+export function readCashBalanceSummary(
+  merchantId = getActiveMerchantId()
+): CashBalanceSummary {
+  if (typeof window === 'undefined') {
+    return DEFAULT_CASH_BALANCE_SUMMARY;
+  }
+
+  const todayYmd = getLocalTodayYmd();
+
+  let closedList: ClosedDailyClosingRecord[] = [];
+  try {
+    closedList = readClosedDailyClosings(merchantId);
+  } catch {
+    closedList = [];
+  }
+
+  if (closedList.length === 0) {
+    return {
+      ...DEFAULT_CASH_BALANCE_SUMMARY,
+      todayYmd,
+    };
+  }
+
+  const latest = closedList[0];
+  const isClosedToday = latest.closing_date === todayYmd;
+
+  return {
+    currentCashBalance: latest.actual_closing_balance,
+    totalIncome: latest.total_income,
+    totalExpense: latest.total_expense,
+    todayClosingStatus: isClosedToday ? 'CLOSED_TODAY' : 'PENDING_TODAY',
+    statusLabel: isClosedToday
+      ? 'Tutup Buku Hari Ini Selesai'
+      : 'Belum Tutup Buku Hari Ini',
+    lastClosingDate: latest.closing_date,
+    lastUpdatedAt: latest.locked_at ?? latest.created_at ?? null,
+    latestConfidenceLevel: latest.confidence_level,
+    todayYmd,
+  };
 }
