@@ -1,6 +1,6 @@
 import React from 'react';
-import SkorGradeConfidenceModule from '../../modules/auth/us-15-skor-grade-confidence';
+import PenjelasanConfidenceModule from '../../modules/auth/us-17-penjelasan-level-data-confidence';
 
 export default function CreditScoringPage() {
-  return <SkorGradeConfidenceModule activeMenu="credit-scoring" />;
+  return <PenjelasanConfidenceModule />;
 }
