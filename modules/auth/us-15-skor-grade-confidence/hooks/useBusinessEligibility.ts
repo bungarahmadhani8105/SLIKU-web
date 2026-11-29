@@ -7,11 +7,11 @@ import {
   DAILY_CLOSINGS_UPDATED_EVENT,
   EVIDENCE_RECEIPTS_STORAGE_KEY,
   RECONCILIATION_AUDITS_STORAGE_KEY,
-} from '../../../shared/utils/dailyClosingStorage';
+} from '../../../../shared/utils/dailyClosingStorage';
 import {
   DIGITAL_INTEGRATIONS_STORAGE_KEY,
   INTEGRATION_UPDATED_EVENT,
-} from '../../../shared/utils/digitalIntegrationStorage';
+} from '../../../../shared/utils/digitalIntegrationStorage';
 import { BusinessEligibilitySummary } from '../types/scoring';
 import {
   BASELINE_ELIGIBILITY_SUMMARY,

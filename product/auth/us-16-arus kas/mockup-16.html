@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Ringkasan Aktivitas (30 Hari Terakhir)</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            active: '#2D5862',
+                            cream: '#FAF8EF',
+                            sage: '#9AC798',
+                            sageLight: '#D8F1C4',
+                            sageMid: '#86B484',
+                            greenPrimary: '#1E824C',
+                            insightBg: '#E7F3E6',
+                            insightBorder: '#C7E2C5',
+                            text: '#10343E',
+                            muted: '#5A7178',
+                            border: '#D8DDD7',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px -2px rgba(11, 56, 68, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex overflow-x-hidden">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside
+        class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
+        <!-- Decorative foliage bottom-left -->
+        <div class="absolute bottom-0 left-0 w-48 h-36 pointer-events-none opacity-30">
+            <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-20 150C-10 90 35 65 75 150H-20Z" fill="#7CA88A" />
+                <path d="M35 150C55 75 110 80 125 150H35Z" fill="#5D8C73" />
+                <path d="M90 150C115 105 155 110 170 150H90Z" fill="#46725E" />
+            </svg>
+        </div>
+
+        <div class="p-6 z-10">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 mb-10 px-2">
+                <div class="w-9 h-9 rounded-lg border-2 border-white/90 flex items-center justify-center relative">
+                    <span class="font-extrabold text-xl tracking-tighter">S</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-2">
+                <!-- Active: Beranda -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-sliku-active text-white font-semibold text-sm transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Daily Closing -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <span>Daily Closing</span>
+                </a>
+
+                <!-- Profil Usaha -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="store" class="w-5 h-5"></i>
+                    <span>Profil Usaha</span>
+                </a>
+
+                <!-- Riwayat -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span>Riwayat</span>
+                </a>
+
+                <!-- Credit Scoring -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span>Credit Scoring</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Profile & Logout -->
+        <div class="p-6 z-10">
+            <div class="border-t border-white/15 pt-5 mb-4">
+                <button class="w-full flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-sliku-dark shrink-0">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-white leading-tight">Warung Maju</p>
+                            <p class="text-xs text-white/60 mt-0.5">UMKM</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/70 group-hover:text-white transition"></i>
+                </button>
+            </div>
+
+            <a href="#"
+                class="flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Keluar</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Header -->
+        <header class="h-20 bg-sliku-cream border-b border-[#EAE6D7] px-8 flex items-center justify-between shrink-0">
+            <a href="#"
+                class="inline-flex items-center gap-2.5 text-lg font-extrabold text-sliku-dark hover:opacity-80 transition">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                <span>Kembali ke Beranda</span>
+            </a>
+
+            <div class="flex items-center gap-5">
+                <!-- Notification Bell with Red Dot -->
+                <button class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span
+                        class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-sliku-cream"></span>
+                </button>
+
+                <div class="h-6 w-px bg-[#DCD7C6]"></div>
+
+                <!-- Store Selector -->
+                <button
+                    class="flex items-center gap-2 text-sm font-semibold text-sliku-dark hover:opacity-80 transition">
+                    <span>Warung Maju</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Body -->
+        <main class="px-8 py-6 flex-1 space-y-5">
+            <div class="max-w-6xl mx-auto space-y-5">
+
+                <!-- Title Row + Segmented Period Selector (7 Hari / 30 Hari) -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-[#DDF0D8] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="trending-up" class="w-6 h-6 stroke-[2.5]"></i>
+                        </div>
+                        <div>
+                            <h1
+                                class="text-2xl sm:text-[28px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                                Ringkasan Aktivitas
+                            </h1>
+                            <p id="periodSubtitle" class="text-sm text-sliku-muted font-medium mt-0.5">
+                                Pantau tren arus kas usaha Anda dalam 30 hari terakhir.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Segmented Switch: 7 Hari | 30 Hari -->
+                    <div
+                        class="inline-flex items-center rounded-full border border-sliku-border bg-white p-0.5 self-start sm:self-auto shadow-2xs">
+                        <button type="button" id="btn7Hari" onclick="switchPeriod('7d')"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-sliku-dark hover:bg-gray-50 transition">
+                            <i data-lucide="calendar" class="w-4 h-4 text-sliku-dark"></i>
+                            <span>7 Hari</span>
+                        </button>
+
+                        <button type="button" id="btn30Hari" onclick="switchPeriod('30d')"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-sliku-dark text-white transition">
+                            <span>30 Hari</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== ROW 1: 3 CASH FLOW KPI CARDS ==================== -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                    <!-- KPI 1: Total Pemasukan -->
+                    <div class="bg-white rounded-3xl p-5 shadow-card border border-[#ECE8D9] flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-[#DDF0D8] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="wallet" class="w-7 h-7 stroke-[2.2]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-semibold text-sliku-muted">Total Pemasukan</p>
+                            <p id="valPemasukan"
+                                class="text-2xl sm:text-[26px] font-extrabold text-sliku-dark tracking-tight mt-0.5">
+                                Rp12.500.000
+                            </p>
+                            <p id="growthPemasukan"
+                                class="inline-flex items-center gap-1 text-xs font-extrabold text-sliku-greenPrimary mt-1">
+                                <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[3]"></i>
+                                <span>+8%</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Total Pengeluaran -->
+                    <div class="bg-white rounded-3xl p-5 shadow-card border border-[#ECE8D9] flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-[#DDF0D8] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="credit-card" class="w-7 h-7 stroke-[2.2]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-semibold text-sliku-muted">Total Pengeluaran</p>
+                            <p id="valPengeluaran"
+                                class="text-2xl sm:text-[26px] font-extrabold text-sliku-dark tracking-tight mt-0.5">
+                                Rp8.200.000
+                            </p>
+                            <p id="growthPengeluaran"
+                                class="inline-flex items-center gap-1 text-xs font-extrabold text-sliku-greenPrimary mt-1">
+                                <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[3]"></i>
+                                <span>+5%</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Surplus Kas -->
+                    <div class="bg-white rounded-3xl p-5 shadow-card border border-[#ECE8D9] flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-[#DDF0D8] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="scale" class="w-7 h-7 stroke-[2.2]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-semibold text-sliku-muted">Surplus Kas</p>
+                            <p id="valSurplus"
+                                class="text-2xl sm:text-[26px] font-extrabold text-sliku-dark tracking-tight mt-0.5">
+                                Rp4.300.000
+                            </p>
+                            <p id="growthSurplus"
+                                class="inline-flex items-center gap-1 text-xs font-extrabold text-sliku-greenPrimary mt-1">
+                                <i data-lucide="arrow-up" class="w-3.5 h-3.5 stroke-[3]"></i>
+                                <span>+12%</span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==================== ROW 2: TREN SURPLUS KAS LINE CHART CARD ==================== -->
+                <div class="bg-white rounded-3xl p-6 shadow-card border border-[#ECE8D9]">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-[#E5F3E2] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="trending-up" class="w-5 h-5 stroke-[2.5]"></i>
+                        </div>
+                        <h2 id="chartTitle" class="text-lg font-extrabold text-sliku-dark">
+                            Tren Surplus Kas 30 Hari Terakhir
+                        </h2>
+                    </div>
+
+                    <!-- SVG Line Chart -->
+                    <div class="w-full pt-1">
+                        <svg viewBox="0 0 820 230" class="w-full h-56 overflow-visible">
+                            <defs>
+                                <linearGradient id="surplusAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#278552" stop-opacity="0.22" />
+                                    <stop offset="100%" stop-color="#278552" stop-opacity="0.02" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Y-Axis Labels & Horizontal Grid Lines -->
+                            <g class="text-xs font-semibold fill-[#5A7178]">
+                                <text x="0" y="20">Rp6 jt</text>
+                                <line x1="52" y1="16" x2="805" y2="16" stroke="#EFF2EF" stroke-width="1" />
+
+                                <text x="0" y="76">Rp4 jt</text>
+                                <line x1="52" y1="72" x2="805" y2="72" stroke="#EFF2EF" stroke-width="1" />
+
+                                <text x="0" y="132">Rp2 jt</text>
+                                <line x1="52" y1="128" x2="805" y2="128" stroke="#EFF2EF" stroke-width="1" />
+
+                                <text x="14" y="188">Rp0</text>
+                                <line x1="52" y1="184" x2="805" y2="184" stroke="#DCE2DC" stroke-width="1.2" />
+                            </g>
+
+                            <!-- Area Under Trend Line -->
+                            <path
+                                d="M 55 154 L 90 150 L 128 140 L 176 112 L 214 113 L 252 98 L 290 105 L 328 119 L 366 105 L 404 91 L 442 78 L 480 75 L 518 96 L 556 88 L 594 84 L 632 72 L 670 84 L 708 93 L 746 74 L 772 70 L 795 58 L 795 184 L 55 184 Z"
+                                fill="url(#surplusAreaGrad)" />
+
+                            <!-- Trend Line -->
+                            <polyline fill="none" stroke="#1E7E48" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round"
+                                points="55,154 90,150 128,140 176,112 214,113 252,98 290,105 328,119 366,105 404,91 442,78 480,75 518,96 556,88 594,84 632,72 670,84 708,93 746,74 772,70 795,58" />
+
+                            <!-- Data Point Dots -->
+                            <g fill="#FFFFFF" stroke="#1E7E48" stroke-width="2.2">
+                                <circle cx="90" cy="150" r="4" />
+                                <circle cx="128" cy="140" r="4" />
+                                <circle cx="176" cy="112" r="4" />
+                                <circle cx="214" cy="113" r="4" />
+                                <circle cx="252" cy="98" r="4" />
+                                <circle cx="290" cy="105" r="4" />
+                                <circle cx="328" cy="119" r="4" />
+                                <circle cx="366" cy="105" r="4" />
+                                <circle cx="404" cy="91" r="4" />
+                                <circle cx="442" cy="78" r="4" />
+                                <circle cx="480" cy="75" r="4" />
+                                <circle cx="518" cy="96" r="4" />
+                                <circle cx="556" cy="88" r="4" />
+                                <circle cx="594" cy="84" r="4" />
+                                <circle cx="632" cy="72" r="4" />
+                                <circle cx="670" cy="84" r="4" />
+                                <circle cx="708" cy="93" r="4" />
+                                <circle cx="746" cy="74" r="4" />
+                                <circle cx="772" cy="70" r="4" />
+                                <!-- Latest Point Highlight -->
+                                <circle cx="795" cy="58" r="6" fill="#FFFFFF" stroke="#1E7E48" stroke-width="3" />
+                            </g>
+
+                            <!-- Floating Value Pill "Rp4.300.000" -->
+                            <g transform="translate(734, 14)">
+                                <rect x="0" y="0" width="82" height="28" rx="14" fill="#1E7E48" />
+                                <text x="41" y="18" text-anchor="middle" fill="#FFFFFF" font-size="11.5"
+                                    font-weight="800">Rp4.300.000</text>
+                            </g>
+
+                            <!-- X-Axis Date Labels -->
+                            <g class="text-xs font-semibold fill-[#10343E]" text-anchor="middle">
+                                <text x="72" y="208">1 Nov</text>
+                                <text x="252" y="208">7 Nov</text>
+                                <text x="442" y="208">14 Nov</text>
+                                <text x="632" y="208">21 Nov</text>
+                                <text x="790" y="208">30 Nov</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- ==================== ROW 3: INSIGHT HARI INI BANNER ==================== -->
+                <div
+                    class="rounded-3xl bg-sliku-insightBg border border-sliku-insightBorder px-6 py-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+
+                    <!-- Left: Lightbulb Icon & Cash Flow Summary Text -->
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-[#CDE7C8] text-sliku-greenPrimary flex items-center justify-center shrink-0">
+                            <i data-lucide="lightbulb" class="w-6 h-6 stroke-[2.2]"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-sliku-dark">Insight Hari Ini</h3>
+                            <p class="text-xs sm:text-sm text-sliku-dark mt-0.5 leading-relaxed">
+                                Tren arus kas Anda dalam 30 hari terakhir menunjukkan <span
+                                    class="font-extrabold">peningkatan sebesar 12%</span> dibandingkan periode
+                                sebelumnya.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Surplus Tertinggi & Surplus Terendah -->
+                    <div class="flex flex-wrap items-center gap-6 lg:border-l lg:border-[#C2DEC0] lg:pl-7 shrink-0">
+                        <!-- Surplus Tertinggi -->
+                        <div>
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-sliku-dark">
+                                <i data-lucide="trophy" class="w-4 h-4 text-sliku-greenPrimary"></i>
+                                <span>Surplus Tertinggi</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-sliku-dark mt-0.5">Rp5.200.000</p>
+                            <p class="text-[11px] font-medium text-sliku-muted">(15 Nov 2026)</p>
+                        </div>
+
+                        <!-- Surplus Terendah -->
+                        <div>
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-sliku-dark">
+                                <i data-lucide="arrow-down-to-line" class="w-4 h-4 text-sliku-greenPrimary"></i>
+                                <span>Surplus Terendah</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-sliku-dark mt-0.5">Rp1.800.000</p>
+                            <p class="text-[11px] font-medium text-sliku-muted">(3 Nov 2026)</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        function switchPeriod(mode) {
+            const btn7 = document.getElementById('btn7Hari');
+            const btn30 = document.getElementById('btn30Hari');
+            const subtitle = document.getElementById('periodSubtitle');
+            const chartTitle = document.getElementById('chartTitle');
+
+            if (mode === '7d') {
+                btn7.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-sliku-dark text-white transition';
+                btn30.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-sliku-dark hover:bg-gray-50 transition';
+                subtitle.textContent = 'Pantau tren arus kas usaha Anda dalam 7 hari terakhir.';
+                chartTitle.textContent = 'Tren Surplus Kas 7 Hari Terakhir';
+            } else {
+                btn30.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-sliku-dark text-white transition';
+                btn7.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-sliku-dark hover:bg-gray-50 transition';
+                subtitle.textContent = 'Pantau tren arus kas usaha Anda dalam 30 hari terakhir.';
+                chartTitle.textContent = 'Tren Surplus Kas 30 Hari Terakhir';
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>
+```[cite: 18]

@@ -4,11 +4,11 @@ import {
   getActiveMerchantId,
   getLocalTodayYmd,
   readClosedDailyClosings,
-} from '../../../shared/utils/dailyClosingStorage';
+} from '../../../../shared/utils/dailyClosingStorage';
 import {
   DigitalProviderType,
   readDigitalIntegrations,
-} from '../../../shared/utils/digitalIntegrationStorage';
+} from '../../../../shared/utils/digitalIntegrationStorage';
 import {
   BusinessEligibilitySummary,
   ChartPeriod,

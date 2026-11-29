@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { DashboardMenuKey } from '../../auth/us-05a-dashboard/components/Sidebar';
-import { useUserProfile } from '../../../shared/hooks/useUserProfile';
+import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { useBusinessEligibility } from '../hooks/useBusinessEligibility';
 import { ChartPeriod } from '../types/scoring';
 import { filterHistoryByPeriod } from '../utils/scoreCalculator';

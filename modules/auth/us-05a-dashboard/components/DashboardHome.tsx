@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from './Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { useDigitalIntegrations } from '../../../../shared/hooks/useDigitalIntegrations';
@@ -73,6 +74,7 @@ export function DashboardHome({
   onNavigateMenu,
   onOpenMobileSidebar,
 }: DashboardHomeProps) {
+  const router = useRouter();
   const [activityFilter, setActivityFilter] = useState<
     'minggu-ini' | 'minggu-lalu'
   >('minggu-ini');
@@ -779,7 +781,19 @@ export function DashboardHome({
             </div>
 
             {/* Card 4: Ringkasan Aktivitas (4 Cols) */}
-            <div className="lg:col-span-4 bg-white rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] flex flex-col justify-between">
+            <div
+              role="link"
+              tabIndex={0}
+              aria-label="Buka Ringkasan Aktivitas dan Tren Arus Kas"
+              onClick={() => router.push('/ringkasan-aktivitas')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  router.push('/ringkasan-aktivitas');
+                }
+              }}
+              className="lg:col-span-4 bg-white rounded-3xl p-5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1] hover:border-[#9AC798] transition flex flex-col justify-between cursor-pointer"
+            >
               {/* Header */}
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -807,6 +821,8 @@ export function DashboardHome({
                 <select
                   aria-label="Filter periode aktivitas"
                   value={activityFilter}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   onChange={(e) =>
                     setActivityFilter(
                       e.target.value as 'minggu-ini' | 'minggu-lalu'

@@ -5,14 +5,10 @@ import { useRouter } from 'next/navigation';
 import {
   Sidebar,
   DashboardMenuKey,
-} from '../auth/us-05a-dashboard/components/Sidebar';
-import { LogoutModal, clearUserSession } from '../auth/us-04-logout';
-import { useUserProfile } from '../../shared/hooks/useUserProfile';
-import { RingkasanKelayakanView } from './components/RingkasanKelayakanView';
-
-interface SkorGradeConfidenceModuleProps {
-  activeMenu?: DashboardMenuKey;
-}
+} from '../us-05a-dashboard/components/Sidebar';
+import { LogoutModal, clearUserSession } from '../us-04-logout';
+import { useUserProfile } from '../../../shared/hooks/useUserProfile';
+import { RingkasanAktivitasView } from './components/RingkasanAktivitasView';
 
 const subscribeNoop = () => () => {};
 
@@ -25,9 +21,7 @@ function readIsLoggedOut(): boolean {
   return localStorage.getItem('sliku_logged_out') === 'true';
 }
 
-export default function SkorGradeConfidenceModule({
-  activeMenu = 'credit-scoring',
-}: SkorGradeConfidenceModuleProps) {
+export default function ArusKasModule() {
   const router = useRouter();
   const profile = useUserProfile();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -55,22 +49,18 @@ export default function SkorGradeConfidenceModule({
       router.push('/dashboard');
       return;
     }
-
     if (menu === 'daily-closing') {
       router.push('/daily-closing');
       return;
     }
-
     if (menu === 'profil-usaha') {
       router.push('/profil-usaha');
       return;
     }
-
     if (menu === 'riwayat') {
       router.push('/riwayat');
       return;
     }
-
     if (menu === 'credit-scoring') {
       router.push('/credit-scoring');
     }
@@ -93,7 +83,7 @@ export default function SkorGradeConfidenceModule({
   return (
     <div className="min-h-screen flex bg-[#FAF8EF]">
       <Sidebar
-        activeMenu={activeMenu}
+        activeMenu="beranda"
         onSelectMenu={(menu) => handleNavigateMenu(menu)}
         storeName={profile.storeName}
         logoUrl={profile.logoUrl}
@@ -101,7 +91,7 @@ export default function SkorGradeConfidenceModule({
         onCloseMobile={() => setIsMobileOpen(false)}
       />
 
-      <RingkasanKelayakanView
+      <RingkasanAktivitasView
         onNavigateMenu={handleNavigateMenu}
         onOpenMobileSidebar={() => setIsMobileOpen(true)}
         onRequestLogout={() => setIsLogoutModalOpen(true)}
