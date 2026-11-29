@@ -608,11 +608,10 @@ export function DetailFaktorSkorView({
 
                 {/* Tombol aksi */}
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-                  {/* Lihat Jalur Perbaikan → US-22 (placeholder) */}
+                  {/* Lihat Jalur Perbaikan → US-19 */}
                   <Link
-                    href="/credit-scoring"
+                    href="/credit-scoring/perbaikan"
                     className="w-full sm:w-auto min-h-[44px] bg-[#26786D] hover:bg-[#1D5E55] text-white text-sm font-bold px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 transition shadow-sm"
-                    title="Fitur US-22 akan tersedia segera"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
                       <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
