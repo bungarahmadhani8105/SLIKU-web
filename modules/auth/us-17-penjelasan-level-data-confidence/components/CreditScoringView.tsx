@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { useCreditScoringData } from '../hooks/useCreditScoringData';
@@ -27,6 +28,7 @@ export function CreditScoringView({
   onOpenMobileSidebar,
   onRequestLogout,
 }: CreditScoringViewProps) {
+  const router = useRouter();
   const profile = useUserProfile();
   const { data, isLoading, error, retry } = useCreditScoringData();
 
@@ -333,7 +335,7 @@ export function CreditScoringView({
                 {/* Card 1: Skor Kesehatan (Klikabel ke US-18) */}
                 <button
                   type="button"
-                  onClick={() => setIsFactorDetailModalOpen(true)}
+                  onClick={() => router.push('/credit-scoring/faktor')}
                   aria-label="Lihat Detail 5 Faktor Skor (US-18)"
                   className="bg-white hover:border-[#84C488] rounded-3xl p-6 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#ECE8D9] flex flex-col justify-between text-left transition group cursor-pointer"
                 >
@@ -693,13 +695,22 @@ export function CreditScoringView({
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setIsFactorDetailModalOpen(false)}
-              className="w-full min-h-[44px] bg-[#177A57] hover:bg-[#115F43] text-white font-bold text-sm py-3 px-6 rounded-xl transition cursor-pointer"
-            >
-              Tutup
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => { setIsFactorDetailModalOpen(false); router.push('/credit-scoring/faktor'); }}
+                className="w-full min-h-[44px] bg-[#177A57] hover:bg-[#115F43] text-white font-bold text-sm py-3 px-6 rounded-xl transition cursor-pointer"
+              >
+                Lihat Detail Lengkap →
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFactorDetailModalOpen(false)}
+                className="w-full min-h-[44px] bg-gray-100 hover:bg-gray-200 text-[#0B3844] font-bold text-sm py-3 px-6 rounded-xl transition cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
