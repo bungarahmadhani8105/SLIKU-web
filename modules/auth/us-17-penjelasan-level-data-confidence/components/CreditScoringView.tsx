@@ -36,6 +36,7 @@ export function CreditScoringView({
   const [isFactorDetailModalOpen, setIsFactorDetailModalOpen] = useState(false);
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [showPassportRequirementModal, setShowPassportRequirementModal] = useState(false);
   const accountDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -572,9 +573,14 @@ export function CreditScoringView({
                   <div className="lg:col-span-3 flex flex-col items-center lg:items-end justify-center gap-2.5 pt-2 lg:pt-0">
                     <button
                       type="button"
-                      disabled={!data.canGeneratePassport}
-                      aria-disabled={!data.canGeneratePassport}
-                      className="w-full sm:w-auto min-h-[44px] bg-[#1B6B43] text-white text-sm font-bold px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2.5 shadow-sm opacity-55 cursor-not-allowed"
+                      onClick={() => {
+                        if (data.totalClosedDays >= 7) {
+                          router.push('/credit-scoring/paspor');
+                        } else {
+                          setShowPassportRequirementModal(true);
+                        }
+                      }}
+                      className="w-full sm:w-auto min-h-[44px] bg-[#1B6B43] hover:bg-[#145535] text-white text-sm font-bold px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2.5 shadow-sm transition cursor-pointer"
                     >
                       <svg
                         className="w-4 h-4 shrink-0"
@@ -615,17 +621,14 @@ export function CreditScoringView({
                         strokeLinejoin="round"
                         viewBox="0 0 24 24"
                       >
-                        <rect
-                          x="3"
-                          y="11"
-                          width="18"
-                          height="11"
-                          rx="2"
-                          ry="2"
-                        />
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                       </svg>
-                      <span>Tersedia setelah memenuhi syarat hari</span>
+                      <span>
+                        {data.totalClosedDays >= 7
+                          ? `${data.totalClosedDays} hari tercatat — syarat terpenuhi`
+                          : `${data.totalClosedDays}/7 hari — belum memenuhi syarat`}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -709,6 +712,61 @@ export function CreditScoringView({
                 className="w-full min-h-[44px] bg-gray-100 hover:bg-gray-200 text-[#0B3844] font-bold text-sm py-3 px-6 rounded-xl transition cursor-pointer"
               >
                 Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== MODAL: SYARAT BELUM TERPENUHI (US-20) ==================== */}
+      {showPassportRequirementModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="passport-req-modal-title"
+          className="fixed inset-0 z-50 bg-[#2A3C37]/45 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setShowPassportRequirementModal(false)}
+        >
+          <div
+            className="bg-white w-full max-w-sm rounded-[28px] p-6 shadow-[0_25px_50px_-12px_rgba(10,45,57,0.3)]"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Icon */}
+            <div className="w-14 h-14 rounded-full bg-[#FFF1CC] text-[#9A6700] flex items-center justify-center mx-auto mb-4">
+              <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+
+            <h2 id="passport-req-modal-title" className="text-lg font-extrabold text-[#0B3844] text-center mb-2">
+              Syarat Belum Terpenuhi
+            </h2>
+            <p className="text-sm text-[#5A7178] text-center leading-relaxed mb-1">
+              Minimal <strong className="text-[#0B3844]">7 hari</strong> Daily Closing aktif diperlukan untuk membuat Paspor SLIKU.
+            </p>
+            <p className="text-sm font-bold text-[#0B3844] text-center mb-5">
+              Saat ini: {data.totalClosedDays} / 7 hari — Kurang{' '}
+              <span className="text-[#B93829]">{Math.max(0, 7 - data.totalClosedDays)} hari</span>.
+            </p>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => { setShowPassportRequirementModal(false); router.push('/daily-closing'); }}
+                className="w-full min-h-[44px] bg-[#0B3844] hover:bg-[#082A33] text-white font-bold text-sm py-3 px-6 rounded-full transition cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                Mulai Daily Closing
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                  <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPassportRequirementModal(false)}
+                className="w-full min-h-[44px] bg-gray-100 hover:bg-gray-200 text-[#0B3844] font-bold text-sm py-3 px-6 rounded-full transition cursor-pointer"
+              >
+                Mengerti
               </button>
             </div>
           </div>

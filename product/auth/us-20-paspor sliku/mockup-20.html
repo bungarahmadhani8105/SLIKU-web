@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Paspor SLIKU</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            active: '#2D5862',
+                            cream: '#FAF8EF',
+                            banner: '#F6F4E1',
+                            sage: '#9AC798',
+                            sageLight: '#D8F1C4',
+                            sageMid: '#86B484',
+                            greenPrimary: '#1E824C',
+                            ctaTeal: '#177A57',
+                            ctaTealHover: '#115E43',
+                            badgeGreenBg: '#C8EFC8',
+                            badgeGreenText: '#156A3C',
+                            stripBg: '#E4F3EA',
+                            text: '#10343E',
+                            muted: '#5A7178',
+                            border: '#D8DDD7',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px -2px rgba(11, 56, 68, 0.06)',
+                        'doc': '0 6px 24px -4px rgba(11, 56, 68, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+
+        .foliage-accent {
+            background: radial-gradient(circle at 85% 90%, rgba(134, 180, 132, 0.35) 0%, transparent 55%);
+        }
+
+        @media print {
+
+            aside,
+            header,
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: #FFFFFF !important;
+            }
+
+            #passportSheet {
+                box-shadow: none !important;
+                border: none !important;
+                transform: scale(1) !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex overflow-x-hidden">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside
+        class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
+        <!-- Decorative foliage bottom-left -->
+        <div class="absolute bottom-0 left-0 w-48 h-36 pointer-events-none opacity-30">
+            <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-20 150C-10 90 35 65 75 150H-20Z" fill="#7CA88A" />
+                <path d="M35 150C55 75 110 80 125 150H35Z" fill="#5D8C73" />
+                <path d="M90 150C115 105 155 110 170 150H90Z" fill="#46725E" />
+            </svg>
+        </div>
+
+        <div class="p-6 z-10">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 mb-10 px-2">
+                <div class="w-9 h-9 rounded-lg border-2 border-white/90 flex items-center justify-center relative">
+                    <span class="font-extrabold text-xl tracking-tighter">S</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-2">
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Beranda</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <span>Daily Closing</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="store" class="w-5 h-5"></i>
+                    <span>Profil Usaha</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span>Riwayat</span>
+                </a>
+
+                <!-- Active: Credit Scoring -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-sliku-active text-white font-semibold text-sm transition">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span>Credit Scoring</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Profile & Logout -->
+        <div class="p-6 z-10">
+            <div class="border-t border-white/15 pt-5 mb-4">
+                <button class="w-full flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-sliku-dark shrink-0">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-white leading-tight">Warung Maju</p>
+                            <p class="text-xs text-white/60 mt-0.5">UMKM</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/70 group-hover:text-white transition"></i>
+                </button>
+            </div>
+
+            <a href="#"
+                class="flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Keluar</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 relative">
+
+        <!-- Top Back Bar & Header Controls -->
+        <header class="h-16 bg-sliku-cream px-8 flex items-center justify-between shrink-0">
+            <a href="#"
+                class="inline-flex items-center gap-2 text-sm font-extrabold text-sliku-dark hover:opacity-80 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Kembali ke Credit Scoring</span>
+            </a>
+
+            <div class="flex items-center gap-5">
+                <!-- Notification Bell with Red Dot -->
+                <button class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span
+                        class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-sliku-cream"></span>
+                </button>
+
+                <div class="h-6 w-px bg-[#DCD7C6]"></div>
+
+                <!-- Store Selector -->
+                <button
+                    class="flex items-center gap-2 text-sm font-semibold text-sliku-dark hover:opacity-80 transition">
+                    <span>Warung Maju</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Banner -->
+        <section class="relative bg-sliku-banner px-8 pt-2 pb-6 overflow-hidden no-print">
+            <div class="absolute inset-0 foliage-accent pointer-events-none"></div>
+
+            <div class="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-end justify-between">
+                <div class="z-10 max-w-2xl">
+                    <h1 class="text-3xl md:text-[36px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                        Paspor SLIKU
+                    </h1>
+                    <p class="text-sliku-muted text-sm md:text-base mt-1 font-medium">
+                        Resume finansial usaha Anda berdasarkan data terbaru.
+                    </p>
+
+                    <!-- Success Status Banner -->
+                    <div
+                        class="mt-4 rounded-2xl bg-[#E7F4E6] border border-[#C6E2C3] px-4 py-3 flex items-center gap-3.5 max-w-xl">
+                        <div
+                            class="w-8 h-8 rounded-full bg-sliku-greenPrimary text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug">
+                                Paspor SLIKU berhasil dibuat
+                            </p>
+                            <p class="text-xs text-sliku-muted mt-0.5">
+                                Data usaha memenuhi syarat hari closing aktif.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mascot Placeholder (Ganti src dengan file PNG transparan tupai SLIKU memegang papan Paspor SLIKU) -->
+                <div class="hidden md:flex items-end justify-end relative z-10 -mb-6 pr-8">
+                    <div
+                        class="w-48 h-40 rounded-t-3xl bg-sliku-sage/25 border-2 border-dashed border-sliku-sageMid/50 flex flex-col items-center justify-center text-center p-3">
+                        <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+                        <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
+                            src="tupai-paspor.png"&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace: PDF Viewer (Left) & Simpan Dokumen Panel (Right) -->
+        <main class="px-8 pt-2 pb-12 z-20 flex-1">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- ==================== LEFT (8 COLS): PDF DOCUMENT PREVIEW ==================== -->
+                <div
+                    class="lg:col-span-8 bg-[#F4F6F4] rounded-3xl border border-[#DFDFD5] shadow-card overflow-hidden flex flex-col">
+
+                    <!-- PDF Viewer Top Toolbar -->
+                    <div
+                        class="bg-[#F9FAF8] border-b border-[#E3E5DF] px-5 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+                        <!-- Filename -->
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-sliku-dark">
+                            <i data-lucide="file-text" class="w-4 h-4 text-sliku-dark"></i>
+                            <span>Paspor_SLIKU_WarungMaju.pdf</span>
+                        </div>
+
+                        <!-- Page & Zoom Controls -->
+                        <div class="flex items-center gap-3 text-xs font-bold text-sliku-dark">
+                            <span class="px-2.5 py-1 rounded-md border border-gray-200 bg-white">1 / 1</span>
+
+                            <div class="h-4 w-px bg-gray-200"></div>
+
+                            <button type="button" onclick="adjustZoom(-10)" title="Perkecil"
+                                class="p-1 hover:bg-gray-200/70 rounded transition">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="adjustZoom(10)" title="Perbesar"
+                                class="p-1 hover:bg-gray-200/70 rounded transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </button>
+
+                            <button type="button" onclick="resetZoom()"
+                                class="inline-flex items-center gap-1.5 bg-[#EBEEF0] hover:bg-gray-200 px-2.5 py-1 rounded-md text-xs font-bold transition">
+                                <span id="zoomLabel">100%</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+
+                        <!-- Fullscreen & Quick Download -->
+                        <div class="flex items-center gap-2 text-sliku-dark">
+                            <button type="button" onclick="toggleFullscreenPreview()" title="Layar Penuh"
+                                class="p-1.5 hover:bg-gray-200/70 rounded-lg transition">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="downloadPassportPdf()" title="Unduh PDF"
+                                class="p-1.5 hover:bg-gray-200/70 rounded-lg transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PDF Document Sheet Canvas -->
+                    <div class="p-3 sm:p-4 overflow-auto">
+                        <div id="passportSheet"
+                            class="bg-white rounded-2xl border border-[#E5E8E3] shadow-doc p-6 sm:p-8 relative overflow-hidden transition-transform origin-top">
+
+                            <!-- Subtle Mint Corner Accents -->
+                            <div
+                                class="absolute -top-8 -left-8 w-36 h-36 rounded-full bg-[#DCF0E4]/65 pointer-events-none">
+                            </div>
+                            <div
+                                class="absolute -bottom-10 -right-10 w-44 h-44 rounded-full bg-[#DCF0E4]/65 pointer-events-none">
+                            </div>
+
+                            <!-- Document Header -->
+                            <div
+                                class="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#DCE4DF]">
+                                <!-- Left: SLIKU Logo & PASPOR SLIKU Title -->
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="w-12 h-12 rounded-2xl border-2 border-[#1B7A56] text-[#1B7A56] flex items-center justify-center shrink-0 bg-white">
+                                        <span class="font-extrabold text-2xl tracking-tighter">S</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-extrabold tracking-wider text-sliku-dark uppercase">SLIKU
+                                        </p>
+                                        <h2
+                                            class="text-2xl sm:text-[26px] font-extrabold text-sliku-dark tracking-tight leading-none mt-0.5">
+                                            PASPOR SLIKU
+                                        </h2>
+                                        <p class="text-xs sm:text-sm font-bold text-sliku-dark mt-1">
+                                            Resume Finansial Usaha
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Right: Passport Number & QR Code -->
+                                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                                    <p class="text-[11px] font-bold text-sliku-dark">
+                                        Nomor Paspor: <span class="font-extrabold">SLK-20261120-0427</span>
+                                    </p>
+
+                                    <!-- Crisp Vector QR Code Box -->
+                                    <div
+                                        class="w-14 h-14 p-1.5 bg-white border border-gray-200 rounded-lg flex items-center justify-center">
+                                        <svg viewBox="0 0 36 36" class="w-full h-full fill-[#0B3844]">
+                                            <path
+                                                d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h2v4h-2V4zm4 2h2v6h-2V6zm-4 6h4v2h-4v-2zm-2 4h6v2h-6v-2zm8 0h4v4h-4v-4zm6 2h4v2h-4v-2zM4 16h6v2H4v-2zm8 2h4v4h-4v-4zm-6 2h4v2H6v-2zm14 2h6v2h-6v-2zm8 2h6v4h-6v-4zm-12 4h4v6h-4v-6zm6 2h4v4h-4v-4zm6 2h6v2h-6v-2z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Business Info Row -->
+                            <div class="relative z-10 flex items-center gap-3.5 py-4">
+                                <div
+                                    class="w-11 h-11 rounded-full bg-[#DCF0E4] text-sliku-ctaTeal flex items-center justify-center shrink-0">
+                                    <i data-lucide="store" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-extrabold text-sliku-dark leading-tight">
+                                        Warung Maju
+                                    </h3>
+                                    <div
+                                        class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-medium text-sliku-muted mt-1">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-sliku-ctaTeal"></i>
+                                            <span>Diterbitkan pada: <strong class="text-sliku-dark font-semibold">20
+                                                    November 2026</strong></span>
+                                        </span>
+                                        <span class="text-gray-300">|</span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sliku-ctaTeal"></i>
+                                            <span>Berlaku hingga: <strong class="text-sliku-dark font-semibold">20
+                                                    Desember 2026</strong></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4-Column Summary Strip -->
+                            <div
+                                class="relative z-10 rounded-2xl bg-sliku-stripBg px-4 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 items-center text-center">
+                                <!-- Col 1: Skor Kesehatan -->
+                                <div class="sm:border-r sm:border-[#C9E2D3] sm:pr-3">
+                                    <p class="text-[11px] font-bold text-sliku-dark mb-1">Skor Kesehatan</p>
+                                    <p class="text-2xl font-extrabold text-sliku-dark tracking-tight">
+                                        785 <span class="text-xs font-semibold text-sliku-muted">/ 1.000</span>
+                                    </p>
+                                </div>
+
+                                <!-- Col 2: Kategori -->
+                                <div class="sm:border-r sm:border-[#C9E2D3] sm:pr-3">
+                                    <p class="text-[11px] font-bold text-sliku-dark mb-1.5">Kategori</p>
+                                    <span
+                                        class="inline-block bg-sliku-badgeGreenBg text-sliku-badgeGreenText text-xs sm:text-sm font-extrabold px-5 py-1 rounded-full">
+                                        Baik
+                                    </span>
+                                </div>
+
+                                <!-- Col 3: Data Confidence -->
+                                <div class="sm:border-r sm:border-[#C9E2D3] sm:pr-3">
+                                    <p class="text-[11px] font-bold text-sliku-dark mb-1.5">Data Confidence</p>
+                                    <span
+                                        class="inline-block bg-sliku-badgeGreenBg text-sliku-badgeGreenText text-xs sm:text-sm font-extrabold px-4 py-1 rounded-full">
+                                        C2 &mdash; Cukup
+                                    </span>
+                                </div>
+
+                                <!-- Col 4: Grade -->
+                                <div>
+                                    <p class="text-[11px] font-bold text-sliku-dark mb-0.5">Grade</p>
+                                    <p class="text-2xl font-extrabold text-sliku-dark">B</p>
+                                </div>
+                            </div>
+
+                            <!-- Bottom 2-Column Section: 5 Faktor Penilaian & Tren 30 Hari -->
+                            <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 pt-5 items-start">
+
+                                <!-- Left (6 Cols): 5 Faktor Penilaian -->
+                                <div class="md:col-span-6 space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-sliku-ctaTeal"></i>
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-sliku-dark">5 Faktor Penilaian
+                                        </h4>
+                                    </div>
+
+                                    <div class="space-y-2.5 text-[11px] sm:text-xs">
+                                        <!-- Factor 1 -->
+                                        <div class="flex items-center justify-between gap-2.5">
+                                            <span class="font-medium text-sliku-dark w-32 shrink-0">Stabilitas
+                                                Omzet</span>
+                                            <div class="flex-1 h-2 bg-[#E6ECE8] rounded-full overflow-hidden">
+                                                <div
+                                                    class="h-full w-[90%] bg-gradient-to-r from-[#23885A] to-[#52BE7C] rounded-full">
+                                                </div>
+                                            </div>
+                                            <span class="font-bold text-sliku-dark w-12 text-right shrink-0">90 /
+                                                100</span>
+                                        </div>
+
+                                        <!-- Factor 2 -->
+                                        <div class="flex items-center justify-between gap-2.5">
+                                            <span
+                                                class="font-medium text-sliku-dark w-32 shrink-0">Profitabilitas</span>
+                                            <div class="flex-1 h-2 bg-[#E6ECE8] rounded-full overflow-hidden">
+                                                <div
+                                                    class="h-full w-[78%] bg-gradient-to-r from-[#23885A] to-[#52BE7C] rounded-full">
+                                                </div>
+                                            </div>
+                                            <span class="font-bold text-sliku-dark w-12 text-right shrink-0">78 /
+                                                100</span>
+                                        </div>
+
+                                        <!-- Factor 3 -->
+                                        <div class="flex items-center justify-between gap-2.5">
+                                            <span class="font-medium text-sliku-dark w-32 shrink-0">Pertumbuhan
+                                                Usaha</span>
+                                            <div class="flex-1 h-2 bg-[#E6ECE8] rounded-full overflow-hidden">
+                                                <div
+                                                    class="h-full w-[82%] bg-gradient-to-r from-[#23885A] to-[#52BE7C] rounded-full">
+                                                </div>
+                                            </div>
+                                            <span class="font-bold text-sliku-dark w-12 text-right shrink-0">82 /
+                                                100</span>
+                                        </div>
+
+                                        <!-- Factor 4 -->
+                                        <div class="flex items-center justify-between gap-2.5">
+                                            <span class="font-medium text-sliku-dark w-32 shrink-0">Kesehatan Arus
+                                                Kas</span>
+                                            <div class="flex-1 h-2 bg-[#E6ECE8] rounded-full overflow-hidden">
+                                                <div
+                                                    class="h-full w-[80%] bg-gradient-to-r from-[#23885A] to-[#52BE7C] rounded-full">
+                                                </div>
+                                            </div>
+                                            <span class="font-bold text-sliku-dark w-12 text-right shrink-0">80 /
+                                                100</span>
+                                        </div>
+
+                                        <!-- Factor 5 -->
+                                        <div class="flex items-center justify-between gap-2.5">
+                                            <span class="font-medium text-sliku-dark w-32 shrink-0">Kelengkapan
+                                                Data</span>
+                                            <div class="flex-1 h-2 bg-[#E6ECE8] rounded-full overflow-hidden">
+                                                <div
+                                                    class="h-full w-[85%] bg-gradient-to-r from-[#23885A] to-[#52BE7C] rounded-full">
+                                                </div>
+                                            </div>
+                                            <span class="font-bold text-sliku-dark w-12 text-right shrink-0">85 /
+                                                100</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right (6 Cols): Tren 30 Hari Line Chart -->
+                                <div class="md:col-span-6 space-y-2">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="trending-up" class="w-4 h-4 text-sliku-ctaTeal"></i>
+                                        <h4 class="text-xs sm:text-sm font-extrabold text-sliku-dark">Tren 30 Hari</h4>
+                                    </div>
+
+                                    <svg viewBox="0 0 320 145" class="w-full h-36 overflow-visible">
+                                        <defs>
+                                            <linearGradient id="pasporTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#1E824C" stop-opacity="0.22" />
+                                                <stop offset="100%" stop-color="#1E824C" stop-opacity="0.02" />
+                                            </linearGradient>
+                                        </defs>
+
+                                        <!-- Y-Axis Labels & Grid -->
+                                        <g class="text-[9px] font-bold fill-[#10343E]">
+                                            <text x="0" y="14">1.000</text>
+                                            <line x1="30" y1="11" x2="312" y2="11" stroke="#E9EFEA" stroke-width="1" />
+
+                                            <text x="8" y="42">750</text>
+                                            <line x1="30" y1="39" x2="312" y2="39" stroke="#E9EFEA" stroke-width="1" />
+
+                                            <text x="8" y="70">500</text>
+                                            <line x1="30" y1="67" x2="312" y2="67" stroke="#E9EFEA" stroke-width="1" />
+
+                                            <text x="8" y="98">250</text>
+                                            <line x1="30" y1="95" x2="312" y2="95" stroke="#E9EFEA" stroke-width="1" />
+
+                                            <text x="16" y="124">0</text>
+                                            <line x1="30" y1="121" x2="312" y2="121" stroke="#DCE2DC"
+                                                stroke-width="1.2" />
+                                        </g>
+
+                                        <!-- Vertical Grid Lines -->
+                                        <g stroke="#F0F4F1" stroke-width="1">
+                                            <line x1="35" y1="11" x2="35" y2="121" />
+                                            <line x1="102" y1="11" x2="102" y2="121" />
+                                            <line x1="169" y1="11" x2="169" y2="121" />
+                                            <line x1="236" y1="11" x2="236" y2="121" />
+                                            <line x1="304" y1="11" x2="304" y2="121" />
+                                        </g>
+
+                                        <!-- Area Fill -->
+                                        <path
+                                            d="M 35 64 L 68 62 L 102 48 L 136 31 L 169 44 L 194 37 L 218 28 L 242 33 L 268 19 L 288 21 L 306 11 L 306 121 L 35 121 Z"
+                                            fill="url(#pasporTrendGrad)" />
+
+                                        <!-- Trend Line -->
+                                        <polyline fill="none" stroke="#1E7E48" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            points="35,64 68,62 102,48 136,31 169,44 194,37 218,28 242,33 268,19 288,21 306,11" />
+
+                                        <!-- Data Nodes -->
+                                        <g fill="#1E7E48" stroke="#FFFFFF" stroke-width="1.2">
+                                            <circle cx="35" cy="64" r="3" />
+                                            <circle cx="68" cy="62" r="3" />
+                                            <circle cx="102" cy="48" r="3" />
+                                            <circle cx="136" cy="31" r="3" />
+                                            <circle cx="169" cy="44" r="3" />
+                                            <circle cx="194" cy="37" r="3" />
+                                            <circle cx="218" cy="28" r="3" />
+                                            <circle cx="242" cy="33" r="3" />
+                                            <circle cx="268" cy="19" r="3" />
+                                            <circle cx="288" cy="21" r="3" />
+                                            <circle cx="306" cy="11" r="3.5" />
+                                        </g>
+
+                                        <!-- X-Axis Date Labels -->
+                                        <g class="text-[9px] font-semibold fill-[#10343E]" text-anchor="middle">
+                                            <text x="38" y="136">24 Okt</text>
+                                            <text x="102" y="136">31 Okt</text>
+                                            <text x="169" y="136">7 Nov</text>
+                                            <text x="236" y="136">14 Nov</text>
+                                            <text x="300" y="136">20 Nov</text>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== RIGHT (4 COLS): SIMPAN DOKUMEN CARD ==================== -->
+                <div
+                    class="lg:col-span-4 bg-white rounded-3xl p-6 shadow-card border border-[#ECE8D9] space-y-5 no-print">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-11 h-11 rounded-2xl bg-[#DCF0E4] text-sliku-ctaTeal flex items-center justify-center shrink-0">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-sliku-dark">Simpan Dokumen</h2>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-sliku-muted leading-relaxed">
+                        Simpan dokumen atau bagikan kepada mitra keuangan.
+                    </p>
+
+                    <div class="space-y-3 pt-1">
+                        <!-- Primary CTA: Unduh PDF -->
+                        <button type="button" onclick="downloadPassportPdf()"
+                            class="w-full bg-sliku-ctaTeal hover:bg-sliku-ctaTealHover text-white text-sm font-bold py-3.5 px-6 rounded-full inline-flex items-center justify-center gap-2.5 transition shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Unduh PDF</span>
+                        </button>
+
+                        <!-- Secondary CTA: Bagikan Paspor -->
+                        <button type="button" onclick="sharePassport()"
+                            class="w-full bg-white hover:bg-gray-50 border border-sliku-dark/70 text-sliku-dark text-sm font-bold py-3.5 px-6 rounded-full inline-flex items-center justify-center gap-2.5 transition">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>Bagikan Paspor</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Subtle Decorative Bottom Foliage -->
+        <div class="h-8 w-full bg-gradient-to-t from-sliku-sage/20 to-transparent pointer-events-none no-print"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotice"
+        class="fixed bottom-6 right-6 z-50 hidden bg-sliku-dark text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#6EE7B7]"></i>
+        <span id="toastText">Berhasil!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        let currentZoom = 100;
+
+        function adjustZoom(delta) {
+            currentZoom = Math.min(130, Math.max(70, currentZoom + delta));
+            applyZoom();
+        }
+
+        function resetZoom() {
+            currentZoom = 100;
+            applyZoom();
+        }
+
+        function applyZoom() {
+            document.getElementById('zoomLabel').textContent = `${currentZoom}%`;
+            document.getElementById('passportSheet').style.transform = `scale(${currentZoom / 100})`;
+        }
+
+        function toggleFullscreenPreview() {
+            const sheet = document.getElementById('passportSheet');
+            if (!document.fullscreenElement) {
+                sheet.requestFullscreen().catch(() => { });
+            } else {
+                document.exitFullscreen().catch(() => { });
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotice');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function downloadPassportPdf() {
+            showToast('Menyiapkan Paspor_SLIKU_WarungMaju.pdf...');
+            setTimeout(() => window.print(), 400);
+        }
+
+        function sharePassport() {
+            const shareText = 'Paspor SLIKU Warung Maju (Nomor: SLK-20261120-0427) - Skor Kesehatan: 785/1.000 (Grade B)';
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText);
+            }
+            showToast('Tautan & Nomor Paspor SLK-20261120-0427 disalin!');
+        }
+    </script>
+</body>
+
+</html>
+```[cite: 24]
