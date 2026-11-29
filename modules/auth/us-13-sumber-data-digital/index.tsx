@@ -26,9 +26,6 @@ export default function SumberDataDigitalModule() {
   const profile = useUserProfile();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-  const [pendingFeatureModal, setPendingFeatureModal] = useState<string | null>(
-    null
-  );
 
   const isClientMounted = useSyncExternalStore(
     subscribeNoop,
@@ -47,10 +44,7 @@ export default function SumberDataDigitalModule() {
     }
   }, [isClientMounted, isLoggedOut, router]);
 
-  const handleNavigateMenu = (
-    menu: DashboardMenuKey,
-    featureTitle?: string
-  ) => {
+  const handleNavigateMenu = (menu: DashboardMenuKey) => {
     if (menu === 'beranda') {
       router.push('/dashboard');
       return;
@@ -71,7 +65,9 @@ export default function SumberDataDigitalModule() {
       return;
     }
 
-    setPendingFeatureModal(featureTitle || 'Credit Scoring UMKM');
+    if (menu === 'credit-scoring') {
+      router.push('/credit-scoring');
+    }
   };
 
   const handleConfirmLogout = () => {
@@ -104,29 +100,6 @@ export default function SumberDataDigitalModule() {
         onOpenMobileSidebar={() => setIsMobileOpen(true)}
         onRequestLogout={() => setIsLogoutModalOpen(true)}
       />
-
-      {pendingFeatureModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-[#F0EDE1] shadow-xl max-w-md w-full p-6 sm:p-7 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#D8F1C4] text-[#0B3844] flex items-center justify-center mx-auto mb-4 font-black text-lg">
-              ↗
-            </div>
-            <h4 className="text-xl font-black text-[#0B3844] mb-2">
-              {pendingFeatureModal}
-            </h4>
-            <p className="text-sm text-[#5A7178] leading-relaxed mb-6">
-              Halaman modul ini akan diimplementasikan setelah operan desain UI/UX berikutnya selesai.
-            </p>
-            <button
-              type="button"
-              onClick={() => setPendingFeatureModal(null)}
-              className="w-full py-3 px-6 rounded-full bg-[#0B3844] text-white text-sm font-bold hover:bg-[#082A33] transition-colors cursor-pointer"
-            >
-              Kembali ke Integrasi Data
-            </button>
-          </div>
-        </div>
-      )}
 
       <LogoutModal
         isOpen={isLogoutModalOpen}
