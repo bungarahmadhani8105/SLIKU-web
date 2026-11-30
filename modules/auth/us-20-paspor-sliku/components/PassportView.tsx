@@ -6,6 +6,7 @@ import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { usePassport } from '../hooks/usePassport';
 import { PassportViewModel, TrendPoint } from '../types/passport';
+import { BagikanPasporModal } from '../../us-21-ruang-lingkup-berbagi';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -368,6 +369,7 @@ export function PassportView({
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [shareToast, setShareToast] = useState(false);
   const [downloadToast, setDownloadToast] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -384,15 +386,10 @@ export function PassportView({
     }, 400);
   }, [data]);
 
-  // Bagikan Paspor — salin nomor seri + skor ke clipboard
+  // Bagikan Paspor — buka modal US-21
   const handleShare = useCallback(() => {
     if (!data?.isEligible) return;
-    const text = `Paspor SLIKU ${data.storeName} (Nomor: ${data.passportSerial}) — Skor Kesehatan: ${data.healthScore.toLocaleString('id-ID')}/1.000 (Grade ${data.gradeCode})`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {/* silent */});
-    }
-    setShareToast(true);
-    setTimeout(() => setShareToast(false), 3000);
+    setIsShareModalOpen(true);
   }, [data]);
 
   const COMPACT_NAV: { key: DashboardMenuKey; label: string }[] = [
@@ -786,6 +783,15 @@ export function PassportView({
           <span>Nomor Paspor &amp; Skor disalin ke clipboard!</span>
         </div>
       )}
+
+      {/* Modal US-21: Bagikan Paspor */}
+      <BagikanPasporModal
+        isOpen={isShareModalOpen}
+        passportId={data?.passportSerial ?? ''}
+        passportSerial={data?.passportSerial ?? ''}
+        storeName={data?.storeName ?? ''}
+        onClose={() => setIsShareModalOpen(false)}
+      />
     </div>
   );
 }

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Bagikan Paspor SLIKU</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            active: '#2D5862',
+                            cream: '#FAF8EF',
+                            banner: '#F6F4E1',
+                            sage: '#9AC798',
+                            sageLight: '#D8F1C4',
+                            sageMid: '#86B484',
+                            greenPrimary: '#1E824C',
+                            ctaTeal: '#177A57',
+                            ctaTealHover: '#115E43',
+                            shareBtn: '#0C4652',
+                            shareBtnHover: '#08323B',
+                            badgeGreenBg: '#C8EFC8',
+                            badgeGreenText: '#156A3C',
+                            text: '#10343E',
+                            muted: '#5A7178',
+                            border: '#D8DDD7',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 20px -2px rgba(11, 56, 68, 0.06)',
+                        'modal': '0 25px 50px -12px rgba(10, 45, 57, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+
+        .foliage-accent {
+            background: radial-gradient(circle at 85% 90%, rgba(134, 180, 132, 0.35) 0%, transparent 55%);
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex overflow-x-hidden relative">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside
+        class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
+        <div class="absolute bottom-0 left-0 w-48 h-36 pointer-events-none opacity-30">
+            <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-20 150C-10 90 35 65 75 150H-20Z" fill="#7CA88A" />
+                <path d="M35 150C55 75 110 80 125 150H35Z" fill="#5D8C73" />
+                <path d="M90 150C115 105 155 110 170 150H90Z" fill="#46725E" />
+            </svg>
+        </div>
+
+        <div class="p-6 z-10">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 mb-10 px-2">
+                <div class="w-9 h-9 rounded-lg border-2 border-white/90 flex items-center justify-center relative">
+                    <span class="font-extrabold text-xl tracking-tighter">S</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-2">
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Beranda</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    <span>Daily Closing</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="store" class="w-5 h-5"></i>
+                    <span>Profil Usaha</span>
+                </a>
+
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span>Riwayat</span>
+                </a>
+
+                <!-- Active: Credit Scoring -->
+                <a href="#"
+                    class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-sliku-active text-white font-semibold text-sm transition">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span>Credit Scoring</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Bottom Profile & Logout -->
+        <div class="p-6 z-10">
+            <div class="border-t border-white/15 pt-5 mb-4">
+                <button class="w-full flex items-center justify-between text-left group">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-sliku-dark shrink-0">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-white leading-tight">Warung Maju</p>
+                            <p class="text-xs text-white/60 mt-0.5">UMKM</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/70 group-hover:text-white transition"></i>
+                </button>
+            </div>
+
+            <a href="#"
+                class="flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Keluar</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 relative">
+
+        <!-- Top Header -->
+        <header class="h-16 bg-sliku-cream px-8 flex items-center justify-between shrink-0">
+            <h1 class="text-2xl font-extrabold text-sliku-dark tracking-tight">Credit Scoring</h1>
+
+            <div class="flex items-center gap-5">
+                <!-- Notification Bell with Numbered Red Badge -->
+                <button class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span
+                        class="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center ring-2 ring-sliku-cream">
+                        1
+                    </span>
+                </button>
+
+                <div class="h-6 w-px bg-[#DCD7C6]"></div>
+
+                <!-- Store Selector -->
+                <button
+                    class="flex items-center gap-2 text-sm font-semibold text-sliku-dark hover:opacity-80 transition">
+                    <span>Warung Maju</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Banner -->
+        <section class="relative bg-sliku-banner px-8 pt-2 pb-6 overflow-hidden">
+            <div class="absolute inset-0 foliage-accent pointer-events-none"></div>
+
+            <div class="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-end justify-between">
+                <div class="z-10 max-w-2xl">
+                    <!-- Breadcrumb -->
+                    <nav class="flex items-center gap-2 text-xs font-medium text-sliku-muted mb-3">
+                        <a href="#" class="inline-flex items-center gap-1.5 hover:text-sliku-dark transition">
+                            <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                            <span>Credit Scoring</span>
+                        </a>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        <span class="font-semibold text-sliku-dark">Paspor SLIKU</span>
+                    </nav>
+
+                    <!-- Success Status Banner -->
+                    <div
+                        class="rounded-2xl bg-[#DDF0DE] border border-[#BFE0C1] px-4 py-3 flex items-center gap-3.5 max-w-xl">
+                        <div
+                            class="w-8 h-8 rounded-full bg-sliku-greenPrimary text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug">
+                                Paspor SLIKU berhasil dibuat
+                            </p>
+                            <p class="text-xs text-sliku-muted mt-0.5">
+                                Data usaha memenuhi syarat hari closing aktif.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mascot Placeholder -->
+                <div class="hidden md:flex items-end justify-end relative z-10 -mb-6 pr-8">
+                    <div
+                        class="w-48 h-40 rounded-t-3xl bg-sliku-sage/25 border-2 border-dashed border-sliku-sageMid/50 flex flex-col items-center justify-center text-center p-3">
+                        <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+                        <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
+                            src="tupai-paspor.png"&gt;</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Background Content -->
+        <main class="px-8 pt-2 pb-10 z-20 flex-1 space-y-4">
+            <div class="max-w-6xl mx-auto space-y-4">
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                    <!-- Left Column (4 Cols): Gauge Score & Faktor Penilaian -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <!-- Score Gauge Card -->
+                        <div
+                            class="bg-white rounded-3xl p-5 shadow-card border border-[#ECE8D9] flex flex-col items-center text-center">
+                            <div class="relative w-44 h-28 flex items-end justify-center">
+                                <svg viewBox="0 0 180 105" class="w-full h-full overflow-visible">
+                                    <path d="M 20 95 A 70 70 0 1 1 160 95" fill="none" stroke="#E5EAE6"
+                                        stroke-width="14" stroke-linecap="round" />
+                                    <path d="M 20 95 A 70 70 0 1 1 142 46" fill="none" stroke="#1E7E58"
+                                        stroke-width="14" stroke-linecap="round" />
+                                </svg>
+                                <div class="absolute bottom-1 flex flex-col items-center">
+                                    <span class="text-3xl font-extrabold text-sliku-dark leading-none">785</span>
+                                    <span class="text-xs font-semibold text-sliku-muted mt-1">/ 1.000</span>
+                                </div>
+                            </div>
+
+                            <span
+                                class="mt-3 bg-sliku-badgeGreenBg text-sliku-badgeGreenText text-xs font-extrabold px-4 py-1 rounded-full">
+                                Sangat Baik
+                            </span>
+                            <a href="#" class="mt-2.5 text-xs font-bold text-[#1B6B52] hover:underline">
+                                Skor Kesehatan Finansial Usaha
+                            </a>
+                        </div>
+
+                        <!-- Faktor Penilaian Mini Card -->
+                        <div class="bg-white rounded-3xl p-5 shadow-card border border-[#ECE8D9]">
+                            <div class="flex items-center gap-2.5 mb-3.5">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 text-sliku-ctaTeal"></i>
+                                <h2 class="text-sm font-extrabold text-sliku-dark">Faktor Penilaian</h2>
+                            </div>
+
+                            <ul class="space-y-2.5 text-xs font-medium text-sliku-dark">
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="clock" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                                    <span>Stabilitas Omzet</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                                    <span>Profitabilitas</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="rocket" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                                    <span>Pertumbuhan Usaha</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="wallet" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                                    <span>Kesehatan Arus Kas</span>
+                                </li>
+                                <li class="flex items-center gap-2.5">
+                                    <i data-lucide="file-check-2" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                                    <span>Kelengkapan Data</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Center Column (4 Cols): Document Preview Card -->
+                    <div
+                        class="lg:col-span-4 bg-[#F4F6F4] rounded-3xl border border-[#DFDFD5] shadow-card overflow-hidden flex flex-col justify-between">
+                        <div
+                            class="bg-[#F9FAF8] border-b border-[#E3E5DF] px-4 py-3 flex items-center justify-end gap-2">
+                            <button type="button"
+                                class="p-1.5 text-sliku-dark hover:bg-gray-200/70 rounded-lg transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-center items-center text-center text-sliku-muted">
+                            <div
+                                class="w-14 h-14 rounded-2xl bg-[#E1F1E5] text-sliku-ctaTeal flex items-center justify-center mb-3">
+                                <i data-lucide="file-text" class="w-7 h-7"></i>
+                            </div>
+                            <p class="text-xs font-extrabold text-sliku-dark">Paspor_SLIKU_WarungMaju.pdf</p>
+                            <p class="text-[11px] mt-1">Nomor: SLK-20261120-0427</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column (4 Cols): Simpan Dokumen Card -->
+                    <div
+                        class="lg:col-span-4 bg-white rounded-3xl p-6 shadow-card border border-[#ECE8D9] flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div
+                                    class="w-11 h-11 rounded-2xl bg-[#DCF0E4] text-sliku-ctaTeal flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <h2
+                                    class="text-lg font-extrabold text-sliku-dark underline decoration-sliku-dark/40 underline-offset-4">
+                                    Simpan Dokumen
+                                </h2>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-sliku-muted leading-relaxed mb-6">
+                                Simpan dokumen atau bagikan kepada mitra keuangan.
+                            </p>
+
+                            <div class="space-y-3">
+                                <button type="button" onclick="showToast('Mengunduh Paspor_SLIKU_WarungMaju.pdf...')"
+                                    class="w-full bg-sliku-ctaTeal hover:bg-sliku-ctaTealHover text-white text-sm font-bold py-3.5 px-6 rounded-full inline-flex items-center justify-center gap-2.5 transition shadow-sm">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Unduh PDF</span>
+                                </button>
+
+                                <button type="button" onclick="openShareModal()"
+                                    class="w-full bg-white hover:bg-gray-50 border border-sliku-dark/70 text-sliku-dark text-sm font-bold py-3.5 px-6 rounded-full inline-flex items-center justify-center gap-2.5 transition">
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    <span>Bagikan Paspor</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Activity Strip: Aktivitas Terakhir -->
+                <div class="rounded-2xl bg-[#DCE8DE] border border-[#C3D8C7] px-5 py-3.5">
+                    <p class="text-xs sm:text-sm font-extrabold text-sliku-dark mb-1">Aktivitas Terakhir</p>
+                    <div class="flex items-center gap-2 text-xs text-sliku-dark font-medium">
+                        <i data-lucide="file-text" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                        <span>Paspor SLIKU dibuat pada 20 November 2026, 14:30</span>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODAL OVERLAY: BAGIKAN PASPOR SLIKU ==================== -->
+    <div id="shareModal"
+        class="fixed inset-0 z-50 bg-[#233530]/45 backdrop-blur-[1.5px] flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white w-full max-w-[540px] rounded-[28px] p-6 sm:p-7 shadow-modal relative overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="flex items-start gap-3.5">
+                    <div
+                        class="w-11 h-11 rounded-full bg-[#D9F0DC] text-sliku-ctaTeal flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="share-2" class="w-5 h-5 stroke-[2.2]"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-[22px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                            Bagikan Paspor SLIKU
+                        </h2>
+                        <p class="text-xs sm:text-sm text-sliku-muted mt-1 leading-relaxed">
+                            Atur penerima, jenis data, dan batas waktu akses sesuai kebutuhan Anda.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeShareModal()" aria-label="Tutup modal"
+                    class="p-1.5 text-sliku-dark hover:bg-gray-100 rounded-full transition shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form Controls -->
+            <div class="space-y-4">
+
+                <!-- Row 1: Penerima -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:items-center">
+                    <label for="recipientSelect"
+                        class="sm:col-span-4 flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-sliku-dark">
+                        <i data-lucide="users" class="w-4 h-4 text-sliku-dark shrink-0"></i>
+                        <span>Penerima</span>
+                    </label>
+
+                    <div class="sm:col-span-8 relative">
+                        <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sliku-dark pointer-events-none">
+                            <i data-lucide="building-2" class="w-4 h-4"></i>
+                        </div>
+                        <select id="recipientSelect"
+                            class="w-full appearance-none bg-white border border-[#D4DDD8] hover:border-sliku-ctaTeal focus:border-sliku-ctaTeal focus:outline-none rounded-2xl pl-10 pr-10 py-3 text-xs sm:text-sm font-semibold text-sliku-dark cursor-pointer transition">
+                            <option value="" selected>Pilih penerima</option>
+                            <option value="Bank BCA">Bank BCA — Mitra KUR &amp; UMKM</option>
+                            <option value="Bank BRI">Bank BRI — Pembiayaan Mikro</option>
+                            <option value="Bank Mandiri">Bank Mandiri — Kredit Usaha</option>
+                            <option value="Koperasi Mitra">Koperasi Simpan Pinjam Mitra</option>
+                            <option value="Fintech P2P">Mitra Pembiayaan Digital</option>
+                        </select>
+                        <i data-lucide="chevron-down"
+                            class="w-4 h-4 text-sliku-dark absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Row 2: Jenis Data -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:items-start">
+                    <div
+                        class="sm:col-span-4 flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-sliku-dark sm:pt-3">
+                        <i data-lucide="file-text" class="w-4 h-4 text-sliku-dark shrink-0"></i>
+                        <span>Jenis Data</span>
+                    </div>
+
+                    <div class="sm:col-span-8 grid grid-cols-3 gap-2.5">
+                        <!-- Option 1: Hanya Skor (Selected) -->
+                        <button type="button" id="opt-skor" onclick="selectDataType('skor')"
+                            class="data-type-card relative rounded-2xl border-2 border-[#2A8568] bg-white p-3 text-center flex flex-col items-center justify-center transition">
+                            <span class="radio-dot absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-[#2A8568]"></span>
+                            <div
+                                class="w-8 h-8 rounded-full border-2 border-[#2A8568] flex items-center justify-center text-[#2A8568] mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#2A8568]"></span>
+                            </div>
+                            <span class="text-xs font-extrabold text-sliku-dark leading-tight">Hanya Skor</span>
+                            <span class="text-[10px] text-sliku-muted leading-tight mt-1">Skor kesehatan usaha</span>
+                        </button>
+
+                        <!-- Option 2: Ringkasan Data -->
+                        <button type="button" id="opt-ringkasan" onclick="selectDataType('ringkasan')"
+                            class="data-type-card relative rounded-2xl border border-[#DCE3DF] hover:border-[#2A8568]/60 bg-white p-3 text-center flex flex-col items-center justify-center transition">
+                            <span class="radio-dot absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+                            <div
+                                class="w-8 h-8 rounded-lg bg-[#F2F6F4] flex items-center justify-center text-sliku-dark mb-1.5">
+                                <i data-lucide="table-2" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-extrabold text-sliku-dark leading-tight">Ringkasan Data</span>
+                            <span class="text-[10px] text-sliku-muted leading-tight mt-1">Ringkasan profil usaha</span>
+                        </button>
+
+                        <!-- Option 3: Lengkap -->
+                        <button type="button" id="opt-lengkap" onclick="selectDataType('lengkap')"
+                            class="data-type-card relative rounded-2xl border border-[#DCE3DF] hover:border-[#2A8568]/60 bg-white p-3 text-center flex flex-col items-center justify-center transition">
+                            <span class="radio-dot absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+                            <div
+                                class="w-8 h-8 rounded-lg bg-[#F2F6F4] flex items-center justify-center text-sliku-dark mb-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-extrabold text-sliku-dark leading-tight">Lengkap</span>
+                            <span class="text-[10px] text-sliku-muted leading-tight mt-1">Seluruh data paspor</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 3: Batas Waktu Akses -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:items-center">
+                    <label for="expirySelect"
+                        class="sm:col-span-4 flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug">
+                        <i data-lucide="clock" class="w-4 h-4 text-sliku-dark shrink-0"></i>
+                        <span>Batas Waktu Akses</span>
+                    </label>
+
+                    <div class="sm:col-span-8 relative">
+                        <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sliku-dark pointer-events-none">
+                            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        </div>
+                        <select id="expirySelect"
+                            class="w-full appearance-none bg-white border border-[#D4DDD8] hover:border-sliku-ctaTeal focus:border-sliku-ctaTeal focus:outline-none rounded-2xl pl-10 pr-10 py-3 text-xs sm:text-sm font-bold text-sliku-dark cursor-pointer transition">
+                            <option value="24 Jam">24 Jam</option>
+                            <option value="3 Hari">3 Hari</option>
+                            <option value="7 Hari" selected>7 Hari</option>
+                            <option value="14 Hari">14 Hari</option>
+                            <option value="30 Hari">30 Hari</option>
+                        </select>
+                        <i data-lucide="chevron-down"
+                            class="w-4 h-4 text-sliku-dark absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Info Notice Banner -->
+                <div class="rounded-2xl bg-[#E5F3E8] border border-[#C6E2CC] px-4 py-3 flex items-center gap-3">
+                    <i data-lucide="info" class="w-4 h-4 text-sliku-ctaTeal shrink-0"></i>
+                    <p class="text-xs font-medium text-sliku-dark">
+                        Tautan akan aktif hingga batas waktu yang Anda pilih.
+                    </p>
+                </div>
+
+                <!-- Action Buttons: Batal & Bagikan -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button type="button" onclick="closeShareModal()"
+                        class="w-full bg-white hover:bg-gray-50 border border-sliku-dark/70 text-sliku-dark text-sm font-bold py-3 px-5 rounded-full transition">
+                        Batal
+                    </button>
+
+                    <button type="button" onclick="submitSharePassport()"
+                        class="w-full bg-sliku-shareBtn hover:bg-sliku-shareBtnHover text-white text-sm font-bold py-3 px-5 rounded-full inline-flex items-center justify-center gap-2 transition shadow-sm">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Bagikan</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotice"
+        class="fixed bottom-6 right-6 z-50 hidden bg-sliku-dark text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#6EE7B7]"></i>
+        <span id="toastText">Berhasil!</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        let selectedDataType = 'skor';
+        const dataTypeLabels = {
+            skor: 'Hanya Skor',
+            ringkasan: 'Ringkasan Data',
+            lengkap: 'Lengkap'
+        };
+
+        function openShareModal() {
+            document.getElementById('shareModal').classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.add('hidden');
+        }
+
+        function selectDataType(type) {
+            selectedDataType = type;
+            document.querySelectorAll('.data-type-card').forEach(card => {
+                card.className = 'data-type-card relative rounded-2xl border border-[#DCE3DF] hover:border-[#2A8568]/60 bg-white p-3 text-center flex flex-col items-center justify-center transition';
+                const dot = card.querySelector('.radio-dot');
+                if (dot) dot.className = 'radio-dot absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-gray-200';
+            });
+
+            const activeCard = document.getElementById(`opt-${type}`);
+            if (activeCard) {
+                activeCard.className = 'data-type-card relative rounded-2xl border-2 border-[#2A8568] bg-white p-3 text-center flex flex-col items-center justify-center transition';
+                const dot = activeCard.querySelector('.radio-dot');
+                if (dot) dot.className = 'radio-dot absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-[#2A8568]';
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotice');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function submitSharePassport() {
+            const recipient = document.getElementById('recipientSelect').value || 'Mitra Keuangan';
+            const expiry = document.getElementById('expirySelect').value;
+            const shareUrl = `https://sliku-web.vercel.app/paspor/SLK-20261120-0427?akses=${selectedDataType}`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareUrl);
+            }
+            closeShareModal();
+            showToast(`Tautan Paspor (${dataTypeLabels[selectedDataType]} • ${expiry}) untuk ${recipient} disalin!`);
+        }
+    </script>
+</body>
+
+</html>
+```[cite: 25]
