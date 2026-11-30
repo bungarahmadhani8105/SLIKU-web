@@ -4,7 +4,11 @@ import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
-import { dispatchDailyClosingsUpdatedEvent } from '../../../../shared/utils/dailyClosingStorage';
+import {
+  dispatchDailyClosingsUpdatedEvent,
+  formatToJakartaYmd,
+  getLocalTodayYmd,
+} from '../../../../shared/utils/dailyClosingStorage';
 
 interface ReconciliationConfirmationProps {
   onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
@@ -15,6 +19,7 @@ interface DailyClosingRecord {
   id: string;
   user_id?: string;
   tanggal_pencatatan?: string;
+  closing_date?: string;
   kas_awal: number;
   pemasukan: number;
   pengeluaran: number;
@@ -64,7 +69,7 @@ interface ReconciliationAuditRecord {
   confirmed_at: string;
 }
 
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 
 function readStorageItem(key: string): string | null {
   if (typeof window === 'undefined') return null;
@@ -98,6 +103,21 @@ function findLatestClosingIndex(closings: DailyClosingRecord[]): number {
   return latestIdx;
 }
 
+function resolveJakartaClosingDate(item: DailyClosingRecord): string {
+  const raw = item.closing_date || item.tanggal_pencatatan;
+  if (item.created_at) {
+    const created = new Date(item.created_at);
+    if (!Number.isNaN(created.getTime())) {
+      const jakartaYmd = formatToJakartaYmd(created);
+      const utcYmd = created.toISOString().slice(0, 10);
+      if (!raw || (raw === utcYmd && jakartaYmd !== utcYmd)) {
+        return jakartaYmd;
+      }
+    }
+  }
+  return raw ? raw.slice(0, 10) : getLocalTodayYmd();
+}
+
 function formatRupiah(amount: number): string {
   const absFormatted = Math.abs(amount).toLocaleString('id-ID');
   return amount < 0 ? `-Rp ${absFormatted}` : `Rp ${absFormatted}`;
@@ -120,6 +140,17 @@ function formatDateTimeId(iso?: string): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+function formatYmdLabelId(ymd: string): string {
+  const parts = ymd.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return ymd;
+  const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(localDate);
 }
 
 export function ReconciliationConfirmation({
@@ -251,6 +282,10 @@ export function ReconciliationConfirmation({
     latestClosing?.closing_status === 'CLOSED' ||
     latestClosing?.is_immutable === true;
 
+  const displayClosingDate = latestClosing
+    ? resolveJakartaClosingDate(latestClosing)
+    : '';
+
   const handleOpenConfirmDialog = () => {
     if (!latestClosing || isAlreadyClosed || isSaving) return;
     setSaveError('');
@@ -299,42 +334,42 @@ export function ReconciliationConfirmation({
         if (targetIdx >= 0) {
           const receiptPayload = matchedReceipt
             ? {
-                receipt_id: matchedReceipt.receipt_id,
-                file_url: matchedReceipt.file_url,
-                file_name: matchedReceipt.file_name,
-                file_type: matchedReceipt.file_type,
-                file_size_kb: matchedReceipt.file_size_kb,
-                uploaded_at: matchedReceipt.uploaded_at,
-              }
+              receipt_id: matchedReceipt.receipt_id,
+              file_url: matchedReceipt.file_url,
+              file_name: matchedReceipt.file_name,
+              file_type: matchedReceipt.file_type,
+              file_size_kb: matchedReceipt.file_size_kb,
+              uploaded_at: matchedReceipt.uploaded_at,
+            }
             : null;
 
-          const updatedClosings = currentClosings.map((item, idx) =>
-            idx === targetIdx
-              ? {
-                  ...item,
-                  closing_id: item.id,
-                  merchant_id: item.user_id || 'umkm-warung-maju',
-                  closing_date:
-                    item.tanggal_pencatatan || nowIso.split('T')[0],
-                  opening_balance: item.kas_awal,
-                  total_income: item.pemasukan,
-                  total_expense: item.pengeluaran,
-                  actual_closing_balance: item.kas_akhir_aktual,
-                  theoretical_balance: saldoTeoritis,
-                  variance_amount: selisihKas,
-                  selisih: selisihKas,
-                  reconciliation_status: reconciliationStatus,
-                  is_matched: isMatched,
-                  discrepancy_note: finalNote,
-                  catatan: finalNote,
-                  confidence_level: confidenceLevel,
-                  closing_status: 'CLOSED' as const,
-                  receipt_file: receiptPayload,
-                  is_immutable: true,
-                  locked_at: nowIso,
-                }
-              : item
-          );
+          const updatedClosings = currentClosings.map((item, idx) => {
+            if (idx !== targetIdx) return item;
+            const resolvedDate = resolveJakartaClosingDate(item);
+            return {
+              ...item,
+              closing_id: item.id,
+              merchant_id: item.user_id || 'umkm-warung-maju',
+              tanggal_pencatatan: resolvedDate,
+              closing_date: resolvedDate,
+              opening_balance: item.kas_awal,
+              total_income: item.pemasukan,
+              total_expense: item.pengeluaran,
+              actual_closing_balance: item.kas_akhir_aktual,
+              theoretical_balance: saldoTeoritis,
+              variance_amount: selisihKas,
+              selisih: selisihKas,
+              reconciliation_status: reconciliationStatus,
+              is_matched: isMatched,
+              discrepancy_note: finalNote,
+              catatan: finalNote,
+              confidence_level: confidenceLevel,
+              closing_status: 'CLOSED' as const,
+              receipt_file: receiptPayload,
+              is_immutable: true,
+              locked_at: nowIso,
+            };
+          });
           localStorage.setItem(
             'sliku_daily_closings',
             JSON.stringify(updatedClosings)
@@ -636,7 +671,7 @@ export function ReconciliationConfirmation({
                 </section>
               )}
 
-              {/* Already Locked Read-Only Notice (when revisiting an already CLOSED record) */}
+              {/* Already Locked Read-Only Notice */}
               {!lockedResult && isAlreadyClosed && (
                 <div
                   role="status"
@@ -710,9 +745,9 @@ export function ReconciliationConfirmation({
                       <span>🧾</span>
                       <span>Ringkasan Angka (Read-Only)</span>
                     </div>
-                    {latestClosing.tanggal_pencatatan && (
+                    {displayClosingDate && (
                       <span className="text-xs font-semibold text-[#5A7178]">
-                        Tanggal: {latestClosing.tanggal_pencatatan}
+                        Tanggal: {formatYmdLabelId(displayClosingDate)}
                       </span>
                     )}
                   </div>
@@ -787,9 +822,8 @@ export function ReconciliationConfirmation({
                       Selisih Kas
                     </p>
                     <p
-                      className={`text-xl font-extrabold mt-0.5 ${
-                        isMatched ? 'text-[#2C8A4B]' : 'text-[#C2410C]'
-                      }`}
+                      className={`text-xl font-extrabold mt-0.5 ${isMatched ? 'text-[#2C8A4B]' : 'text-[#C2410C]'
+                        }`}
                     >
                       {selisihKas > 0
                         ? `+${formatRupiah(selisihKas)}`
@@ -829,7 +863,7 @@ export function ReconciliationConfirmation({
                   )}
                 </div>
 
-                {/* Discrepancy Note Input (shown when Selisih Kas !== 0) */}
+                {/* Discrepancy Note Input */}
                 {!isMatched && (
                   <div className="rounded-2xl bg-[#FFF4E5] border border-[#D97706]/35 p-4 sm:p-5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">

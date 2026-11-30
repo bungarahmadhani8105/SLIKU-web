@@ -4,8 +4,9 @@ import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import { getLocalTodayYmd } from '../../../../shared/utils/dailyClosingStorage';
 
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 
 function readEditModeFlag(): boolean {
     if (typeof window === 'undefined') return false;
@@ -51,6 +52,18 @@ function formatRupiahDigits(rawDigits: string): string {
     return num.toLocaleString('id-ID');
 }
 
+function formatTodayLabelId(ymd: string): string {
+    const parts = ymd.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return ymd;
+    const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(localDate);
+}
+
 export function DailyClosingForm({
     onOpenMobileSidebar,
 }: DailyClosingFormProps) {
@@ -59,6 +72,7 @@ export function DailyClosingForm({
     const [storeName, setStoreName] = useState('Warung Maju');
     const isEditMode = useSyncExternalStore(subscribeNoop, readEditModeFlag, () => false);
     const rawClosings = useSyncExternalStore(subscribeNoop, readClosingsRaw, () => null);
+    const todayYmd = useSyncExternalStore(subscribeNoop, getLocalTodayYmd, () => '');
 
     const draftToEdit = useMemo<DailyClosingRecord | null>(() => {
         if (!isEditMode || !rawClosings) return null;
@@ -141,18 +155,21 @@ export function DailyClosingForm({
                 }
 
                 const now = new Date();
+                const jakartaTodayYmd = getLocalTodayYmd();
+
                 if (draftToEdit) {
                     const updatedList = list.map((item) =>
                         item.id === draftToEdit.id
                             ? {
-                                  ...item,
-                                  kas_awal: Number(kasAwal),
-                                  pemasukan: Number(pemasukan),
-                                  pengeluaran: Number(pengeluaran),
-                                  kas_akhir_aktual: outcome.kasAkhirAktual,
-                                  selisih: outcome.selisih,
-                                  catatan: noteText.trim() ? noteText.trim() : null,
-                              }
+                                ...item,
+                                tanggal_pencatatan: jakartaTodayYmd,
+                                kas_awal: Number(kasAwal),
+                                pemasukan: Number(pemasukan),
+                                pengeluaran: Number(pengeluaran),
+                                kas_akhir_aktual: outcome.kasAkhirAktual,
+                                selisih: outcome.selisih,
+                                catatan: noteText.trim() ? noteText.trim() : null,
+                            }
                             : item
                     );
                     localStorage.setItem(
@@ -163,7 +180,7 @@ export function DailyClosingForm({
                     const newRecord: DailyClosingRecord = {
                         id: `dc-${Date.now()}`,
                         user_id: 'umkm-warung-maju',
-                        tanggal_pencatatan: now.toISOString().split('T')[0],
+                        tanggal_pencatatan: jakartaTodayYmd,
                         kas_awal: Number(kasAwal),
                         pemasukan: Number(pemasukan),
                         pengeluaran: Number(pengeluaran),
@@ -366,9 +383,17 @@ export function DailyClosingForm({
                         Masukkan 4 angka utama untuk menutup catatan keuangan hari ini.
                     </p>
 
-                    <div className="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8EFE0] text-[#285249] text-xs font-bold">
-                        <span>🕒</span>
-                        <span>Estimasi waktu &lt; 1 menit</span>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                        {todayYmd && (
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#DCE3CE] text-[#0B3844] text-xs font-bold">
+                                <span>📅</span>
+                                <span>{formatTodayLabelId(todayYmd)}</span>
+                            </div>
+                        )}
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8EFE0] text-[#285249] text-xs font-bold">
+                            <span>🕒</span>
+                            <span>Estimasi waktu &lt; 1 menit</span>
+                        </div>
                     </div>
                 </div>
             </section>

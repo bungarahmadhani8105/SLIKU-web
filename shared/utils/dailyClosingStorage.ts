@@ -34,7 +34,7 @@ export interface DailyClosingReceiptFile {
 export interface ClosedDailyClosingRecord {
   closing_id: string;
   merchant_id: string;
-  closing_date: string; // YYYY-MM-DD
+  closing_date: string; // YYYY-MM-DD (WIB)
   opening_balance: number;
   total_income: number;
   total_expense: number;
@@ -57,6 +57,8 @@ interface RawDailyClosingShape {
   user_id?: unknown;
   closing_date?: unknown;
   tanggal_pencatatan?: unknown;
+  date?: unknown;
+  tanggal?: unknown;
   opening_balance?: unknown;
   kas_awal?: unknown;
   total_income?: unknown;
@@ -112,17 +114,64 @@ function toOptionalString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizeDateString(rawDate: unknown, fallbackIso?: unknown): string {
-  if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
-    return rawDate.trim().slice(0, 10);
+export function formatToJakartaYmd(date: Date = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(date);
+    const year = parts.find((p) => p.type === 'year')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const day = parts.find((p) => p.type === 'day')?.value;
+    if (year && month && day) {
+      return `${year}-${month}-${day}`;
+    }
+  } catch {
+    // Fallback ke waktu lokal perangkat bila Intl timeZone tidak didukung
   }
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getLocalTodayYmd(): string {
+  return formatToJakartaYmd(new Date());
+}
+
+function normalizeDateString(rawDate: unknown, fallbackIso?: unknown): string {
+  let jakartaFromFallback: string | null = null;
+  let utcFromFallback: string | null = null;
+
   if (typeof fallbackIso === 'string') {
     const parsed = new Date(fallbackIso);
     if (!Number.isNaN(parsed.getTime())) {
-      return parsed.toISOString().slice(0, 10);
+      jakartaFromFallback = formatToJakartaYmd(parsed);
+      utcFromFallback = parsed.toISOString().slice(0, 10);
     }
   }
-  return new Date().toISOString().slice(0, 10);
+
+  if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
+    const cleanRaw = rawDate.trim().slice(0, 10);
+    // Koreksi otomatis jika catatan lama tersimpan pakai tanggal UTC (00:00–06:59 WIB)
+    if (
+      utcFromFallback &&
+      jakartaFromFallback &&
+      cleanRaw === utcFromFallback &&
+      jakartaFromFallback !== cleanRaw
+    ) {
+      return jakartaFromFallback;
+    }
+    return cleanRaw;
+  }
+
+  if (jakartaFromFallback) {
+    return jakartaFromFallback;
+  }
+
+  return getLocalTodayYmd();
 }
 
 function parseJsonArrayStrict<T>(raw: string | null): T[] {
@@ -255,8 +304,8 @@ export function readClosedDailyClosings(
       item.variance_amount !== undefined
         ? toFiniteNumber(item.variance_amount, 0)
         : item.selisih !== undefined
-        ? toFiniteNumber(item.selisih, 0)
-        : actualClosingBalance - theoreticalBalance;
+          ? toFiniteNumber(item.selisih, 0)
+          : actualClosingBalance - theoreticalBalance;
 
     const matchedAudit = audits.find(
       (a) => toOptionalString(a.closing_id) === closingId
@@ -269,8 +318,8 @@ export function readClosedDailyClosings(
       rawRecStatus === 'MATCH' || rawRecStatus === 'DISCREPANCY'
         ? rawRecStatus
         : varianceAmount === 0
-        ? 'MATCH'
-        : 'DISCREPANCY';
+          ? 'MATCH'
+          : 'DISCREPANCY';
 
     const embeddedReceipt = normalizeReceiptFile(item.receipt_file);
     const linkedReceiptRaw = receipts.find(
@@ -295,8 +344,11 @@ export function readClosedDailyClosings(
       null;
 
     const closingDate = normalizeDateString(
-      item.closing_date ?? item.tanggal_pencatatan,
-      item.locked_at ?? item.created_at
+      item.closing_date ??
+      item.tanggal_pencatatan ??
+      item.date ??
+      item.tanggal,
+      item.created_at ?? item.locked_at
     );
 
     normalized.push({
@@ -336,14 +388,6 @@ export function dispatchDailyClosingsUpdatedEvent(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(DAILY_CLOSINGS_UPDATED_EVENT));
   window.dispatchEvent(new Event(CLOSING_UPDATED_EVENT));
-}
-
-export function getLocalTodayYmd(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 export const DEFAULT_CASH_BALANCE_SUMMARY: CashBalanceSummary = {
