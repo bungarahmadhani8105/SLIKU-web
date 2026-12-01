@@ -4,6 +4,7 @@ import { HeroSection } from "./HeroSection";
 import { FeaturesSection } from "./FeaturesSection";
 import { WorkflowSection } from "./WorkflowSection";
 import { WhySlikuSection } from "./WhySlikuSection";
+import { FaqSection } from "../../auth/us-25-faq";
 import { FooterSection } from "./FooterSection";
 
 export function LandingPage() {
@@ -24,6 +25,9 @@ export function LandingPage() {
 
         {/* BENTO GRID: ANTI-PINJOL, FREE, PERMISSION-BASED DATA */}
         <WhySlikuSection />
+
+        {/* US-25: PERTANYAAN YANG SERING DIAJUKAN (FAQ) */}
+        <FaqSection />
       </main>
 
       {/* FOOTER & TRUST STRIP */}

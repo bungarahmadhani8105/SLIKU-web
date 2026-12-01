@@ -5,7 +5,7 @@ import { CheckCircleIcon, ShieldCheckIcon } from "./Icons";
 
 export function FooterSection() {
   return (
-    <footer className="bg-[#0D3243] text-white">
+    <footer id="kontak" className="bg-[#0D3243] text-white">
       {/* TRUST STRIP (FROM WIREFRAME) */}
       <div className="border-y border-white/10 bg-[#092230]/60 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
@@ -64,8 +64,17 @@ export function FooterSection() {
               className="object-contain"
             />
           </div>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto text-center leading-relaxed mb-4">
+          <p className="text-xs text-zinc-400 max-w-md mx-auto text-center leading-relaxed mb-3">
             SLIKU melengkapi SLIK, bukan pengganti. Bukan layanan pinjaman, bukan rekomendasi atau jaminan kredit.
+          </p>
+          <p className="text-xs text-zinc-300 text-center mb-4">
+            Kontak Bantuan:{" "}
+            <a
+              href="mailto:bantuan@sliku.id"
+              className="font-semibold text-[#B4BD62] underline underline-offset-4 hover:text-white transition-colors"
+            >
+              bantuan@sliku.id
+            </a>
           </p>
           <p className="text-xs text-zinc-500 font-medium">
             &copy; 2026 SLIKU. Seluruh hak cipta dilindungi.

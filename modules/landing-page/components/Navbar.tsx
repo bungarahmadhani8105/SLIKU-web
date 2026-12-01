@@ -45,6 +45,9 @@ export function Navbar() {
           <a href="#manfaat" className="hover:text-[#B4BD62] transition-colors">
             Manfaat UMKM
           </a>
+          <a href="#faq" className="hover:text-[#B4BD62] transition-colors">
+            FAQ
+          </a>
         </nav>
 
         {/* ACTIONS */}
