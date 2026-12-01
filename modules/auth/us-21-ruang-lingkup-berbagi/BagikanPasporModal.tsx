@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useId, useState } from 'react';
+import { ConsentAuditLog, ConsentModal } from '../us-22-izin-berbagi-data';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -19,6 +20,8 @@ export interface ShareConfig {
   shareUrl: string;
   createdAt: string;
   expiresAt: string;
+  consentLogId?: string;
+  policyVersionId?: string;
 }
 
 interface BagikanPasporModalProps {
@@ -206,9 +209,11 @@ export function BagikanPasporModal({
   const [dataScope, setDataScope] = useState<DataScope>('SCORE_ONLY');
   const [duration, setDuration] = useState<AccessDuration>('7_DAYS');
 
-  // Result state
+  // Result & consent gate state
   const [shareResult, setShareResult] = useState<ShareConfig | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isConsentOpen, setIsConsentOpen] = useState(false);
+  const [pendingShareId, setPendingShareId] = useState('');
 
   // Reset every time modal opens
   useEffect(() => {
@@ -218,6 +223,8 @@ export function BagikanPasporModal({
       setDuration('7_DAYS');
       setShareResult(null);
       setCopied(false);
+      setIsConsentOpen(false);
+      setPendingShareId('');
     }
   }, [isOpen]);
 
@@ -230,36 +237,52 @@ export function BagikanPasporModal({
     }
   }, [isOpen]);
 
+  // Tombol Bagikan membuka modal Consent US-22 terlebih dahulu
   const handleBagikan = useCallback(() => {
     if (!recipient) return;
+    setPendingShareId(generateShareId());
+    setIsConsentOpen(true);
+  }, [recipient]);
 
-    const durationOpt = DURATION_OPTIONS.find(d => d.value === duration)!;
-    const now = new Date();
-    const expiresAt = duration === '24_HOURS'
-      ? addHoursToDate(now, 24)
-      : addDaysToDate(now, durationOpt.days);
+  // Lanjutkan pembuatan & penyimpanan tautan berbagi setelah Consent US-22 tersimpan
+  const handleConsentConfirmed = useCallback(
+    (auditLog: ConsentAuditLog) => {
+      if (!recipient) return;
 
-    const token = generateToken();
-    const shareUrl = `https://verify.sliku.id/s/${token}`;
-    const shareId = generateShareId();
+      const durationOpt = DURATION_OPTIONS.find(d => d.value === duration)!;
+      const now = new Date();
+      const expiresAt =
+        duration === '24_HOURS'
+          ? addHoursToDate(now, 24)
+          : addDaysToDate(now, durationOpt.days);
 
-    const recipientLabel = RECIPIENTS.find(r => r.value === recipient)?.label ?? recipient;
+      const token = generateToken();
+      const shareUrl = `https://verify.sliku.id/s/${token}`;
+      const shareId = pendingShareId || generateShareId();
 
-    const config: ShareConfig = {
-      shareId,
-      passportId,
-      recipientName: recipientLabel,
-      dataScope,
-      durationLabel: durationOpt.label,
-      durationDays: durationOpt.days,
-      shareUrl,
-      createdAt: now.toISOString(),
-      expiresAt: expiresAt.toISOString(),
-    };
+      const recipientLabel =
+        RECIPIENTS.find(r => r.value === recipient)?.label ?? recipient;
 
-    saveToLocalStorage(config);
-    setShareResult(config);
-  }, [recipient, dataScope, duration, passportId]);
+      const config: ShareConfig = {
+        shareId,
+        passportId,
+        recipientName: recipientLabel,
+        dataScope,
+        durationLabel: durationOpt.label,
+        durationDays: durationOpt.days,
+        shareUrl,
+        createdAt: now.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+        consentLogId: auditLog.consent_log_id,
+        policyVersionId: auditLog.policy_version_id,
+      };
+
+      saveToLocalStorage(config);
+      setShareResult(config);
+      setIsConsentOpen(false);
+    },
+    [recipient, dataScope, duration, passportId, pendingShareId]
+  );
 
   const handleCopy = useCallback(() => {
     if (!shareResult) return;
@@ -270,27 +293,31 @@ export function BagikanPasporModal({
     setTimeout(() => setCopied(false), 2500);
   }, [shareResult]);
 
-  // Escape key
+  // Escape key (hanya tutup US-21 jika US-22 tidak sedang terbuka)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isConsentOpen) return;
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, onClose]);
+  }, [isOpen, isConsentOpen, onClose]);
 
   if (!isOpen) return null;
 
   const canShare = recipient.length > 0;
   const selectedDurationLabel = DURATION_OPTIONS.find(d => d.value === duration)?.label ?? '';
+  const selectedDurationDays = DURATION_OPTIONS.find(d => d.value === duration)?.days ?? 7;
+  const selectedRecipientLabel = RECIPIENTS.find(r => r.value === recipient)?.label ?? recipient;
 
   return (
-    // Overlay
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Bagikan Paspor SLIKU"
-    >
+    <>
+      {!isConsentOpen && (
+        // Overlay US-21
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bagikan Paspor SLIKU"
+        >
       {/* Dimmed backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
@@ -503,5 +530,23 @@ export function BagikanPasporModal({
         </div>
       </div>
     </div>
+      )}
+
+      {/* Modal Consent US-22 */}
+      <ConsentModal
+        isOpen={isConsentOpen}
+        targetEntityType="SHARE_LINK"
+        targetEntityId={pendingShareId}
+        passportId={passportId}
+        shareScope={{
+          recipient_name: selectedRecipientLabel,
+          data_scope: dataScope,
+          duration_label: selectedDurationLabel,
+          duration_days: selectedDurationDays,
+        }}
+        onConfirmSuccess={handleConsentConfirmed}
+        onCancel={() => setIsConsentOpen(false)}
+      />
+    </>
   );
 }
