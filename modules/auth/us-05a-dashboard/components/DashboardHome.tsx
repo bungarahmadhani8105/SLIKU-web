@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from './Sidebar';
+import { LogoutModal, clearUserSession } from '../../us-04-logout';
+import { ConsentWalletModal } from '../../us-24-consent-wallet';
 import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import { useDigitalIntegrations } from '../../../../shared/hooks/useDigitalIntegrations';
 import { useCashBalanceSummary } from '../../../../shared/hooks/useCashBalanceSummary';
@@ -79,7 +81,43 @@ export function DashboardHome({
     'minggu-ini' | 'minggu-lalu'
   >('minggu-ini');
   const [showNotifPopover, setShowNotifPopover] = useState(false);
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [isConsentWalletOpen, setIsConsentWalletOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showAccountMenu) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setShowAccountMenu(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowAccountMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showAccountMenu]);
+
+  const handleConfirmLogout = () => {
+    clearUserSession();
+    setIsLogoutModalOpen(false);
+    router.replace('/login');
+  };
   const profile = useUserProfile();
   const integrationStore = useDigitalIntegrations();
   const cashSummary = useCashBalanceSummary();
@@ -159,7 +197,10 @@ export function DashboardHome({
           <div className="relative">
             <button
               type="button"
-              onClick={() => setShowNotifPopover((prev) => !prev)}
+              onClick={() => {
+                setShowNotifPopover((prev) => !prev);
+                setShowAccountMenu(false);
+              }}
               aria-label="Notifikasi"
               className="relative p-2 text-[#0B3844] hover:bg-black/5 rounded-full transition cursor-pointer"
             >
@@ -208,27 +249,206 @@ export function DashboardHome({
 
           <div className="h-6 w-px bg-[#DCD7C6]" />
 
-          {/* Store Selector */}
-          <button
-            type="button"
-            onClick={() =>
-              onNavigateMenu('profil-usaha', 'US-05B: Profil Usaha')
-            }
-            className="flex items-center gap-2 text-sm font-semibold text-[#0B3844] hover:opacity-80 transition cursor-pointer"
-          >
-            <span>{profile.storeName}</span>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              viewBox="0 0 24 24"
+          {/* Store Selector & Account Dropdown Menu (US-24) */}
+          <div ref={accountMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowAccountMenu((prev) => !prev);
+                setShowNotifPopover(false);
+              }}
+              aria-expanded={showAccountMenu}
+              aria-haspopup="menu"
+              className={`inline-flex items-center gap-2.5 text-[#0B3844] text-sm font-bold px-4 py-2 rounded-full transition cursor-pointer ${
+                showAccountMenu
+                  ? 'bg-[#DFECE3]'
+                  : 'bg-[#DFECE3]/75 hover:bg-[#DFECE3]'
+              }`}
             >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
+              <span className="max-w-[140px] sm:max-w-[180px] truncate">
+                {profile.storeName}
+              </span>
+              <svg
+                className={`w-4 h-4 transition-transform ${
+                  showAccountMenu ? 'rotate-180' : ''
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                viewBox="0 0 24 24"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            {showAccountMenu && (
+              <div
+                role="menu"
+                aria-label="Menu akun usaha"
+                className="absolute right-0 mt-2.5 w-64 bg-white rounded-3xl shadow-[0_18px_40px_-10px_rgba(11,56,68,0.18)] border border-[#E4E9E3] p-3.5 z-50 origin-top-right"
+              >
+                {/* 1. Identitas Akun */}
+                <div className="flex items-center gap-3 px-2 py-1.5 mb-2">
+                  <div className="w-10 h-10 rounded-full bg-[#DCF0E4] text-[#177A57] flex items-center justify-center shrink-0 overflow-hidden">
+                    {profile.logoUrl ? (
+                      <img
+                        src={profile.logoUrl}
+                        alt={`Logo ${profile.storeName}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                        <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                        <path d="M2 7h20" />
+                      </svg>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold text-[#0B3844] leading-tight truncate">
+                      {profile.storeName}
+                    </p>
+                    <p className="text-xs font-medium text-[#2A7E64] mt-0.5">
+                      Akun UMKM
+                    </p>
+                  </div>
+                </div>
+
+                <div className="h-px bg-[#EBF0EC] my-2" />
+
+                {/* Menu List */}
+                <div className="space-y-1">
+                  {/* 2. Profil Akun */}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      onNavigateMenu('profil-usaha', 'US-05B: Profil Usaha');
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#0B3844] hover:bg-gray-50 transition text-left cursor-pointer"
+                  >
+                    <svg
+                      className="w-4 h-4 text-[#0B3844] shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>Profil Akun</span>
+                  </button>
+
+                  {/* 3. Izin Akses Data (Highlight mint lembut, tanpa badge Baru) */}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      setIsConsentWalletOpen(true);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#E5F4EC] hover:bg-[#D7EFE2] text-sm font-extrabold text-[#0B3844] transition text-left cursor-pointer"
+                  >
+                    <svg
+                      className="w-4 h-4 text-[#0B3844] shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                    <span>Izin Akses Data</span>
+                  </button>
+
+                  {/* 4. Pengaturan */}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      router.push('/profil-usaha/edit');
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#0B3844] hover:bg-gray-50 transition text-left cursor-pointer"
+                  >
+                    <svg
+                      className="w-4 h-4 text-[#0B3844] shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>Pengaturan</span>
+                  </button>
+                </div>
+
+                <div className="h-px bg-[#EBF0EC] my-2" />
+
+                {/* 5. Keluar */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowAccountMenu(false);
+                    setIsLogoutModalOpen(true);
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-[#0B3844] hover:bg-red-50 hover:text-red-700 transition text-left cursor-pointer"
+                >
+                  <svg
+                    className="w-4 h-4 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Keluar</span>
+                </button>
+
+                {/* 6. Keterangan Bawah */}
+                <div className="mt-2 pt-1.5 px-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      setIsConsentWalletOpen(true);
+                    }}
+                    className="text-[11px] font-semibold text-[#1B6B58] hover:underline cursor-pointer"
+                  >
+                    Kelola izin berbagi Paspor SLIKU Anda.
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1110,6 +1330,19 @@ export function DashboardHome({
           </div>
         </div>
       </main>
+
+      {/* Modal US-24: Izin Akses Data (Consent Wallet) */}
+      <ConsentWalletModal
+        isOpen={isConsentWalletOpen}
+        onClose={() => setIsConsentWalletOpen(false)}
+      />
+
+      {/* Modal US-04: Konfirmasi Logout dari Dropdown Akun */}
+      <LogoutModal
+        isOpen={isLogoutModalOpen}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setIsLogoutModalOpen(false)}
+      />
     </div>
   );
 }
