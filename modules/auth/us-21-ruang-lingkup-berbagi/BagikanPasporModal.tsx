@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useState } from 'react';
 import { ConsentAuditLog, ConsentModal } from '../us-22-izin-berbagi-data';
+import { BagikanTautanPasporModal } from '../us-23-bagikan-tautan-paspor';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -17,7 +18,12 @@ export interface ShareConfig {
   dataScope: DataScope;
   durationLabel: string;
   durationDays: number;
+  share_token?: string;
   shareUrl: string;
+  link_status?: 'ACTIVE' | 'REVOKED' | 'EXPIRED';
+  copy_count?: number;
+  last_copied_at?: string | null;
+  merchant_id?: string;
   createdAt: string;
   expiresAt: string;
   consentLogId?: string;
@@ -209,10 +215,11 @@ export function BagikanPasporModal({
   const [dataScope, setDataScope] = useState<DataScope>('SCORE_ONLY');
   const [duration, setDuration] = useState<AccessDuration>('7_DAYS');
 
-  // Result & consent gate state
+  // Result, consent gate (US-22) & share link modal (US-23) state
   const [shareResult, setShareResult] = useState<ShareConfig | null>(null);
   const [copied, setCopied] = useState(false);
   const [isConsentOpen, setIsConsentOpen] = useState(false);
+  const [isShareLinkModalOpen, setIsShareLinkModalOpen] = useState(false);
   const [pendingShareId, setPendingShareId] = useState('');
 
   // Reset every time modal opens
@@ -224,6 +231,7 @@ export function BagikanPasporModal({
       setShareResult(null);
       setCopied(false);
       setIsConsentOpen(false);
+      setIsShareLinkModalOpen(false);
       setPendingShareId('');
     }
   }, [isOpen]);
@@ -244,7 +252,8 @@ export function BagikanPasporModal({
     setIsConsentOpen(true);
   }, [recipient]);
 
-  // Lanjutkan pembuatan & penyimpanan tautan berbagi setelah Consent US-22 tersimpan
+  // Lanjutkan pembuatan & penyimpanan tautan berbagi setelah Consent US-22 tersimpan,
+  // lalu langsung buka modal Bagikan Tautan Paspor (US-23)
   const handleConsentConfirmed = useCallback(
     (auditLog: ConsentAuditLog) => {
       if (!recipient) return;
@@ -270,7 +279,12 @@ export function BagikanPasporModal({
         dataScope,
         durationLabel: durationOpt.label,
         durationDays: durationOpt.days,
+        share_token: token,
         shareUrl,
+        link_status: 'ACTIVE',
+        copy_count: 0,
+        last_copied_at: null,
+        merchant_id: auditLog.merchant_id,
         createdAt: now.toISOString(),
         expiresAt: expiresAt.toISOString(),
         consentLogId: auditLog.consent_log_id,
@@ -280,6 +294,7 @@ export function BagikanPasporModal({
       saveToLocalStorage(config);
       setShareResult(config);
       setIsConsentOpen(false);
+      setIsShareLinkModalOpen(true);
     },
     [recipient, dataScope, duration, passportId, pendingShareId]
   );
@@ -293,13 +308,13 @@ export function BagikanPasporModal({
     setTimeout(() => setCopied(false), 2500);
   }, [shareResult]);
 
-  // Escape key (hanya tutup US-21 jika US-22 tidak sedang terbuka)
+  // Escape key (hanya tutup US-21 jika US-22 dan US-23 tidak sedang terbuka)
   useEffect(() => {
-    if (!isOpen || isConsentOpen) return;
+    if (!isOpen || isConsentOpen || isShareLinkModalOpen) return;
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [isOpen, isConsentOpen, onClose]);
+  }, [isOpen, isConsentOpen, isShareLinkModalOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -310,7 +325,7 @@ export function BagikanPasporModal({
 
   return (
     <>
-      {!isConsentOpen && (
+      {!isConsentOpen && !isShareLinkModalOpen && (
         // Overlay US-21
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -546,6 +561,17 @@ export function BagikanPasporModal({
         }}
         onConfirmSuccess={handleConsentConfirmed}
         onCancel={() => setIsConsentOpen(false)}
+      />
+
+      {/* Modal Bagikan Tautan Paspor US-23 */}
+      <BagikanTautanPasporModal
+        isOpen={isShareLinkModalOpen}
+        shareId={shareResult?.shareId}
+        storeName={storeName}
+        onClose={() => {
+          setIsShareLinkModalOpen(false);
+          onClose();
+        }}
       />
     </>
   );
