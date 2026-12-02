@@ -4,12 +4,14 @@ import { StepIndicator } from "./StepIndicator";
 
 interface Step3Props {
   contactValue: string;
+  isSubmitting?: boolean;
   onBack: () => void;
   onSuccess: () => void;
 }
 
 export function Step3VerifyOtp({
   contactValue,
+  isSubmitting = false,
   onBack,
   onSuccess,
 }: Step3Props) {
@@ -80,6 +82,7 @@ export function Step3VerifyOtp({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const otpCode = otp.join("");
 
     if (otpCode.length < 6) {
@@ -93,7 +96,7 @@ export function Step3VerifyOtp({
       return;
     }
 
-    // Success: Proceed to step 4
+    // Success: Proceed to register handler -> step 4
     onSuccess();
   };
 
@@ -163,13 +166,12 @@ export function Step3VerifyOtp({
                   onChange={(e) => handleInputChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   onPaste={handlePaste}
-                  className={`w-12 h-14 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-black rounded-2xl border-2 outline-none transition-all ${
-                    errorMsg
+                  className={`w-12 h-14 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-black rounded-2xl border-2 outline-none transition-all ${errorMsg
                       ? "border-red-500 bg-red-50/30 text-red-600 ring-2 ring-red-500/20"
                       : digit
-                      ? "border-[#0D3243] bg-white text-[#0D3243] shadow-sm"
-                      : "border-zinc-300 bg-[#FAF9F5] text-zinc-700 focus:border-[#0D3243] focus:bg-white focus:ring-2 focus:ring-[#0D3243]/20"
-                  }`}
+                        ? "border-[#0D3243] bg-white text-[#0D3243] shadow-sm"
+                        : "border-zinc-300 bg-[#FAF9F5] text-zinc-700 focus:border-[#0D3243] focus:bg-white focus:ring-2 focus:ring-[#0D3243]/20"
+                    }`}
                 />
               ))}
             </div>
@@ -216,13 +218,15 @@ export function Step3VerifyOtp({
             </button>
             <button
               type="submit"
-              className={`min-h-[48px] px-8 py-3 rounded-full text-base font-bold active:scale-95 transition-all shadow-md inline-flex items-center gap-2 ${
-                errorMsg
+              disabled={isSubmitting}
+              className={`min-h-[48px] px-8 py-3 rounded-full text-base font-bold active:scale-95 transition-all shadow-md inline-flex items-center gap-2 disabled:opacity-60 ${errorMsg
                   ? "bg-[#B4472F] text-white hover:bg-[#973a25]"
                   : "bg-[#0D3243] text-white hover:bg-[#092230]"
-              }`}
+                }`}
             >
-              <span>{errorMsg ? "Coba Lagi" : "Lanjut →"}</span>
+              <span>
+                {isSubmitting ? "Memproses..." : errorMsg ? "Coba Lagi" : "Lanjut →"}
+              </span>
             </button>
           </div>
         </form>
@@ -230,4 +234,3 @@ export function Step3VerifyOtp({
     </div>
   );
 }
-

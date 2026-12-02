@@ -12,23 +12,79 @@ export default function RegisterForm() {
   const [contactValue, setContactValue] = useState('');
   const [passwordValue, setPasswordValue] = useState('');
   const [agreeValue, setAgreeValue] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registerError, setRegisterError] = useState('');
 
   const handleSelectMethod = (selectedMethod: 'phone' | 'email') => {
     setMethod(selectedMethod);
     setContactValue('');
+    setRegisterError('');
   };
 
   const handleNext = () => {
+    setRegisterError('');
     setCurrentStep((prev) => prev + 1);
   };
 
   const handleBack = () => {
+    setRegisterError('');
     setCurrentStep((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleRegisterSubmit = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setRegisterError('');
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          method,
+          contactValue,
+          password: passwordValue,
+          agree: agreeValue,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setRegisterError(data?.error || 'Registrasi gagal. Silakan coba lagi.');
+        setCurrentStep(2);
+        return;
+      }
+
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('sliku_logged_out');
+        localStorage.setItem(
+          'sliku_session_token',
+          data?.user?.user_id || 'sliku-active-session'
+        );
+        if (data?.user) {
+          localStorage.setItem('sliku_user', JSON.stringify(data.user));
+        }
+      }
+
+      setCurrentStep(4);
+    } catch {
+      setRegisterError('Gangguan jaringan saat mendaftarkan akun. Coba lagi.');
+      setCurrentStep(2);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#FFF5D1] flex items-center justify-center p-4 sm:p-8">
       <div className="w-full">
+        {registerError && currentStep === 2 && (
+          <div className="max-w-5xl mx-auto mb-4 rounded-2xl border border-red-300 bg-red-50 px-5 py-3.5 text-sm font-semibold text-red-700">
+            ⚠️ {registerError}
+          </div>
+        )}
+
         {currentStep === 1 && (
           <Step1ChooseMethod
             method={method}
@@ -54,7 +110,8 @@ export default function RegisterForm() {
         {currentStep === 3 && (
           <Step3VerifyOtp
             contactValue={contactValue}
-            onSuccess={handleNext}
+            isSubmitting={isSubmitting}
+            onSuccess={handleRegisterSubmit}
             onBack={handleBack}
           />
         )}
@@ -83,15 +140,6 @@ export default function RegisterForm() {
 
             <Link
               href="/dashboard"
-              onClick={() => {
-                if (typeof window !== 'undefined') {
-                  localStorage.removeItem('sliku_logged_out');
-                  localStorage.setItem(
-                    'sliku_session_token',
-                    'demo-jwt-token-sliku'
-                  );
-                }
-              }}
               className="min-h-[48px] px-8 py-3.5 rounded-full text-base font-bold bg-[#0D3243] text-white hover:bg-[#092230] active:scale-95 transition-all shadow-md inline-flex items-center justify-center gap-2"
             >
               <span>Mulai Menggunakan SLIKU</span>
