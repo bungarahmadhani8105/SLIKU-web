@@ -4,10 +4,13 @@ import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
+import { useUserProfile } from '../../../../shared/hooks/useUserProfile';
 import {
   dispatchDailyClosingsUpdatedEvent,
   formatToJakartaYmd,
+  getActiveMerchantId,
   getLocalTodayYmd,
+  syncDailyClosingToSupabase,
 } from '../../../../shared/utils/dailyClosingStorage';
 
 interface ReconciliationConfirmationProps {
@@ -17,7 +20,9 @@ interface ReconciliationConfirmationProps {
 
 interface DailyClosingRecord {
   id: string;
+  closing_id?: string;
   user_id?: string;
+  merchant_id?: string;
   tanggal_pencatatan?: string;
   closing_date?: string;
   kas_awal: number;
@@ -158,16 +163,13 @@ export function ReconciliationConfirmation({
   onOpenMobileSidebar,
 }: ReconciliationConfirmationProps) {
   const router = useRouter();
+  const profile = useUserProfile();
+  const storeName = profile.storeName || 'Warung Maju';
 
   const isClient = useSyncExternalStore(
     subscribeNoop,
     () => true,
     () => false
-  );
-  const rawProfile = useSyncExternalStore(
-    subscribeNoop,
-    () => readStorageItem('sliku_business_profile'),
-    () => null
   );
   const rawClosings = useSyncExternalStore(
     subscribeNoop,
@@ -184,25 +186,6 @@ export function ReconciliationConfirmation({
     () => readStorageItem('sliku_ocr_logs'),
     () => null
   );
-
-  const storeName = useMemo(() => {
-    if (!rawProfile) return 'Warung Maju';
-    try {
-      const parsed: unknown = JSON.parse(rawProfile);
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        'nama_usaha' in parsed &&
-        typeof (parsed as { nama_usaha?: unknown }).nama_usaha === 'string' &&
-        (parsed as { nama_usaha: string }).nama_usaha.trim() !== ''
-      ) {
-        return (parsed as { nama_usaha: string }).nama_usaha;
-      }
-    } catch {
-      // Abaikan jika JSON tidak valid
-    }
-    return 'Warung Maju';
-  }, [rawProfile]);
 
   const closings = useMemo(
     () => parseJsonArray<DailyClosingRecord>(rawClosings),
@@ -292,131 +275,169 @@ export function ReconciliationConfirmation({
     setIsConfirmDialogOpen(true);
   };
 
-  const handleFinalLockAndSave = () => {
+  const handleFinalLockAndSave = async () => {
     if (!latestClosing || isSaving || isAlreadyClosed) return;
     setIsSaving(true);
     setSaveError('');
 
-    setTimeout(() => {
-      try {
-        const nowIso = new Date().toISOString();
-        const reconciliationStatus: 'MATCH' | 'DISCREPANCY' = isMatched
-          ? 'MATCH'
-          : 'DISCREPANCY';
-        const finalNote = isMatched
-          ? null
-          : effectiveNote.trim()
-            ? effectiveNote.trim()
-            : null;
+    try {
+      const nowIso = new Date().toISOString();
+      const resolvedDate = resolveJakartaClosingDate(latestClosing);
+      const reconciliationStatus: 'MATCH' | 'DISCREPANCY' = isMatched
+        ? 'MATCH'
+        : 'DISCREPANCY';
+      const finalNote = isMatched
+        ? null
+        : effectiveNote.trim()
+          ? effectiveNote.trim()
+          : null;
 
-        const auditRecord: ReconciliationAuditRecord = {
-          audit_id: `aud-${Date.now()}`,
-          closing_id: latestClosing.id,
-          merchant_id: latestClosing.user_id || 'umkm-warung-maju',
-          reconciliation_status: reconciliationStatus,
-          discrepancy_note: finalNote,
-          is_immutable: true,
-          confirmed_at: nowIso,
-        };
+      // 1. Kirim dan kunci di tabel daily_closing + merchant Supabase terlebih dahulu
+      const syncResult = await syncDailyClosingToSupabase({
+        closing_id: latestClosing.closing_id || latestClosing.id,
+        store_name: storeName,
+        closing_date: resolvedDate,
+        opening_cash_balance: kasAwal,
+        total_cash_income: pemasukan,
+        total_cash_expense: pengeluaran,
+        theoretical_balance: saldoTeoritis,
+        actual_closing_balance: kasAkhirAktual,
+        variance_amount: selisihKas,
+        is_matched: isMatched,
+        confidence_data_achieved: confidenceLevel,
+        locked_at: nowIso,
+        created_at: latestClosing.created_at || nowIso,
+      });
 
-        const existingAudits = parseJsonArray<ReconciliationAuditRecord>(
-          localStorage.getItem('sliku_reconciliation_audits')
-        );
-        localStorage.setItem(
-          'sliku_reconciliation_audits',
-          JSON.stringify([auditRecord, ...existingAudits])
-        );
-
-        const currentClosings = parseJsonArray<DailyClosingRecord>(
-          localStorage.getItem('sliku_daily_closings')
-        );
-        const targetIdx = findLatestClosingIndex(currentClosings);
-        if (targetIdx >= 0) {
-          const receiptPayload = matchedReceipt
-            ? {
-              receipt_id: matchedReceipt.receipt_id,
-              file_url: matchedReceipt.file_url,
-              file_name: matchedReceipt.file_name,
-              file_type: matchedReceipt.file_type,
-              file_size_kb: matchedReceipt.file_size_kb,
-              uploaded_at: matchedReceipt.uploaded_at,
-            }
-            : null;
-
-          const updatedClosings = currentClosings.map((item, idx) => {
-            if (idx !== targetIdx) return item;
-            const resolvedDate = resolveJakartaClosingDate(item);
-            return {
-              ...item,
-              closing_id: item.id,
-              merchant_id: item.user_id || 'umkm-warung-maju',
-              tanggal_pencatatan: resolvedDate,
-              closing_date: resolvedDate,
-              opening_balance: item.kas_awal,
-              total_income: item.pemasukan,
-              total_expense: item.pengeluaran,
-              actual_closing_balance: item.kas_akhir_aktual,
-              theoretical_balance: saldoTeoritis,
-              variance_amount: selisihKas,
-              selisih: selisihKas,
-              reconciliation_status: reconciliationStatus,
-              is_matched: isMatched,
-              discrepancy_note: finalNote,
-              catatan: finalNote,
-              confidence_level: confidenceLevel,
-              closing_status: 'CLOSED' as const,
-              receipt_file: receiptPayload,
-              is_immutable: true,
-              locked_at: nowIso,
-            };
-          });
-          localStorage.setItem(
-            'sliku_daily_closings',
-            JSON.stringify(updatedClosings)
-          );
-          dispatchDailyClosingsUpdatedEvent();
-        }
-
-        // Sinkronisasi saldo kas berjalan ke profil usaha (sliku_business_profile)
-        const savedProfileRaw = localStorage.getItem('sliku_business_profile');
-        let nextProfile: Record<string, unknown> = { nama_usaha: storeName };
-        if (savedProfileRaw) {
-          try {
-            const parsed: unknown = JSON.parse(savedProfileRaw);
-            if (typeof parsed === 'object' && parsed !== null) {
-              nextProfile = { ...(parsed as Record<string, unknown>) };
-            }
-          } catch {
-            // Gunakan default jika JSON lama rusak
-          }
-        }
-        nextProfile.current_cash_balance = kasAkhirAktual;
-        nextProfile.last_closing_at = nowIso;
-        nextProfile.updated_at = nowIso;
-        localStorage.setItem(
-          'sliku_business_profile',
-          JSON.stringify(nextProfile)
-        );
-
-        setIsSaving(false);
-        setIsConfirmDialogOpen(false);
-        setLockedResult({
-          lockedAt: nowIso,
-          status: reconciliationStatus,
-          confidenceLevel,
-        });
-
-        setTimeout(() => {
-          router.push('/dashboard');
-        }, 1500);
-      } catch {
+      if (!syncResult.ok) {
         setIsSaving(false);
         setIsConfirmDialogOpen(false);
         setSaveError(
-          'Daily Closing belum berhasil disimpan. Silakan coba kembali. Data belum dikunci.'
+          syncResult.error ||
+          'Daily Closing belum berhasil disimpan ke Supabase. Data belum dikunci.'
         );
+        return;
       }
-    }, 450);
+
+      const activeMerchantId = getActiveMerchantId();
+      const finalClosingId = syncResult.closingId || latestClosing.id;
+
+      // 2. Simpan catatan audit & metadata lokal
+      const auditRecord: ReconciliationAuditRecord = {
+        audit_id: `aud-${Date.now()}`,
+        closing_id: finalClosingId,
+        merchant_id: activeMerchantId,
+        reconciliation_status: reconciliationStatus,
+        discrepancy_note: finalNote,
+        is_immutable: true,
+        confirmed_at: nowIso,
+      };
+
+      const existingAudits = parseJsonArray<ReconciliationAuditRecord>(
+        localStorage.getItem('sliku_reconciliation_audits')
+      );
+      localStorage.setItem(
+        'sliku_reconciliation_audits',
+        JSON.stringify([auditRecord, ...existingAudits])
+      );
+
+      const currentClosings = parseJsonArray<DailyClosingRecord>(
+        localStorage.getItem('sliku_daily_closings')
+      );
+      const targetIdx = findLatestClosingIndex(currentClosings);
+      if (targetIdx >= 0) {
+        const receiptPayload = matchedReceipt
+          ? {
+            receipt_id: matchedReceipt.receipt_id,
+            file_url: matchedReceipt.file_url,
+            file_name: matchedReceipt.file_name,
+            file_type: matchedReceipt.file_type,
+            file_size_kb: matchedReceipt.file_size_kb,
+            uploaded_at: matchedReceipt.uploaded_at,
+          }
+          : null;
+
+        const updatedClosings = currentClosings.map((item, idx) => {
+          if (idx !== targetIdx) return item;
+          return {
+            ...item,
+            id: finalClosingId,
+            closing_id: finalClosingId,
+            merchant_id: activeMerchantId,
+            tanggal_pencatatan: resolvedDate,
+            closing_date: resolvedDate,
+            opening_cash_balance: item.kas_awal,
+            opening_balance: item.kas_awal,
+            total_cash_income: item.pemasukan,
+            total_income: item.pemasukan,
+            total_cash_expense: item.pengeluaran,
+            total_expense: item.pengeluaran,
+            actual_closing_balance: item.kas_akhir_aktual,
+            theoretical_balance: saldoTeoritis,
+            variance_amount: selisihKas,
+            selisih: selisihKas,
+            reconciliation_status: reconciliationStatus,
+            is_matched: isMatched,
+            discrepancy_note: finalNote,
+            catatan: finalNote,
+            confidence_data_achieved: confidenceLevel,
+            confidence_level: confidenceLevel,
+            closing_status: 'CLOSED' as const,
+            receipt_file: receiptPayload,
+            is_immutable: true,
+            locked_at: nowIso,
+          };
+        });
+        localStorage.setItem(
+          'sliku_daily_closings',
+          JSON.stringify(updatedClosings)
+        );
+        dispatchDailyClosingsUpdatedEvent();
+      }
+
+      // 3. Sinkronisasi saldo kas berjalan ke profil usaha lokal
+      const savedProfileRaw = localStorage.getItem('sliku_business_profile');
+      let nextProfile: Record<string, unknown> = {
+        business_name: storeName,
+        nama_usaha: storeName,
+      };
+      if (savedProfileRaw) {
+        try {
+          const parsed: unknown = JSON.parse(savedProfileRaw);
+          if (typeof parsed === 'object' && parsed !== null) {
+            nextProfile = { ...(parsed as Record<string, unknown>) };
+          }
+        } catch {
+          // Gunakan default jika JSON lama rusak
+        }
+      }
+      nextProfile.current_cash_balance = kasAkhirAktual;
+      nextProfile.last_closing_date = resolvedDate;
+      nextProfile.last_closing_at = nowIso;
+      nextProfile.updated_at = nowIso;
+      localStorage.setItem(
+        'sliku_business_profile',
+        JSON.stringify(nextProfile)
+      );
+
+      setIsSaving(false);
+      setIsConfirmDialogOpen(false);
+      setLockedResult({
+        lockedAt: nowIso,
+        status: reconciliationStatus,
+        confidenceLevel,
+      });
+
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 1500);
+    } catch {
+      setIsSaving(false);
+      setIsConfirmDialogOpen(false);
+      setSaveError(
+        'Daily Closing belum berhasil disimpan. Silakan coba kembali. Data belum dikunci.'
+      );
+    }
   };
 
   const hasValidPreviewImage =
@@ -650,7 +671,7 @@ export function ReconciliationConfirmation({
                     Daily Closing Berhasil Disimpan
                   </h3>
                   <p className="text-sm text-[#5A7178] mt-1.5">
-                    Pencatatan harian telah dikunci dan tersimpan secara permanen.
+                    Pencatatan harian telah dikunci dan tersimpan permanen di Supabase.
                   </p>
                   <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2">
                     <span className="px-4 py-1.5 rounded-full bg-[#0B3844] text-white text-xs font-extrabold tracking-wide">

@@ -59,10 +59,13 @@ interface RawDailyClosingShape {
   tanggal_pencatatan?: unknown;
   date?: unknown;
   tanggal?: unknown;
+  opening_cash_balance?: unknown;
   opening_balance?: unknown;
   kas_awal?: unknown;
+  total_cash_income?: unknown;
   total_income?: unknown;
   pemasukan?: unknown;
+  total_cash_expense?: unknown;
   total_expense?: unknown;
   pengeluaran?: unknown;
   actual_closing_balance?: unknown;
@@ -72,6 +75,7 @@ interface RawDailyClosingShape {
   selisih?: unknown;
   reconciliation_status?: unknown;
   is_matched?: unknown;
+  confidence_data_achieved?: unknown;
   confidence_level?: unknown;
   closing_status?: unknown;
   discrepancy_note?: unknown;
@@ -155,7 +159,6 @@ function normalizeDateString(rawDate: unknown, fallbackIso?: unknown): string {
 
   if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
     const cleanRaw = rawDate.trim().slice(0, 10);
-    // Koreksi otomatis jika catatan lama tersimpan pakai tanggal UTC (00:00–06:59 WIB)
     if (
       utcFromFallback &&
       jakartaFromFallback &&
@@ -193,10 +196,40 @@ function parseJsonArraySafe<T>(raw: string | null): T[] {
   }
 }
 
+export function getLoggedInUserIdForClosing(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const userRaw = localStorage.getItem('sliku_user');
+    if (!userRaw) return null;
+    const parsed = JSON.parse(userRaw) as Record<string, unknown>;
+    return toOptionalString(parsed.user_id);
+  } catch {
+    return null;
+  }
+}
+
 export function getActiveMerchantId(): string {
   if (typeof window === 'undefined') return DEFAULT_MERCHANT_ID;
 
   try {
+    const profileRaw = localStorage.getItem('sliku_user_profile');
+    if (profileRaw) {
+      const parsed = JSON.parse(profileRaw) as Record<string, unknown>;
+      const fromProfile =
+        toOptionalString(parsed.merchantId) ??
+        toOptionalString(parsed.merchant_id);
+      if (fromProfile) return fromProfile;
+    }
+
+    const businessRaw = localStorage.getItem('sliku_business_profile');
+    if (businessRaw) {
+      const parsed = JSON.parse(businessRaw) as Record<string, unknown>;
+      const fromBusiness =
+        toOptionalString(parsed.merchant_id) ??
+        toOptionalString(parsed.merchantId);
+      if (fromBusiness) return fromBusiness;
+    }
+
     const userRaw = localStorage.getItem('sliku_user');
     if (userRaw) {
       const parsed = JSON.parse(userRaw) as Record<string, unknown>;
@@ -204,15 +237,6 @@ export function getActiveMerchantId(): string {
         toOptionalString(parsed.merchant_id) ??
         toOptionalString(parsed.merchantId);
       if (fromUser) return fromUser;
-    }
-
-    const profileRaw = localStorage.getItem('sliku_user_profile');
-    if (profileRaw) {
-      const parsed = JSON.parse(profileRaw) as Record<string, unknown>;
-      const fromProfile =
-        toOptionalString(parsed.merchant_id) ??
-        toOptionalString(parsed.merchantId);
-      if (fromProfile) return fromProfile;
     }
   } catch {
     // Fallback ke merchant default bila parsing gagal
@@ -281,15 +305,15 @@ export function readClosedDailyClosings(
     if (!closingId) continue;
 
     const openingBalance = toFiniteNumber(
-      item.opening_balance ?? item.kas_awal,
+      item.opening_cash_balance ?? item.opening_balance ?? item.kas_awal,
       0
     );
     const totalIncome = toFiniteNumber(
-      item.total_income ?? item.pemasukan,
+      item.total_cash_income ?? item.total_income ?? item.pemasukan,
       0
     );
     const totalExpense = toFiniteNumber(
-      item.total_expense ?? item.pengeluaran,
+      item.total_cash_expense ?? item.total_expense ?? item.pengeluaran,
       0
     );
     const actualClosingBalance = toFiniteNumber(
@@ -333,7 +357,9 @@ export function readClosedDailyClosings(
 
     const receiptFile = embeddedReceipt ?? linkedReceipt;
 
-    const rawConfidence = toOptionalString(item.confidence_level);
+    const rawConfidence =
+      toOptionalString(item.confidence_data_achieved) ??
+      toOptionalString(item.confidence_level);
     const confidenceLevel: 'V1' | 'V2' =
       rawConfidence === 'V2' || receiptFile !== null ? 'V2' : 'V1';
 
@@ -388,6 +414,174 @@ export function dispatchDailyClosingsUpdatedEvent(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(DAILY_CLOSINGS_UPDATED_EVENT));
   window.dispatchEvent(new Event(CLOSING_UPDATED_EVENT));
+}
+
+export function hydrateDailyClosingsFromServer(serverData: {
+  merchant?: Record<string, unknown> | null;
+  closings?: Record<string, unknown>[] | null;
+}): void {
+  if (typeof window === 'undefined') return;
+
+  const srvMerchant = serverData?.merchant;
+  const srvClosings = Array.isArray(serverData?.closings)
+    ? serverData.closings
+    : [];
+
+  if (srvMerchant?.merchant_id) {
+    const merchantIdStr = String(srvMerchant.merchant_id);
+    try {
+      const existingProfile = JSON.parse(
+        localStorage.getItem('sliku_user_profile') || '{}'
+      ) as Record<string, unknown>;
+      localStorage.setItem(
+        'sliku_user_profile',
+        JSON.stringify({ ...existingProfile, merchantId: merchantIdStr })
+      );
+    } catch {
+      // Abaikan jika JSON lama tidak valid
+    }
+
+    try {
+      const existingBusiness = JSON.parse(
+        localStorage.getItem('sliku_business_profile') || '{}'
+      ) as Record<string, unknown>;
+      localStorage.setItem(
+        'sliku_business_profile',
+        JSON.stringify({ ...existingBusiness, ...srvMerchant })
+      );
+    } catch {
+      // Abaikan jika JSON lama tidak valid
+    }
+  }
+
+  const existingLocal = parseJsonArraySafe<Record<string, unknown>>(
+    localStorage.getItem(DAILY_CLOSINGS_STORAGE_KEY)
+  );
+
+  // Pertahankan catatan DRAFT lokal yang belum dikunci
+  const localDrafts = existingLocal.filter(
+    (item) => item.closing_status !== 'CLOSED'
+  );
+
+  const serverMapped = srvClosings.map((row) => {
+    const cid = String(row.closing_id || '');
+    const matchedLocal = existingLocal.find(
+      (l) => String(l.closing_id || l.id || '') === cid
+    );
+    const opening = toFiniteNumber(row.opening_cash_balance, 0);
+    const income = toFiniteNumber(row.total_cash_income, 0);
+    const expense = toFiniteNumber(row.total_cash_expense, 0);
+    const actual = toFiniteNumber(row.actual_closing_balance, 0);
+    const variance = toFiniteNumber(row.variance_amount, 0);
+
+    return {
+      ...(matchedLocal ?? {}),
+      id: cid,
+      closing_id: cid,
+      merchant_id: String(
+        row.merchant_id || srvMerchant?.merchant_id || DEFAULT_MERCHANT_ID
+      ),
+      closing_date: normalizeDateString(row.closing_date, row.locked_at),
+      tanggal_pencatatan: normalizeDateString(row.closing_date, row.locked_at),
+      opening_cash_balance: opening,
+      opening_balance: opening,
+      kas_awal: opening,
+      total_cash_income: income,
+      total_income: income,
+      pemasukan: income,
+      total_cash_expense: expense,
+      total_expense: expense,
+      pengeluaran: expense,
+      theoretical_balance: toFiniteNumber(
+        row.theoretical_balance,
+        opening + income - expense
+      ),
+      actual_closing_balance: actual,
+      kas_akhir_aktual: actual,
+      variance_amount: variance,
+      selisih: variance,
+      is_matched:
+        typeof row.is_matched === 'boolean' ? row.is_matched : variance === 0,
+      reconciliation_status:
+        row.is_matched === true || variance === 0 ? 'MATCH' : 'DISCREPANCY',
+      confidence_data_achieved: String(row.confidence_data_achieved || 'V1'),
+      confidence_level: String(row.confidence_data_achieved || 'V1'),
+      closing_status: String(row.closing_status || 'CLOSED'),
+      is_immutable: true,
+      locked_at: row.locked_at ?? row.updated_at ?? row.created_at,
+      created_at: row.created_at ?? row.locked_at,
+    };
+  });
+
+  localStorage.setItem(
+    DAILY_CLOSINGS_STORAGE_KEY,
+    JSON.stringify([...serverMapped, ...localDrafts])
+  );
+  dispatchDailyClosingsUpdatedEvent();
+}
+
+export async function syncDailyClosingToSupabase(payload: {
+  closing_id?: string;
+  store_name?: string;
+  closing_date: string;
+  opening_cash_balance: number;
+  total_cash_income: number;
+  total_cash_expense: number;
+  theoretical_balance: number;
+  actual_closing_balance: number;
+  variance_amount: number;
+  is_matched: boolean;
+  confidence_data_achieved: string;
+  locked_at: string;
+  created_at?: string;
+}): Promise<{ ok: boolean; closingId?: string; error?: string }> {
+  const userId = getLoggedInUserIdForClosing();
+  if (!userId) {
+    return {
+      ok: false,
+      error:
+        'Sesi login belum tersambung ke akun Supabase. Silakan klik Keluar lalu Masuk ulang.',
+    };
+  }
+
+  try {
+    const res = await fetch('/api/daily-closing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        merchant_id: getActiveMerchantId(),
+        ...payload,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.error || 'Gagal menyimpan Daily Closing ke Supabase.',
+      };
+    }
+
+    if (data?.closing) {
+      hydrateDailyClosingsFromServer({
+        merchant: data.merchant || null,
+        closings: [data.closing],
+      });
+    }
+
+    return {
+      ok: true,
+      closingId: data?.closing?.closing_id
+        ? String(data.closing.closing_id)
+        : undefined,
+    };
+  } catch {
+    return {
+      ok: false,
+      error: 'Gangguan jaringan saat menghubungi Supabase.',
+    };
+  }
 }
 
 export const DEFAULT_CASH_BALANCE_SUMMARY: CashBalanceSummary = {
