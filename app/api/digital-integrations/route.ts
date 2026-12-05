@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
+type AllowedChannelType = 'QRIS_MERCHANT' | 'POS_SYSTEM' | 'BANK_MUTATION';
+
 function getAdminSupabase() {
     const url =
         process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -21,18 +23,27 @@ function getAdminSupabase() {
     });
 }
 
-function normalizeChannelType(raw: string): string {
-    const cleaned = raw.trim().toLowerCase();
-    if (cleaned.includes('qris')) return 'qris';
-    if (cleaned.includes('pos') || cleaned.includes('kasir')) return 'pos';
-    if (
-        cleaned.includes('bank') ||
-        cleaned.includes('mutasi') ||
-        cleaned.includes('rekening')
-    ) {
-        return 'bank';
+function normalizeChannelType(raw: string): AllowedChannelType | null {
+    const cleaned = raw.trim().toUpperCase();
+    if (cleaned === 'QRIS_MERCHANT' || cleaned.includes('QRIS')) {
+        return 'QRIS_MERCHANT';
     }
-    return cleaned;
+    if (
+        cleaned === 'POS_SYSTEM' ||
+        cleaned.includes('POS') ||
+        cleaned.includes('KASIR')
+    ) {
+        return 'POS_SYSTEM';
+    }
+    if (
+        cleaned === 'BANK_MUTATION' ||
+        cleaned.includes('BANK') ||
+        cleaned.includes('MUTASI') ||
+        cleaned.includes('REKENING')
+    ) {
+        return 'BANK_MUTATION';
+    }
+    return null;
 }
 
 async function findMerchantByUserId(
@@ -151,7 +162,10 @@ export async function POST(req: NextRequest) {
 
         if (!userId || !channelType) {
             return NextResponse.json(
-                { error: 'user_id dan channel_type wajib disertakan.' },
+                {
+                    error:
+                        'user_id dan channel_type valid (QRIS_MERCHANT, POS_SYSTEM, BANK_MUTATION) wajib disertakan.',
+                },
                 { status: 400 }
             );
         }
@@ -261,10 +275,11 @@ export async function POST(req: NextRequest) {
             }
             savedSource = updated;
         } else {
+            const slug = channelType.toLowerCase().replace('_merchant', '').replace('_system', '').replace('_mutation', '');
             const { data: inserted, error: insErr } = await supabase
                 .from('digital_data_source')
                 .insert({
-                    source_id: `src-${channelType}-${crypto.randomUUID().slice(0, 8)}`,
+                    source_id: `src-${slug}-${crypto.randomUUID().slice(0, 8)}`,
                     ...baseFields,
                 })
                 .select('*')
