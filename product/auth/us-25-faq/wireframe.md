@@ -1,330 +1,232 @@
-# Wireframe US-25 --- Halaman FAQ
+# Wireframe US-25 --- Halaman FAQ (Pertanyaan yang Sering Diajukan)
 
-**Produk:** SLIKU\
 **Prioritas:** Should\
-**T-shirt size:** S\
-**Jenis halaman:** Halaman publik / sebelum pengguna login
+**T-Shirt Size:** S\
+**Kondisi tampilan:** Sebelum login (public page)\
+**Jenis halaman:** Satu halaman FAQ dengan accordion\
+**Akses:** Tautan FAQ pada header publik; halaman dapat dibuka tanpa
+login.
 
-## 1. Konsep desain
+------------------------------------------------------------------------
 
-Halaman FAQ dibuat sebagai satu halaman mandiri yang dapat diakses tanpa
-login melalui tautan Bantuan/FAQ pada area publik SLIKU.
+## 1. Tujuan fitur
 
-Gunakan identitas visual SLIKU yang sudah ada: - Warna utama teal/navy
-untuk logo, judul, dan elemen navigasi. - Latar terang dan kartu putih
-agar teks mudah dibaca. - Accordion dengan sudut membulat, garis pemisah
-halus, dan jarak yang konsisten. - Tipografi dan ikon mengikuti brand
-guideline SLIKU. - Tidak menggunakan sidebar aplikasi setelah login.
+Halaman FAQ membantu pengunjung atau pelaku UMKM menemukan jawaban
+secara mandiri tentang fitur utama SLIKU, cara kerja skor, keamanan
+data, dan akun. Dengan begitu, pengguna tidak harus langsung menghubungi
+tim dukungan untuk pertanyaan umum.
 
-Wireframe ini menjelaskan satu halaman dengan dua state: **State
-Default** dan **State Expanded**.
-
-## 2. Struktur halaman
+## 2. Posisi dalam alur pengguna
 
 ``` text
-┌──────────────────────────────────────────────────────────────────┐
-│ SLIKU                                         Beranda     Kontak  │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│                 Pertanyaan yang Sering Diajukan                  │
-│                                                                  │
-│ Belum menemukan jawaban yang kamu cari? Cek di sini dulu.        │
-│ Kalau masih bingung, hubungi kami lewat halaman Kontak.          │
-│                                                                  │
-│ ┌──────────────────────────────────────────────────────────────┐ │
-│ │ 1. Apa itu SLIKU?                                         [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 2. Siapa yang cocok menggunakan SLIKU?                   [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 3. Apa itu Paspor SLIKU?                                  [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 4. Apa itu Daily Closing dan bagaimana caranya?           [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 5. Bagaimana skor dan grade dihitung?                     [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 6. Apa itu level Data Confidence?                         [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 7. Apakah skor SLIKU menjamin pembiayaan disetujui?        [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 8. Apakah data saya aman?                                  [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 9. Bagaimana cara membagikan dan mencabut izin akses data? [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 10. Apa itu Rencana Perbaikan 30 Hari?                     [+] │ │
-│ ├──────────────────────────────────────────────────────────────┤ │
-│ │ 11. Saya lupa kata sandi, bagaimana?                       [+] │ │
-│ └──────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-├──────────────────────────────────────────────────────────────────┤
-│ SLIKU     Tentang Kami     Kontak     Kebijakan Privasi           │
-└──────────────────────────────────────────────────────────────────┘
+Pengunjung membuka website SLIKU
+          |
+          v
+Header publik (Beranda | FAQ | Kontak | Masuk)
+          |
+          | klik FAQ
+          v
+Halaman FAQ — US-25
+          |
+          +--> Klik salah satu pertanyaan --> Jawaban terbuka (accordion)
+          |
+          +--> Klik "halaman Kontak" --> Halaman Kontak SLIKU
+          |
+          +--> Klik "Hubungi kami" --> Halaman Kontak SLIKU
+
+Tombol "Masuk" --> alur login yang sudah ada
 ```
 
-### Elemen halaman
+FAQ adalah halaman informasi publik, bukan menu baru di sidebar
+dashboard. Pengunjung dapat membacanya sebelum login.
 
-1.  **Header publik:** logo SLIKU serta tautan Beranda dan Kontak. Tidak
-    ada sidebar dashboard.
-2.  **Judul:** "Pertanyaan yang Sering Diajukan".
-3.  **Pengantar:** "Belum menemukan jawaban yang kamu cari? Cek di sini
-    dulu. Kalau masih bingung, hubungi kami lewat halaman Kontak."
-    -   Frasa **halaman Kontak** merupakan tautan menuju halaman Kontak
-        SLIKU.
-4.  **Daftar FAQ:** 11 pertanyaan dalam urutan yang telah ditentukan.
-    Setiap baris dapat diklik; ikon `+` berarti tertutup dan berubah
-    menjadi `−` ketika terbuka.
-5.  **Footer:** tautan publik yang relevan seperti Tentang Kami, Kontak,
-    dan Kebijakan Privasi.
-
-## 3. State Default --- Semua pertanyaan tertutup
-
-Kondisi pertama ketika halaman FAQ dibuka. Semua jawaban disembunyikan.
+## 3. Struktur halaman
 
 ``` text
-┌───────────────────────────────────────────────────────────────┐
-│ SLIKU                                      Beranda     Kontak  │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│             Pertanyaan yang Sering Diajukan                   │
-│                                                               │
-│ Belum menemukan jawaban yang kamu cari? Cek di sini dulu.     │
-│ Kalau masih bingung, hubungi kami lewat halaman Kontak.       │
-│                                                               │
-│ ┌───────────────────────────────────────────────────────────┐ │
-│ │ 1. Apa itu SLIKU?                                     [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 2. Siapa yang cocok menggunakan SLIKU?               [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 3. Apa itu Paspor SLIKU?                              [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 4. Apa itu Daily Closing dan bagaimana caranya?       [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 5. Bagaimana skor dan grade dihitung?                 [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 6. Apa itu level Data Confidence?                     [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 7. Apakah skor SLIKU menjamin pembiayaan disetujui?    [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 8. Apakah data saya aman?                              [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 9. Bagaimana cara membagikan dan mencabut izin akses  [+] │ │
-│ │    data?                                                   │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 10. Apa itu Rencana Perbaikan 30 Hari?                 [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 11. Saya lupa kata sandi, bagaimana?                   [+] │ │
-│ └───────────────────────────────────────────────────────────┘ │
-└───────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ HEADER PUBLIK                                                       │
+│ [Logo SLIKU]     Beranda     FAQ     Kontak              [Masuk  >] │
+├─────────────────────────────────────────────────────────────────────┤
+│ HERO / PENGANTAR                                                    │
+│ [Ikon FAQ]  Pertanyaan yang Sering Diajukan        [Maskot SLIKU]   │
+│             Belum menemukan jawaban yang kamu cari? Cek di sini     │
+│             dulu. Kalau masih bingung, hubungi kami lewat           │
+│             halaman Kontak.                                         │
+├─────────────────────────────────────────────────────────────────────┤
+│ PANEL DAFTAR FAQ                                                    │
+│ [1] Apa itu SLIKU?                                             [+]  │
+│ [2] Siapa yang cocok menggunakan SLIKU?                       [+]  │
+│ [3] Apa itu Paspor SLIKU?                                      [+]  │
+│ [4] Apa itu Daily Closing dan bagaimana caranya?               [+]  │
+│ [5] Bagaimana skor dan grade dihitung?                          [+]  │
+│ [6] Apa itu level Data Confidence?                              [+]  │
+│ [7] Apakah skor SLIKU menjamin pembiayaan disetujui?            [+]  │
+│ [8] Apakah data saya aman?                                      [+]  │
+│ [9] Bagaimana cara membagikan dan mencabut izin akses data?     [+]  │
+│ [10] Apa itu Rencana Perbaikan 30 Hari?                         [+]  │
+│ [11] Saya lupa kata sandi, bagaimana?                           [+]  │
+├─────────────────────────────────────────────────────────────────────┤
+│ BANTUAN: [Ikon headset] Masih butuh bantuan? | Hubungi kami →       │
+├─────────────────────────────────────────────────────────────────────┤
+│ FOOTER PUBLIK: [SLIKU]                         FAQ | Tentang Kami | Kontak
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-**Perilaku:** - Semua accordion tertutup ketika halaman pertama kali
-dimuat. - Pengguna dapat mengklik baris pertanyaan mana pun. - Jawaban
-tidak ditampilkan sampai pertanyaan dipilih.
+## 4. Daftar pertanyaan dan perilaku accordion
 
-## 4. State Expanded --- Salah satu pertanyaan terbuka
+  ------------------------------------------------------------------------
+                           No. Pertanyaan            Perilaku saat diklik
+  ---------------------------- --------------------- ---------------------
+                             1 Apa itu SLIKU?        Membuka jawaban
+                                                     tentang pengenalan
+                                                     SLIKU.
 
-Contoh: pengguna mengklik pertanyaan nomor 1, "Apa itu SLIKU?". Jawaban
-tampil tepat di bawah pertanyaannya.
+                             2 Siapa yang cocok      Membuka jawaban
+                               menggunakan SLIKU?    tentang pengguna
+                                                     sasaran.
 
-``` text
-┌───────────────────────────────────────────────────────────────┐
-│ SLIKU                                      Beranda     Kontak  │
-├───────────────────────────────────────────────────────────────┤
-│                                                               │
-│             Pertanyaan yang Sering Diajukan                   │
-│                                                               │
-│ Belum menemukan jawaban yang kamu cari? Cek di sini dulu.     │
-│ Kalau masih bingung, hubungi kami lewat halaman Kontak.       │
-│                                                               │
-│ ┌───────────────────────────────────────────────────────────┐ │
-│ │ 1. Apa itu SLIKU?                                     [−] │ │
-│ │                                                           │ │
-│ │ SLIKU adalah aplikasi yang membantu pelaku UMKM mencatat  │ │
-│ │ keuangan usaha setiap hari, lalu mengubahnya menjadi skor │ │
-│ │ kesehatan usaha. Skor ini bisa kamu jadikan bukti saat    │ │
-│ │ mengajukan pembiayaan.                                    │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 2. Siapa yang cocok menggunakan SLIKU?               [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 3. Apa itu Paspor SLIKU?                              [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 4. Apa itu Daily Closing dan bagaimana caranya?       [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 5. Bagaimana skor dan grade dihitung?                 [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 6. Apa itu level Data Confidence?                     [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 7. Apakah skor SLIKU menjamin pembiayaan disetujui?    [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 8. Apakah data saya aman?                              [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 9. Bagaimana cara membagikan dan mencabut izin akses  [+] │ │
-│ │    data?                                                   │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 10. Apa itu Rencana Perbaikan 30 Hari?                 [+] │ │
-│ ├───────────────────────────────────────────────────────────┤ │
-│ │ 11. Saya lupa kata sandi, bagaimana?                   [+] │ │
-│ └───────────────────────────────────────────────────────────┘ │
-└───────────────────────────────────────────────────────────────┘
-```
+                             3 Apa itu Paspor SLIKU? Membuka jawaban
+                                                     tentang Paspor SLIKU.
 
-**Perilaku accordion yang disarankan:** - Klik pertanyaan tertutup untuk
-membuka jawabannya. - Gunakan pola **satu pertanyaan terbuka dalam satu
-waktu**. Ketika pertanyaan lain dibuka, jawaban yang sebelumnya terbuka
-ditutup. - Klik pertanyaan yang sedang terbuka untuk menutup
-jawabannya. - Tinggi item menyesuaikan panjang jawaban; teks tidak
-dipotong. - Pola ini berlaku untuk semua 11 pertanyaan. State Expanded
-di atas hanya contoh untuk pertanyaan nomor 1.
+                             4 Apa itu Daily Closing Membuka jawaban
+                               dan bagaimana         berisi penjelasan dan
+                               caranya?              empat parameter angka
+                                                     utama Daily Closing.
 
-## 5. Konten FAQ
+                             5 Bagaimana skor dan    Membuka jawaban
+                               grade dihitung?       tentang cara kerja
+                                                     skor dan grade.
 
-Masukkan pertanyaan dan jawaban berikut ke accordion. Pertahankan urutan
-serta redaksinya.
+                             6 Apa itu level Data    Membuka jawaban
+                               Confidence?           tentang level Data
+                                                     Confidence.
 
-### 1. Apa itu SLIKU?
+                             7 Apakah skor SLIKU     Membuka jawaban bahwa
+                               menjamin pembiayaan   skor bukan jaminan
+                               disetujui?            persetujuan
+                                                     pembiayaan.
 
-SLIKU adalah aplikasi yang membantu pelaku UMKM mencatat keuangan usaha
-setiap hari, lalu mengubahnya menjadi skor kesehatan usaha. Skor ini
-bisa kamu jadikan bukti saat mengajukan pembiayaan.
+                             8 Apakah data saya      Membuka jawaban
+                               aman?                 tentang keamanan
+                                                     data.
 
-### 2. Siapa yang cocok menggunakan SLIKU?
+                             9 Bagaimana cara        Membuka jawaban
+                               membagikan dan        tentang berbagi data
+                               mencabut izin akses   dan pengelolaan izin
+                               data?                 akses.
 
-Pemilik usaha kecil dan menengah yang ingin merapikan catatan keuangan
-dan membangun rekam jejak usaha, termasuk yang belum punya pembukuan
-formal.
+                            10 Apa itu Rencana       Membuka jawaban
+                               Perbaikan 30 Hari?    tentang rencana
+                                                     perbaikan.
 
-### 3. Apa itu Paspor SLIKU?
+                            11 Saya lupa kata sandi, Membuka jawaban
+                               bagaimana?            tentang pemulihan
+                                                     kata sandi.
+  ------------------------------------------------------------------------
 
-Paspor SLIKU adalah ringkasan profil dan kondisi keuangan usahamu. Kamu
-bisa membagikannya lewat tautan kepada pihak yang kamu pilih, misalnya
-pemberi pembiayaan. Kamu yang menentukan siapa yang boleh melihat dan
-data apa saja yang ditampilkan.
+Isi jawaban final harus menggunakan naskah FAQ yang telah disetujui tim
+produk. Jangan mengarang detail kebijakan, keamanan, perhitungan skor,
+atau pemulihan akun.
 
-### 4. Apa itu Daily Closing dan bagaimana caranya?
+## 5. Detail interaksi
 
-Daily Closing adalah pencatatan penutup harian untuk empat angka utama
-usahamu: **\[isi keempat angka sesuai aplikasi\]**.
+### A. Kondisi awal
 
-Caranya: buka Beranda, pilih Daily Closing, isi angka hari itu, unggah
-bukti jika ada, lalu simpan dan konfirmasi. Cukup beberapa menit setiap
-hari.
+-   Semua 11 pertanyaan tampil tertutup.
+-   Setiap baris menampilkan nomor, judul pertanyaan, dan ikon tambah
+    (+).
+-   Daftar dapat dibaca tanpa login.
 
-**Catatan wajib sebelum produksi:** placeholder
-`[isi keempat angka sesuai aplikasi]` harus diganti dengan empat
-parameter yang benar-benar digunakan pada fitur Daily Closing SLIKU.
-Jangan menebak nama parameternya.
+### B. Saat pertanyaan dibuka
 
-### 5. Bagaimana skor dan grade dihitung?
+-   Pengguna menekan salah satu baris pertanyaan atau ikon (+).
+-   Baris melebar ke bawah dan menampilkan jawaban tepat di bawah judul.
+-   Ikon (+) berubah menjadi (−).
+-   Jawaban tetap berada di dalam panel pertanyaan.
 
-Skor dihitung dari lima faktor yang mencerminkan kondisi usahamu.
-Rincian tiap faktor bisa kamu lihat di halaman Skor. Grade adalah
-penilaian ringkas dari skor tersebut supaya mudah dipahami.
+### C. Aturan accordion yang disarankan
 
-### 6. Apa itu level Data Confidence?
+-   Hanya satu pertanyaan terbuka dalam satu waktu agar halaman tetap
+    ringkas.
+-   Saat pertanyaan lain dibuka, jawaban sebelumnya tertutup.
+-   Jika pertanyaan yang sedang terbuka diklik kembali, jawabannya
+    tertutup.
+-   Pada layar kecil, daftar menjadi satu kolom dan jawaban tidak
+    terpotong.
 
-Level ini menunjukkan seberapa lengkap dan dapat dipercaya data di balik
-skormu. Semakin rutin kamu mencatat dan melampirkan bukti, semakin
-tinggi tingkat kepercayaannya.
+### D. Navigasi
 
-### 7. Apakah skor SLIKU menjamin pembiayaan disetujui?
+-   Tautan **"halaman Kontak"** pada pengantar menuju halaman Kontak
+    SLIKU.
+-   Tautan **"Hubungi kami"** pada panel bantuan juga menuju halaman
+    Kontak SLIKU.
+-   Tombol **"Masuk"** menuju alur login yang sudah ada.
+-   Pengguna tidak perlu login untuk membaca FAQ.
 
-Tidak. Skor dan Paspor SLIKU membantu menunjukkan kondisi usahamu dengan
-lebih jelas, tetapi keputusan pembiayaan sepenuhnya ada pada pihak
-pemberi pembiayaan.
+## 6. Panduan visual dan konsistensi brand
 
-### 8. Apakah data saya aman?
+-   **Logo:** gunakan aset logo SLIKU asli yang sama dengan dashboard;
+    jangan menggambar ulang simbol atau wordmark.
+-   **Warna dasar:** krem hangat seperti dashboard.
+-   **Warna utama:** teal gelap untuk judul, teks penting, ikon, dan
+    navigasi.
+-   **Aksen:** mint lembut dan hijau lembut untuk ornamen, hero, serta
+    aksen interaksi.
+-   **Panel:** putih dengan sudut membulat dan garis tepi tipis.
+-   **Ilustrasi:** pertahankan maskot tupai SLIKU pada hero.
+-   **Ornamen:** bentuk daun/gelombang lembut yang selaras dengan
+    dashboard.
+-   **Header publik:** Logo SLIKU, Beranda, FAQ, Kontak, dan tombol
+    Masuk.
+-   Jangan tampilkan sidebar dashboard atau menu Beranda, Daily Closing,
+    Profil Usaha, Riwayat, dan Credit Scoring pada halaman publik.
 
-Data usahamu hanya digunakan untuk tujuan yang dijelaskan di Kebijakan
-Privasi. Pihak lain hanya bisa melihat datamu jika kamu memberi izin
-lewat fitur consent, dan izin itu bisa kamu cabut kapan saja.
-
-### 9. Bagaimana cara membagikan dan mencabut izin akses data?
-
-Untuk membagikan: buat tautan Paspor, tentukan data apa yang boleh
-dilihat, lalu setujui izinnya.
-
-Untuk mencabut: buka Consent Wallet, pilih izin yang aktif, lalu cabut
-aksesnya.
-
-### 10. Apa itu Rencana Perbaikan 30 Hari?
-
-Panduan langkah praktis untuk meningkatkan skor usahamu selama 30 hari,
-disusun berdasarkan faktor yang masih lemah.
-
-### 11. Saya lupa kata sandi, bagaimana?
-
-Di halaman Masuk, pilih Lupa Kata Sandi, masukkan email yang terdaftar,
-lalu ikuti petunjuk yang dikirim ke email tersebut.
-
-## 6. Alur penggunaan untuk Vibe Coder
-
-1.  Pengunjung membuka halaman FAQ dari tautan Bantuan/FAQ di area
-    publik SLIKU.
-2.  Sistem menampilkan judul, pengantar, tautan Kontak, dan 11
-    pertanyaan.
-3.  Semua pertanyaan tampil tertutup pada pemuatan awal (**State
-    Default**).
-4.  Pengunjung mengklik salah satu pertanyaan.
-5.  Sistem menampilkan jawaban yang sesuai tepat di bawah pertanyaan
-    tersebut (**State Expanded**).
-6.  Jika pengunjung membuka pertanyaan lain, jawaban sebelumnya ditutup
-    dan jawaban yang baru dipilih ditampilkan.
-7.  Jika pengunjung mengklik pertanyaan yang sedang terbuka, jawabannya
-    ditutup kembali.
-8.  Jika pengunjung mengklik tautan **halaman Kontak**, sistem
-    mengarahkan ke halaman Kontak SLIKU.
-9.  Halaman FAQ dapat dibaca tanpa login.
-
-### Logika accordion (pseudocode)
-
-``` text
-Saat halaman FAQ dibuka:
-    semua pertanyaan = tertutup
-
-Saat pertanyaan diklik:
-    jika pertanyaan tersebut sedang terbuka:
-        tutup pertanyaan tersebut
-    jika pertanyaan tersebut sedang tertutup:
-        tutup pertanyaan lain
-        buka pertanyaan yang dipilih
-```
-
-## 7. Catatan implementasi
-
--   Buat **satu halaman FAQ** dengan dua state, bukan dua halaman
-    terpisah.
--   Pastikan semua 11 pertanyaan tersedia dan urutannya sama dengan
-    dokumen ini.
--   Setiap pertanyaan harus menampilkan jawaban yang sesuai.
--   Accordion dapat digunakan dengan mouse maupun keyboard.
--   Tautan **halaman Kontak** harus menuju halaman Kontak SLIKU yang
-    sebenarnya.
--   Halaman responsif untuk desktop, tablet, dan mobile.
--   Pada mobile, tampilkan daftar dalam satu kolom dengan area klik yang
-    nyaman.
--   Jawaban boleh terdiri dari beberapa paragraf; tinggi item mengikuti
-    isi.
--   Jangan tampilkan placeholder Daily Closing pada versi produksi.
--   Jangan menambahkan fitur pencarian, kategori FAQ, atau fitur lain
-    yang tidak diminta dalam US-25 tanpa persetujuan.
-
-## 8. Pemetaan Acceptance Criteria
+## 7. Acceptance criteria dan pengujian
 
   -----------------------------------------------------------------------
-  Acceptance Criteria                 Implementasi
-  ----------------------------------- -----------------------------------
-  Halaman menampilkan judul,          Struktur halaman dan daftar
-  pengantar, dan 11 pertanyaan        accordion
+  ID                Given             When              Then
+  ----------------- ----------------- ----------------- -----------------
+  AC-01             Pengunjung berada Memilih tautan    Halaman FAQ
+                    di website SLIKU  FAQ               tampil dengan
+                                                        judul, pengantar,
+                                                        dan 11
+                                                        pertanyaan.
 
-  Klik pertanyaan menampilkan jawaban State Expanded dan logika accordion
+  AC-02             Pengunjung berada Memilih salah     Jawaban yang
+                    di halaman FAQ    satu pertanyaan   sesuai tampil
+                                                        dengan rapi.
 
-  Klik tautan "halaman Kontak" menuju Tautan pada teks pengantar
-  halaman Kontak                      
+  AC-03             Pengunjung        Memilih tautan    Sistem membuka
+                    membaca pengantar "halaman Kontak"  halaman Kontak
+                    FAQ                                 SLIKU.
 
-  Placeholder empat angka Daily       Konfirmasi empat parameter Daily
-  Closing dilengkapi                  Closing sebelum produksi
+  AC-04             Tim produk        Memeriksa jawaban Placeholder empat
+                    menyiapkan FAQ    nomor 4           angka telah
+                    untuk produksi                      diganti dengan
+                                                        empat parameter
+                                                        angka utama
+                                                        sesuai fitur
+                                                        Daily Closing
+                                                        yang benar.
   -----------------------------------------------------------------------
 
-**Status konten:** Seluruh 11 pertanyaan dan jawaban telah dimasukkan
-sesuai materi yang diberikan. Jawaban nomor 4 masih memiliki placeholder
-yang wajib dilengkapi setelah empat parameter Daily Closing
-dikonfirmasi.
+## 8. Catatan sebelum handoff
+
+1.  **Jawaban FAQ:** wireframe menetapkan struktur dan perilaku, bukan
+    menulis ulang isi jawaban. Masukkan naskah jawaban final yang telah
+    disetujui.
+2.  **FAQ nomor 4:** nama empat parameter harus disalin persis dari
+    spesifikasi/implementasi final Daily Closing. Jangan menebak.
+3.  **Arah tautan:** pastikan kedua tautan bantuan menuju halaman Kontak
+    yang sama.
+4.  **Logo:** gunakan file logo resmi SLIKU yang sama dengan dashboard.
+
+## 9. Ringkasan handoff untuk Vibe Coder
+
+Bangun satu halaman FAQ publik sebelum login. Pertahankan header publik
+dan gaya visual SLIKU yang disepakati. Render 11 pertanyaan sebagai
+accordion, dengan semua pertanyaan tertutup pada kondisi awal dan satu
+jawaban terbuka pada satu waktu. Kedua tautan bantuan mengarah ke
+halaman Kontak. Jangan menambahkan menu sidebar dashboard. Isi jawaban
+harus berasal dari naskah FAQ final; khusus pertanyaan nomor 4, lengkapi
+empat parameter Daily Closing sesuai spesifikasi aplikasi.

@@ -1,488 +1,469 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SLIKU - Pertanyaan yang Sering Diajukan (FAQ)</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        sliku: {
-                            dark: '#0B3844',
-                            darker: '#082A33',
-                            cream: '#FAF8EF',
-                            heroMint: '#E8F5EC',
-                            sage: '#9AC798',
-                            sageLight: '#D7EFE0',
-                            sageMid: '#86B484',
-                            tealLink: '#157A57',
-                            ctaPillBg: '#E4F2E7',
-                            ctaPillBorder: '#CCE3D2',
-                            text: '#10343E',
-                            muted: '#4E686E',
-                            rowBorder: '#E5ECE7',
-                        }
-                    },
-                    boxShadow: {
-                        'card': '0 8px 30px -4px rgba(11, 56, 68, 0.06)',
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIKU - Pertanyaan yang Sering Diajukan (US-25)</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            sliku: {
+              dark: '#0B3844',
+              darker: '#082A33',
+              cream: '#FAF8EF',
+              heroTop: '#E2F1E8',
+              heroMid: '#EDF7F1',
+              sage: '#9AC798',
+              sageLight: '#D7EFE0',
+              sageMid: '#86B484',
+              tealLink: '#147A56',
+              ctaPillBg: '#E4F2E8',
+              ctaPillBorder: '#CCE3D3',
+              text: '#10343E',
+              muted: '#4D676D',
+              divider: '#E8EFEA',
             }
+          },
+          boxShadow: {
+            'card': '0 10px 32px -6px rgba(11, 56, 68, 0.07)',
+          }
         }
-    </script>
-    <style>
-        body {
-            background-color: #FAF8EF;
-            color: #10343E;
-        }
-
-        .hero-gradient {
-            background: linear-gradient(180deg, #E7F4EC 0%, #EEF7F0 65%, #FAF8EF 100%);
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8EF;
+      color: #10343E;
+    }
+    .hero-bg {
+      background: linear-gradient(180deg, #E2F1E8 0%, #EDF7F1 72%, #FAF8EF 100%);
+    }
+  </style>
 </head>
-
 <body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden">
 
-    <!-- ==================== TOP PUBLIC NAVBAR ==================== -->
-    <header class="w-full bg-white/90 backdrop-blur-xs border-b border-[#E7EFE9] sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-6 sm:px-10 h-18 py-3.5 flex items-center justify-between">
-            <!-- Left: Brand Logo & Public Navigation -->
-            <div class="flex items-center gap-10">
-                <!-- SLIKU Brand Mark -->
-                <a href="#" class="flex items-center gap-2.5 group">
-                    <div
-                        class="w-9 h-9 rounded-full border-2 border-sliku-dark flex items-center justify-center text-sliku-dark font-extrabold text-lg tracking-tighter">
-                        S
-                    </div>
-                    <span class="text-2xl font-extrabold text-sliku-dark tracking-tight">SLIKU</span>
-                </a>
+  <!-- ==================== TOP PUBLIC NAVBAR ==================== -->
+  <header class="w-full bg-white border-b border-[#E6EEE8] sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between">
+      <!-- Left: Brand Logo & Nav Menu -->
+      <div class="flex items-center gap-10">
+        <!-- SLIKU Brand Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <svg class="w-9 h-9 text-sliku-dark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.5 7.5C17.5 6.5 12 10 12 15.2C12 20.4 17.5 21.5 21.5 23.2C25.5 24.9 28 27.2 26.5 31.2C25 35.2 18.5 36.2 13.5 33.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M27.5 11.5C22.5 8.5 15.5 10.5 15.5 15.5C15.5 20.5 21 21.5 24.5 23.5C28 25.5 29.5 29.5 26.5 33" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="20" cy="20" r="16.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.45"/>
+          </svg>
+          <span class="text-2xl font-extrabold text-sliku-dark tracking-tight">SLIKU</span>
+        </a>
 
-                <!-- Nav Links -->
-                <nav class="hidden sm:flex items-center gap-8 text-sm">
-                    <a href="#" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-1">
-                        Beranda
-                    </a>
-                    <a href="#" class="font-extrabold text-sliku-dark border-b-2 border-sliku-dark py-1">
-                        FAQ
-                    </a>
-                    <a href="#kontak-bantuan"
-                        class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-1">
-                        Kontak
-                    </a>
-                </nav>
-            </div>
+        <!-- Navigation Links -->
+        <nav class="hidden sm:flex items-center gap-8 text-sm">
+          <a href="#" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-5">
+            Beranda
+          </a>
+          <a href="#" class="font-extrabold text-sliku-dark border-b-[2.5px] border-sliku-dark py-5">
+            FAQ
+          </a>
+          <a href="#kontak-bantuan" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-5">
+            Kontak
+          </a>
+        </nav>
+      </div>
 
-            <!-- Right: Masuk Button -->
-            <div>
-                <a href="#"
-                    class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F2F8F4] border border-sliku-dark/60 text-sliku-dark text-sm font-bold px-5 py-2 rounded-full transition">
-                    <span>Masuk</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== HERO BANNER ==================== -->
-    <section class="relative hero-gradient pt-8 pb-14 px-6 sm:px-10 overflow-hidden">
-        <!-- Decorative Botanical Foliage Left -->
-        <div class="absolute bottom-0 left-0 w-44 h-36 pointer-events-none opacity-65">
-            <svg viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M-15 150C-5 95 30 75 62 150H-15Z" fill="#B8E2C6" />
-                <path d="M25 150C45 85 88 92 102 150H25Z" fill="#9FD4B2" />
-            </svg>
-        </div>
-
-        <!-- Decorative Botanical Foliage Right -->
-        <div class="absolute bottom-0 right-0 w-56 h-40 pointer-events-none opacity-65">
-            <svg viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M95 160C115 95 165 95 180 160H95Z" fill="#9FD4B2" />
-                <path d="M145 160C170 80 215 85 235 160H145Z" fill="#B8E2C6" />
-            </svg>
-        </div>
-
-        <div
-            class="max-w-5xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <!-- Left: Speech Bubble Question Icon + Title + Subtitle -->
-            <div class="flex items-start gap-5 z-10 max-w-2xl">
-                <!-- Mint Circle Badge with Question Bubble -->
-                <div
-                    class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-sliku-sageLight flex items-center justify-center text-sliku-dark shrink-0 relative mt-0.5">
-                    <i data-lucide="message-circle-question" class="w-8 h-8 sm:w-9 sm:h-9 stroke-[2.2]"></i>
-                    <!-- Decorative Green Sparkle Lines -->
-                    <span class="w-2.5 h-1 bg-[#48A868] rounded-full -rotate-45 absolute -top-0.5 right-0.5"></span>
-                    <span class="w-2.5 h-1 bg-[#48A868] rounded-full rotate-12 absolute top-2 -right-2"></span>
-                </div>
-
-                <div>
-                    <h1
-                        class="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-sliku-dark tracking-tight leading-tight">
-                        Pertanyaan yang Sering Diajukan
-                    </h1>
-                    <p class="text-sm sm:text-base text-sliku-dark/85 mt-2 leading-relaxed font-medium">
-                        Belum menemukan jawaban yang kamu cari? Cek di sini dulu. Kalau masih bingung, hubungi kami
-                        lewat
-                        <a href="#kontak-bantuan"
-                            class="font-bold text-sliku-tealLink underline underline-offset-4 hover:text-sliku-dark transition">
-                            halaman Kontak
-                        </a>.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Right: Mascot Placeholder (Tupai SLIKU dengan Kaca Pembesar & Balon ?) -->
-            <div class="hidden md:flex items-end justify-end relative z-10 -mb-14 pr-4 shrink-0">
-                <div
-                    class="w-48 h-40 rounded-t-3xl bg-sliku-sage/25 border-2 border-dashed border-sliku-sageMid/50 flex flex-col items-center justify-center text-center p-3">
-                    <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
-                    <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img src="tupai-faq.png"&gt;</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== MAIN FAQ ACCORDION CONTAINER ==================== -->
-    <main class="px-6 sm:px-10 -mt-6 pb-14 z-20 flex-1">
-        <div class="max-w-5xl mx-auto space-y-7">
-
-            <!-- White Rounded FAQ List Card -->
-            <div class="bg-white rounded-[28px] p-4 sm:p-6 shadow-card border border-[#E5ECE7] space-y-2.5">
-
-                <!-- FAQ 1 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                1
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apa itu SLIKU?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        SLIKU (Sistem Informasi Kesehatan Usaha) adalah platform pencatatan keuangan harian dan
-                        penilaian kesehatan usaha alternatif untuk membantu UMKM memantau arus kas secara rapi serta
-                        menyiapkan resume kesiapan pembiayaan.
-                    </div>
-                </div>
-
-                <!-- FAQ 2 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                2
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Siapa yang cocok menggunakan SLIKU?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        SLIKU cocok bagi seluruh pelaku Usaha Mikro, Kecil, dan Menengah (UMKM)—seperti warung sembako,
-                        usaha kuliner, kedai kopi, toko ritel, maupun usaha jasa—yang ingin mendigitalkan pembukuan
-                        harian dan membangun rekam jejak kredit usaha.
-                    </div>
-                </div>
-
-                <!-- FAQ 3 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                3
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apa itu Paspor SLIKU?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Paspor SLIKU adalah resume finansial usaha resmi dalam format PDF dan tautan verifikasi unik
-                        yang merangkum Skor Kesehatan Usaha, level Data Confidence, Grade kelayakan, serta tren performa
-                        30 hari untuk dibagikan kepada mitra keuangan.
-                    </div>
-                </div>
-
-                <!-- FAQ 4 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                4
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apa itu Daily Closing dan bagaimana caranya?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Daily Closing adalah proses tutup kas harian untuk mencatat saldo kas awal, total pemasukan,
-                        total pengeluaran, serta mencocokkan kas akhir aktual. Cukup buka menu <strong>Daily
-                            Closing</strong>, masukkan nominal transaksi hari ini beserta bukti nota/QRIS, lalu kunci
-                        laporan harian Anda.
-                    </div>
-                </div>
-
-                <!-- FAQ 5 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                5
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Bagaimana skor dan grade dihitung?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Skor kesehatan usaha (rentang 0–1.000) dan grade (KU1–KU5) dihitung secara objektif dari 5
-                        faktor penilaian utama: Stabilitas Omzet, Profitabilitas, Pertumbuhan Usaha, Kesehatan Arus Kas,
-                        serta Kelengkapan Data transaksi Anda.
-                    </div>
-                </div>
-
-                <!-- FAQ 6 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                6
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apa itu level Data Confidence?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Level Data Confidence mengukur tingkat keandalan serta kelengkapan bukti pendukung data usaha
-                        Anda—mulai dari pencatatan mandiri dasar hingga pencatatan yang dilengkapi foto bukti nota dan
-                        integrasi sumber digital terverifikasi seperti QRIS dan POS.
-                    </div>
-                </div>
-
-                <!-- FAQ 7 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                7
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apakah skor SLIKU menjamin pembiayaan disetujui?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Tidak secara otomatis. Skor dan Paspor SLIKU berfungsi sebagai resume kesiapan finansial
-                        terstruktur yang membantu bank, BPR, maupun lembaga pembiayaan menilai kelayakan usaha Anda
-                        secara lebih transparan, sementara keputusan persetujuan tetap mengikuti kebijakan masing-masing
-                        mitra keuangan.
-                    </div>
-                </div>
-
-                <!-- FAQ 8 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                8
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apakah data saya aman?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Ya, seluruh data transaksi dan dokumen usaha Anda dilindungi dengan standar keamanan berlapis
-                        serta kendali persetujuan (consent) penuh dari pemilik akun. Pihak ketiga hanya dapat mengakses
-                        data sesuai izin yang Anda berikan.
-                    </div>
-                </div>
-
-                <!-- FAQ 9 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                9
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Bagaimana cara membagikan dan mencabut izin akses data?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Untuk membagikan data, klik <strong>Bagikan Paspor</strong> pada halaman Credit Scoring lalu
-                        pilih penerima, cakupan data, dan batas waktu akses. Untuk mencabut akses kapan saja, buka menu
-                        profil akun di pojok kanan atas dan pilih <strong>Izin Akses Data</strong>.
-                    </div>
-                </div>
-
-                <!-- FAQ 10 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                10
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Apa itu Rencana Perbaikan 30 Hari?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Rencana Perbaikan 30 Hari adalah program misi terarah—seperti melengkapi bukti nota transaksi,
-                        menjaga konsistensi Daily Closing, dan menghubungkan akun QRIS—untuk meningkatkan skor kesehatan
-                        usaha serta level Data Confidence Anda.
-                    </div>
-                </div>
-
-                <!-- FAQ 11 -->
-                <div class="faq-item rounded-2xl border border-sliku-rowBorder bg-white overflow-hidden transition">
-                    <button type="button" onclick="toggleFaq(this)" aria-expanded="false"
-                        class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <span
-                                class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
-                                11
-                            </span>
-                            <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
-                                Saya lupa kata sandi, bagaimana?
-                            </span>
-                        </div>
-                        <i data-lucide="plus"
-                            class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div
-                        class="faq-answer hidden px-4 sm:px-5 pb-4 pt-1 pl-14 sm:pl-16 text-xs sm:text-sm text-sliku-muted leading-relaxed border-t border-[#F0F5F2]">
-                        Klik tombol <strong>Masuk</strong> di pojok kanan atas, lalu pilih opsi <strong>Lupa Kata
-                            Sandi?</strong>. Masukkan alamat email atau nomor ponsel yang terdaftar pada akun SLIKU Anda
-                        untuk menerima instruksi pemulihan kata sandi.
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- ==================== BOTTOM HELP CTA PILL ==================== -->
-            <div id="kontak-bantuan" class="flex justify-center">
-                <div
-                    class="w-full max-w-2xl rounded-2xl bg-sliku-ctaPillBg border border-sliku-ctaPillBorder px-6 py-3.5 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm">
-                    <div class="flex items-center gap-2.5 text-sliku-dark font-medium">
-                        <i data-lucide="headphones" class="w-5 h-5 text-sliku-dark shrink-0"></i>
-                        <span>Masih butuh bantuan?</span>
-                    </div>
-
-                    <span class="text-sliku-dark/25 hidden sm:inline">|</span>
-
-                    <a href="#"
-                        class="inline-flex items-center gap-1.5 font-extrabold text-sliku-tealLink underline underline-offset-4 hover:text-sliku-dark transition">
-                        <span>Hubungi kami</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </a>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- Subtle Bottom Corner Botanical Accents -->
-    <div class="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-45 z-10">
-        <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M-15 120C-5 70 28 55 55 120H-15Z" fill="#9ED3B0" />
-            <path d="M25 120C42 65 82 70 95 120H25Z" fill="#BBE3C8" />
-        </svg>
+      <!-- Right: Masuk Button -->
+      <div>
+        <a
+          href="#"
+          class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F2F8F4] border border-sliku-dark/55 text-sliku-dark text-sm font-bold px-5 py-2 rounded-full transition"
+        >
+          <span>Masuk</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </a>
+      </div>
     </div>
-    <div class="fixed bottom-0 right-0 w-44 h-32 pointer-events-none opacity-45 z-10">
-        <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M80 130C98 75 140 78 155 130H80Z" fill="#BBE3C8" />
-            <path d="M125 130C145 60 185 65 200 130H125Z" fill="#9ED3B0" />
-        </svg>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="relative hero-bg pt-8 pb-16 px-6 sm:px-10 overflow-hidden">
+    <!-- Left Botanical Leaf Accent -->
+    <div class="absolute bottom-2 left-0 w-40 h-32 pointer-events-none opacity-70">
+      <svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-12 115C15 85 45 92 65 122C35 128 8 126 -12 115Z" fill="#B2DFC2"/>
+        <path d="M-8 90C12 68 38 72 52 96C28 102 6 100 -8 90Z" fill="#C4E8D1"/>
+      </svg>
     </div>
 
-    <!-- Scripts -->
-    <script>
-        lucide.createIcons();
+    <!-- Right Botanical Leaf Accent -->
+    <div class="absolute bottom-0 right-0 w-60 h-40 pointer-events-none opacity-70">
+      <svg viewBox="0 0 240 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M115 160C132 100 172 102 186 160H115Z" fill="#A5D8B7"/>
+        <path d="M162 160C184 85 224 90 242 160H162Z" fill="#BCE4CA"/>
+      </svg>
+    </div>
 
-        function toggleFaq(button) {
-            const item = button.closest('.faq-item');
-            const answer = item.querySelector('.faq-answer');
-            const icon = button.querySelector('.faq-icon');
-            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+    <div class="max-w-5xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <!-- Left: Outlined Speech Bubble Question Icon + Heading + Subtitle -->
+      <div class="flex items-start gap-5 z-10 max-w-2xl">
+        <!-- Outlined Speech Bubble Icon with Sparkle Rays -->
+        <div class="relative shrink-0 mt-1 text-sliku-dark">
+          <i data-lucide="message-circle-question" class="w-12 h-12 sm:w-14 sm:h-14 stroke-[2.3]"></i>
+          <!-- Green Sparkle Rays Top-Right -->
+          <span class="w-2.5 h-1 bg-[#49AA69] rounded-full -rotate-45 absolute -top-1 -right-1"></span>
+          <span class="w-2.5 h-1 bg-[#49AA69] rounded-full rotate-12 absolute top-2 -right-3"></span>
+        </div>
 
-            button.setAttribute('aria-expanded', String(!isExpanded));
-            answer.classList.toggle('hidden', isExpanded);
-            icon.classList.toggle('rotate-45', !isExpanded);
-        }
-    </script>
+        <div>
+          <h1 class="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+            Pertanyaan yang Sering Diajukan
+          </h1>
+          <p class="text-sm sm:text-[15px] text-sliku-dark/85 mt-2 leading-relaxed font-medium">
+            Belum menemukan jawaban yang kamu cari? Cek di sini dulu. Kalau masih bingung, hubungi kami lewat
+            <a href="#kontak-bantuan" class="font-bold text-sliku-tealLink underline underline-offset-4 hover:text-sliku-dark transition">
+              halaman Kontak
+            </a>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Mascot Placeholder (Tupai SLIKU dengan Kaca Pembesar & Balon ?) -->
+      <div class="hidden md:flex items-end justify-end relative z-10 -mb-16 pr-6 shrink-0">
+        <div class="w-48 h-40 rounded-t-3xl bg-sliku-sage/25 border-2 border-dashed border-sliku-sageMid/50 flex flex-col items-center justify-center text-center p-3">
+          <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+          <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img src="tupai-faq.png"&gt;</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN FAQ ACCORDION CARD ==================== -->
+  <main class="px-6 sm:px-10 -mt-8 pb-14 z-20 flex-1">
+    <div class="max-w-5xl mx-auto space-y-6">
+
+      <!-- Unified White Rounded Card with 11 Rows -->
+      <div class="bg-white rounded-[26px] shadow-card border border-[#E5ECE7] divide-y divide-sliku-divider overflow-hidden">
+
+        <!-- FAQ 1 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                1
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apa itu SLIKU?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            SLIKU (Sistem Informasi Kesehatan Usaha) adalah platform web pencatatan keuangan harian dan penilaian kesehatan usaha alternatif untuk membantu UMKM memantau arus kas secara rapi serta menyiapkan resume kesiapan pembiayaan.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                2
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Siapa yang cocok menggunakan SLIKU?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            SLIKU dirancang bagi pelaku Usaha Mikro, Kecil, dan Menengah (UMKM)—seperti warung sembako, usaha kuliner, kedai minuman, toko ritel, maupun usaha jasa—yang ingin mendigitalkan pembukuan harian dan membangun rekam jejak kesehatan usaha.
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                3
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apa itu Paspor SLIKU?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Paspor SLIKU adalah dokumen resume finansial usaha resmi (PDF &amp; tautan verifikasi unik) yang merangkum Skor Kesehatan Usaha, level Data Confidence, Grade kelayakan, serta tren performa 30 hari untuk dibagikan kepada mitra keuangan.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                4
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apa itu Daily Closing dan bagaimana caranya?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Daily Closing adalah proses tutup kas harian untuk mencatat saldo kas awal, pemasukan, pengeluaran, serta mencocokkan kas akhir aktual. Buka menu <strong>Daily Closing</strong>, input catatan transaksi harian beserta bukti nota/QRIS, lalu kunci laporan harian Anda.
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                5
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Bagaimana skor dan grade dihitung?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Skor kesehatan usaha (0–1.000) dan grade kelayakan dihitung dari 5 faktor penilaian utama: Stabilitas Omzet, Profitabilitas, Pertumbuhan Usaha, Kesehatan Arus Kas, serta Kelengkapan Data transaksi Anda.
+          </div>
+        </div>
+
+        <!-- FAQ 6 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                6
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apa itu level Data Confidence?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Level Data Confidence menunjukkan tingkat keandalan dan kelengkapan bukti pendukung data usaha Anda—mulai dari pencatatan mandiri dasar hingga pencatatan yang dilengkapi bukti nota dan sumber digital terverifikasi seperti QRIS maupun POS.
+          </div>
+        </div>
+
+        <!-- FAQ 7 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                7
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apakah skor SLIKU menjamin pembiayaan disetujui?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Tidak secara otomatis. Skor dan Paspor SLIKU berfungsi sebagai resume kesiapan finansial terstruktur untuk membantu bank, BPR, maupun lembaga pembiayaan menilai kelayakan usaha Anda secara transparan, sementara keputusan persetujuan tetap mengikuti kebijakan masing-masing mitra keuangan.
+          </div>
+        </div>
+
+        <!-- FAQ 8 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                8
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apakah data saya aman?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Ya, seluruh data transaksi dan dokumen usaha Anda dilindungi dengan standar keamanan berlapis serta kendali persetujuan (consent) penuh dari pemilik akun. Pihak ketiga hanya dapat mengakses data sesuai izin yang Anda berikan.
+          </div>
+        </div>
+
+        <!-- FAQ 9 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                9
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Bagaimana cara membagikan dan mencabut izin akses data?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Untuk membagikan data, klik <strong>Bagikan Paspor</strong> pada halaman Credit Scoring lalu pilih penerima, jenis data, dan batas waktu akses. Untuk mencabut akses kapan saja, buka menu profil akun di pojok kanan atas dan pilih <strong>Izin Akses Data</strong>.
+          </div>
+        </div>
+
+        <!-- FAQ 10 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                10
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Apa itu Rencana Perbaikan 30 Hari?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Rencana Perbaikan 30 Hari adalah program misi terarah—seperti melengkapi bukti nota transaksi, menjaga konsistensi Daily Closing, dan menghubungkan akun QRIS—untuk meningkatkan skor kesehatan usaha serta level Data Confidence Anda.
+          </div>
+        </div>
+
+        <!-- FAQ 11 -->
+        <div class="faq-item">
+          <button
+            type="button"
+            onclick="toggleFaq(this)"
+            aria-expanded="false"
+            class="w-full px-6 sm:px-8 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F7FCF9] transition"
+          >
+            <div class="flex items-center gap-4 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-sliku-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                11
+              </span>
+              <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                Saya lupa kata sandi, bagaimana?
+              </span>
+            </div>
+            <i data-lucide="plus" class="faq-icon w-5 h-5 text-sliku-dark shrink-0 transition-transform duration-200"></i>
+          </button>
+          <div class="faq-answer hidden px-6 sm:px-8 pb-4 pt-1 pl-16 sm:pl-[76px] text-xs sm:text-sm text-sliku-muted leading-relaxed bg-[#FAFDFB]">
+            Klik tombol <strong>Masuk</strong> di pojok kanan atas, lalu pilih tautan <strong>Lupa Kata Sandi?</strong>. Masukkan email atau nomor ponsel yang terdaftar pada akun SLIKU Anda untuk menerima tautan pengaturan ulang kata sandi.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== BOTTOM HELP CTA BAR ==================== -->
+      <div id="kontak-bantuan" class="flex justify-center pt-1">
+        <div class="w-full max-w-2xl rounded-2xl bg-sliku-ctaPillBg border border-sliku-ctaPillBorder px-6 py-3.5 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5 text-sliku-dark font-medium">
+            <i data-lucide="headphones" class="w-5 h-5 text-sliku-dark shrink-0"></i>
+            <span>Masih butuh bantuan?</span>
+          </div>
+
+          <span class="text-sliku-dark/25 hidden sm:inline">|</span>
+
+          <a
+            href="#"
+            class="inline-flex items-center gap-1.5 font-extrabold text-sliku-tealLink underline underline-offset-4 hover:text-sliku-dark transition"
+          >
+            <span>Hubungi kami</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Corner Botanical Leaf Accents -->
+  <div class="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-55 z-10">
+    <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-15 120C-5 70 28 55 55 120H-15Z" fill="#9FD4B2"/>
+      <path d="M25 120C42 65 82 70 95 120H25Z" fill="#BCE4CA"/>
+    </svg>
+  </div>
+  <div class="fixed bottom-0 right-0 w-44 h-32 pointer-events-none opacity-55 z-10">
+    <svg viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M80 130C98 75 140 78 155 130H80Z" fill="#BCE4CA"/>
+      <path d="M125 130C145 60 185 65 200 130H125Z" fill="#9FD4B2"/>
+    </svg>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    lucide.createIcons();
+
+    function toggleFaq(button) {
+      const item = button.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const icon = button.querySelector('.faq-icon');
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+      button.setAttribute('aria-expanded', String(!isExpanded));
+      answer.classList.toggle('hidden', isExpanded);
+      icon.classList.toggle('rotate-45', !isExpanded);
+    }
+  </script>
 </body>
-
 </html>
+```[cite: 31]
