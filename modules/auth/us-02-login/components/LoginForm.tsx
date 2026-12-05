@@ -20,14 +20,14 @@ export function LoginForm() {
         setErrorMessage('');
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isLoading) return;
         setErrorMessage('');
 
         const trimmedContact = contactValue.trim();
         const trimmedPassword = passwordValue.trim();
 
-        // Validasi wajib isi di sisi klien
         if (!trimmedContact || !trimmedPassword) {
             setErrorMessage(
                 loginMethod === 'phone'
@@ -37,7 +37,6 @@ export function LoginForm() {
             return;
         }
 
-        // Validasi format dasar sesuai metode login
         if (loginMethod === 'phone') {
             const cleanPhone = trimmedContact.replace(/\D/g, '').replace(/^0+/, '');
             if (cleanPhone.length < 9 || cleanPhone.length > 13) {
@@ -58,49 +57,46 @@ export function LoginForm() {
 
         setIsLoading(true);
 
-        // Simulasi pengecekan tabel users (email/nomor_hp, password, status_akun)
-        setTimeout(() => {
-            const normalizedPhone = trimmedContact
-                .replace(/\D/g, '')
-                .replace(/^0+/, '');
-            const normalizedEmail = trimmedContact.toLowerCase();
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    method: loginMethod,
+                    contactValue: trimmedContact,
+                    password: trimmedPassword,
+                }),
+            });
 
-            // Simulasi akun dinonaktifkan (sesuai User Flow US-02)
-            const isInactiveAccount =
-                (loginMethod === 'phone' && normalizedPhone === '89999999999') ||
-                (loginMethod === 'email' && normalizedEmail === 'nonaktif@sliku.id');
+            const data = await res.json();
 
-            if (isInactiveAccount) {
+            if (!res.ok) {
                 setIsLoading(false);
                 setErrorMessage(
-                    'Akun Dinonaktifkan. Silakan hubungi layanan bantuan SLIKU.'
-                );
-                return;
-            }
-
-            // Simulasi kredensial valid untuk demo
-            const isValidUser =
-                (loginMethod === 'phone' && normalizedPhone === '81234567890') ||
-                (loginMethod === 'email' && normalizedEmail === 'umkm@sliku.id');
-
-            const isValidPassword =
-                trimmedPassword === 'Password123' || trimmedPassword === '12345678';
-
-            if (!isValidUser || !isValidPassword) {
-                setIsLoading(false);
-                setErrorMessage(
-                    loginMethod === 'phone'
+                    data?.error ||
+                    (loginMethod === 'phone'
                         ? 'Kredensial tidak cocok. Periksa nomor HP dan kata sandimu.'
-                        : 'Kredensial tidak cocok. Periksa email dan kata sandimu.'
+                        : 'Kredensial tidak cocok. Periksa email dan kata sandimu.')
                 );
                 return;
             }
 
-            // Reset status logout, simpan token sesi dummy, dan arahkan ke Dashboard
-            localStorage.removeItem('sliku_logged_out');
-            localStorage.setItem('sliku_session_token', 'demo-jwt-token-sliku');
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('sliku_logged_out');
+                localStorage.setItem(
+                    'sliku_session_token',
+                    data?.user?.user_id || 'sliku-active-session'
+                );
+                if (data?.user) {
+                    localStorage.setItem('sliku_user', JSON.stringify(data.user));
+                }
+            }
+
             router.push('/dashboard');
-        }, 400);
+        } catch {
+            setIsLoading(false);
+            setErrorMessage('Gangguan jaringan saat masuk ke akun. Coba lagi.');
+        }
     };
 
     return (
