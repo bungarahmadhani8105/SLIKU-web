@@ -5,10 +5,7 @@ import {
   getLocalTodayYmd,
   readClosedDailyClosings,
 } from '../../../../shared/utils/dailyClosingStorage';
-import {
-  DigitalProviderType,
-  readDigitalIntegrations,
-} from '../../../../shared/utils/digitalIntegrationStorage';
+import { readDigitalIntegrations } from '../../../../shared/utils/digitalIntegrationStorage';
 import {
   BusinessEligibilitySummary,
   ChartPeriod,
@@ -21,6 +18,10 @@ interface GradeMapping {
   code: Exclude<GradeCode, '-'>;
   label: string;
   description: string;
+}
+
+export interface CalculateEligibilityOptions {
+  activeProviders?: string[];
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -114,13 +115,6 @@ export function formatUpdatedBannerDate(
   return null;
 }
 
-/**
- * Menghitung Health Score (0-1000) secara deterministik dari riwayat Daily Closing berstatus CLOSED:
- * 1. Profitabilitas arus kas (maks 350)
- * 2. Akurasi rekonsiliasi MATCH vs DISCREPANCY (maks 250)
- * 3. Kestabilan omzet harian (maks 200)
- * 4. Disiplin pencatatan & saldo kas positif (maks 200)
- */
 export function computeHealthScoreFromClosings(
   records: ClosedDailyClosingRecord[]
 ): number {
@@ -201,23 +195,23 @@ export function computeHealthScoreFromClosings(
   return Math.round(
     clamp(
       profitScore +
-        reconciliationScore +
-        stabilityScore +
-        disciplineScore +
-        balanceScore,
+      reconciliationScore +
+      stabilityScore +
+      disciplineScore +
+      balanceScore,
       0,
       1000
     )
   );
 }
 
-function formatProviderNameList(providers: DigitalProviderType[]): string {
+function formatProviderNameList(providers: string[]): string {
   const labels = providers.map((type) =>
     type === 'QRIS'
       ? 'QRIS'
       : type === 'POS'
-      ? 'Aplikasi Kasir/POS'
-      : 'Mutasi Rekening'
+        ? 'Aplikasi Kasir/POS'
+        : 'Mutasi Rekening'
   );
   if (labels.length === 0) return '';
   if (labels.length === 1) return labels[0];
@@ -251,16 +245,21 @@ function hasConfirmedReceiptInStorage(merchantId: string): boolean {
 
 export function resolveDataConfidence(
   closedRecords: ClosedDailyClosingRecord[],
-  merchantId: string
+  merchantId: string,
+  extraActiveProviders: string[] = []
 ): {
   level: DataConfidenceCode;
   badge: string;
   description: string;
 } {
   const integrations = readDigitalIntegrations();
-  const activeProviders = integrations.sources
+  const localActiveProviders = integrations.sources
     .filter((s) => s.connection_status === 'ACTIVE')
-    .map((s) => s.provider_type);
+    .map((s) => String(s.provider_type));
+
+  const activeProviders = Array.from(
+    new Set<string>([...extraActiveProviders, ...localActiveProviders])
+  );
 
   if (activeProviders.length > 0) {
     return {
@@ -379,14 +378,20 @@ export const BASELINE_ELIGIBILITY_SUMMARY: BusinessEligibilitySummary = {
   history: [],
 };
 
-export function calculateBusinessEligibility(): BusinessEligibilitySummary {
+export function calculateBusinessEligibility(
+  options?: CalculateEligibilityOptions
+): BusinessEligibilitySummary {
   if (typeof window === 'undefined') {
     return BASELINE_ELIGIBILITY_SUMMARY;
   }
 
   const merchantId = getActiveMerchantId();
   const closedRecords = readClosedDailyClosings(merchantId);
-  const confidence = resolveDataConfidence(closedRecords, merchantId);
+  const confidence = resolveDataConfidence(
+    closedRecords,
+    merchantId,
+    options?.activeProviders ?? []
+  );
 
   if (closedRecords.length === 0) {
     return {
