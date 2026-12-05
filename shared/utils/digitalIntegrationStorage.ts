@@ -1,6 +1,7 @@
 export const DIGITAL_INTEGRATIONS_STORAGE_KEY = 'sliku_digital_integrations';
 export const DIGITAL_INTEGRATIONS_UPDATED_EVENT =
   'sliku-digital-integrations-updated';
+export const INTEGRATION_UPDATED_EVENT = DIGITAL_INTEGRATIONS_UPDATED_EVENT;
 export const DEFAULT_INTEGRATION_MERCHANT_ID = 'umkm-warung-maju';
 
 export type DigitalProviderType = 'QRIS' | 'POS' | 'BANK_MUTATION';
@@ -204,6 +205,9 @@ export function readDigitalIntegrationStore(
     return base;
   }
 }
+
+// Alias kompatibilitas untuk modul scoring / confidence
+export const readDigitalIntegrations = readDigitalIntegrationStore;
 
 export function dispatchDigitalIntegrationsUpdatedEvent(): void {
   if (typeof window === 'undefined') return;
