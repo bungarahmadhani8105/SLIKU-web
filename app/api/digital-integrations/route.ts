@@ -21,6 +21,20 @@ function getAdminSupabase() {
     });
 }
 
+function normalizeChannelType(raw: string): string {
+    const cleaned = raw.trim().toLowerCase();
+    if (cleaned.includes('qris')) return 'qris';
+    if (cleaned.includes('pos') || cleaned.includes('kasir')) return 'pos';
+    if (
+        cleaned.includes('bank') ||
+        cleaned.includes('mutasi') ||
+        cleaned.includes('rekening')
+    ) {
+        return 'bank';
+    }
+    return cleaned;
+}
+
 async function findMerchantByUserId(
     supabase: ReturnType<typeof getAdminSupabase>,
     userId: string
@@ -117,9 +131,10 @@ export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
         const userId = String(body?.user_id || '').trim();
-        const channelType = String(
+        const rawChannel = String(
             body?.channel_type || body?.provider_type || ''
         ).trim();
+        const channelType = normalizeChannelType(rawChannel);
         const providerName = String(body?.provider_name || '').trim();
         const rawStatus = String(
             body?.connections_status ??
@@ -221,7 +236,7 @@ export async function POST(req: NextRequest) {
         const baseFields: Record<string, unknown> = {
             merchant_id: merchantId,
             channel_type: channelType,
-            provider_name: providerName || channelType,
+            provider_name: providerName || rawChannel,
             [statusKey]: connectionsStatus,
             last_synced_at: lastSyncedAt,
         };
@@ -249,7 +264,7 @@ export async function POST(req: NextRequest) {
             const { data: inserted, error: insErr } = await supabase
                 .from('digital_data_source')
                 .insert({
-                    source_id: `src-${channelType.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}`,
+                    source_id: `src-${channelType}-${crypto.randomUUID().slice(0, 8)}`,
                     ...baseFields,
                 })
                 .select('*')
