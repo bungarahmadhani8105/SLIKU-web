@@ -27,7 +27,7 @@ export function LandingPage() {
         <WhySlikuSection />
 
         {/* US-25: PERTANYAAN YANG SERING DIAJUKAN (FAQ) */}
-        <FaqSection />
+        <FaqSection kontakHref="#kontak" />
       </main>
 
       {/* FOOTER & TRUST STRIP */}
