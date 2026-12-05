@@ -66,11 +66,10 @@ export async function GET(req: NextRequest) {
 
         const { data: sources, error: sourceError } = await supabase
             .from('digital_data_source')
-            .select('*')
+            .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
             .eq('merchant_id', merchant.merchant_id)
-            .order('updated_at', { ascending: false });
+            .order('last_synced_at', { ascending: false });
 
-        // Jika tabel digital_data_source belum dibuat, tetap kembalikan data merchant
         if (sourceError && sourceError.code === '42P01') {
             return NextResponse.json(
                 { merchant, sources: [], tableMissing: true },
@@ -85,10 +84,21 @@ export async function GET(req: NextRequest) {
             );
         }
 
+        const normalizedSources = (sources || []).map((row) => ({
+            source_id: row.source_id,
+            merchant_id: row.merchant_id,
+            provider_type: row.channel_type,
+            channel_type: row.channel_type,
+            provider_name: row.provider_name,
+            connection_status: row.connections_status,
+            connections_status: row.connections_status,
+            last_synced_at: row.last_synced_at,
+        }));
+
         return NextResponse.json(
             {
                 merchant,
-                sources: sources || [],
+                sources: normalizedSources,
             },
             { status: 200 }
         );
@@ -103,17 +113,23 @@ export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
         const userId = String(body?.user_id || '').trim();
-        const providerType = String(body?.provider_type || '').trim();
+        const channelType = String(
+            body?.channel_type || body?.provider_type || ''
+        ).trim();
         const providerName = String(body?.provider_name || '').trim();
-        const connectionStatus =
-            body?.connection_status === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED';
+        const rawStatus = String(
+            body?.connections_status || body?.connection_status || ''
+        ).trim();
+        const connectionsStatus =
+            rawStatus === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED';
         const highestConfidenceLevel = String(
-            body?.highest_confidence_level || (connectionStatus === 'ACTIVE' ? 'V3' : 'V1')
+            body?.highest_confidence_level ||
+            (connectionsStatus === 'ACTIVE' ? 'V3' : 'V1')
         );
 
-        if (!userId || !providerType) {
+        if (!userId || !channelType) {
             return NextResponse.json(
-                { error: 'user_id dan provider_type wajib disertakan.' },
+                { error: 'user_id dan channel_type wajib disertakan.' },
                 { status: 400 }
             );
         }
@@ -121,6 +137,10 @@ export async function POST(req: NextRequest) {
         const supabase = getAdminSupabase();
         const merchantTable = await resolveMerchantTable(supabase);
         const nowIso = new Date().toISOString();
+        const lastSyncedAt =
+            connectionsStatus === 'ACTIVE'
+                ? body?.last_synced_at || nowIso
+                : body?.last_synced_at ?? null;
 
         const { data: merchantRows, error: findMerchantError } = await supabase
             .from(merchantTable)
@@ -175,19 +195,15 @@ export async function POST(req: NextRequest) {
             .from('digital_data_source')
             .select('source_id')
             .eq('merchant_id', merchantId)
-            .eq('provider_type', providerType)
+            .eq('channel_type', channelType)
             .maybeSingle();
 
-        const sourcePayload: Record<string, unknown> = {
+        const sourcePayload = {
             merchant_id: merchantId,
-            provider_type: providerType,
-            provider_name: providerName || providerType,
-            connection_status: connectionStatus,
-            dummy_merchant_nmid: body?.dummy_merchant_nmid ?? null,
-            connected_at: body?.connected_at ?? null,
-            disconnected_at: body?.disconnected_at ?? null,
-            last_synced_at: body?.last_synced_at ?? null,
-            updated_at: nowIso,
+            channel_type: channelType,
+            provider_name: providerName || channelType,
+            connections_status: connectionsStatus,
+            last_synced_at: lastSyncedAt,
         };
 
         if (existingSource?.source_id) {
@@ -195,7 +211,7 @@ export async function POST(req: NextRequest) {
                 .from('digital_data_source')
                 .update(sourcePayload)
                 .eq('source_id', existingSource.source_id)
-                .select('*')
+                .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
                 .single();
 
             if (updateErr && updateErr.code !== '42P01') {
@@ -211,9 +227,8 @@ export async function POST(req: NextRequest) {
                 .insert({
                     source_id: crypto.randomUUID(),
                     ...sourcePayload,
-                    created_at: nowIso,
                 })
-                .select('*')
+                .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
                 .single();
 
             if (insertErr && insertErr.code !== '42P01') {
@@ -225,7 +240,6 @@ export async function POST(req: NextRequest) {
             savedSource = inserted || null;
         }
 
-        // Perbarui highest_confidence_level di tabel merchant
         const { data: updatedMerchant } = await supabase
             .from(merchantTable)
             .update({

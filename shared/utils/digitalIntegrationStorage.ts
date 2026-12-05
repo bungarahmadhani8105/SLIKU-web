@@ -206,7 +206,6 @@ export function readDigitalIntegrationStore(
   }
 }
 
-// Alias kompatibilitas untuk modul scoring / confidence
 export const readDigitalIntegrations = readDigitalIntegrationStore;
 
 export function dispatchDigitalIntegrationsUpdatedEvent(): void {
@@ -227,12 +226,9 @@ async function persistSourceToSupabase(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         user_id: userId,
-        provider_type: source.provider_type,
+        channel_type: source.provider_type,
         provider_name: source.provider_name,
-        connection_status: source.connection_status,
-        dummy_merchant_nmid: source.dummy_merchant_nmid,
-        connected_at: source.connected_at,
-        disconnected_at: source.disconnected_at,
+        connections_status: source.connection_status,
         last_synced_at: source.last_synced_at,
         highest_confidence_level: highestConfidenceLevel,
       }),
@@ -275,7 +271,8 @@ export function connectDigitalSource(
       ...src,
       merchant_id: merchantId,
       connection_status: 'ACTIVE',
-      dummy_merchant_nmid: src.dummy_merchant_nmid || `SLIKU-${providerType}-${suffix}`,
+      dummy_merchant_nmid:
+        src.dummy_merchant_nmid || `SLIKU-${providerType}-${suffix}`,
       connected_at: nowIso,
       disconnected_at: null,
       last_synced_at: nowIso,
@@ -375,34 +372,32 @@ export async function hydrateDigitalIntegrationsFromServer(
 
     const mergedSources = current.sources.map((src) => {
       const match = srvSources.find(
-        (s) => String(s.provider_type || '') === src.provider_type
+        (s) =>
+          String(s.channel_type || s.provider_type || '') === src.provider_type
       );
       if (!match) return src;
+      const statusVal = String(
+        match.connections_status || match.connection_status || ''
+      );
+      const syncedAt =
+        typeof match.last_synced_at === 'string'
+          ? match.last_synced_at
+          : src.last_synced_at;
       return {
         ...src,
+        source_id:
+          typeof match.source_id === 'string'
+            ? match.source_id
+            : src.source_id,
         merchant_id: activeMerchantId,
-        connection_status:
-          match.connection_status === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED',
-        dummy_merchant_nmid:
-          typeof match.dummy_merchant_nmid === 'string'
-            ? match.dummy_merchant_nmid
-            : src.dummy_merchant_nmid,
-        connected_at:
-          typeof match.connected_at === 'string'
-            ? match.connected_at
-            : src.connected_at,
+        connection_status: statusVal === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED',
+        connected_at: statusVal === 'ACTIVE' ? syncedAt : src.connected_at,
         disconnected_at:
-          typeof match.disconnected_at === 'string'
-            ? match.disconnected_at
-            : src.disconnected_at,
-        last_synced_at:
-          typeof match.last_synced_at === 'string'
-            ? match.last_synced_at
-            : src.last_synced_at,
-        updated_at:
-          typeof match.updated_at === 'string'
-            ? match.updated_at
-            : src.updated_at,
+          statusVal === 'DISCONNECTED'
+            ? syncedAt || new Date().toISOString()
+            : null,
+        last_synced_at: syncedAt,
+        updated_at: syncedAt || src.updated_at,
       } as DigitalDataSourceRecord;
     });
 
