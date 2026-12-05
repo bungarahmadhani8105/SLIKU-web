@@ -52,9 +52,10 @@ export function ForgotPasswordForm() {
         setStep1Error('');
     };
 
-    // Submit Langkah 1: Cek akun terdaftar & kirim kode reset
-    const handleSendResetCode = (e: React.FormEvent) => {
+    // Submit Langkah 1: Cek akun terdaftar di Supabase
+    const handleSendResetCode = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSending) return;
         setStep1Error('');
 
         const trimmed = contactValue.trim();
@@ -65,23 +66,24 @@ export function ForgotPasswordForm() {
 
         setIsSending(true);
 
-        setTimeout(() => {
-            const normalizedPhone = trimmed.replace(/\D/g, '').replace(/^0+/, '');
-            const normalizedEmail = trimmed.toLowerCase();
+        try {
+            const res = await fetch('/api/auth/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'verify',
+                    method,
+                    contactValue: trimmed,
+                }),
+            });
 
-            // Simulasi database tabel users (akun terdaftar yang valid untuk demo)
-            const isRegistered =
-                (method === 'phone' &&
-                    (normalizedPhone === '81234567890' ||
-                        normalizedPhone === '8123456789')) ||
-                (method === 'email' &&
-                    (normalizedEmail === 'umkm@sliku.id' ||
-                        normalizedEmail === 'bunga@sliku.id'));
-
+            const data = await res.json();
             setIsSending(false);
 
-            if (!isRegistered) {
-                setStep1Error('Akun tidak ditemukan. Periksa nomor HP atau email-mu.');
+            if (!res.ok) {
+                setStep1Error(
+                    data?.error || 'Akun tidak ditemukan. Periksa nomor HP atau email-mu.'
+                );
                 return;
             }
 
@@ -91,7 +93,10 @@ export function ForgotPasswordForm() {
             setStep2Error('');
             setTimeLeft(59);
             setStep(2);
-        }, 350);
+        } catch {
+            setIsSending(false);
+            setStep1Error('Gangguan jaringan saat mengecek akun. Coba lagi.');
+        }
     };
 
     // Handler 6 kotak OTP
@@ -140,9 +145,10 @@ export function ForgotPasswordForm() {
         inputRefs.current[0]?.focus();
     };
 
-    // Submit Langkah 2: Validasi OTP & Kata Sandi Baru
-    const handleSaveNewPassword = (e: React.FormEvent) => {
+    // Submit Langkah 2: Validasi OTP & Simpan Kata Sandi Baru ke Supabase
+    const handleSaveNewPassword = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isSaving) return;
         setStep2Error('');
 
         const otpCode = otp.join('');
@@ -159,10 +165,36 @@ export function ForgotPasswordForm() {
         }
 
         setIsSaving(true);
-        setTimeout(() => {
+
+        try {
+            const res = await fetch('/api/auth/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'reset',
+                    method,
+                    contactValue: contactValue.trim(),
+                    otp: otpCode,
+                    newPassword,
+                }),
+            });
+
+            const data = await res.json();
             setIsSaving(false);
+
+            if (!res.ok) {
+                setStep2Error(
+                    data?.error ||
+                    'OTP atau kata sandi tidak valid. Periksa kode dan syarat sandi.'
+                );
+                return;
+            }
+
             setStep(3);
-        }, 350);
+        } catch {
+            setIsSaving(false);
+            setStep2Error('Gangguan jaringan saat menyimpan kata sandi. Coba lagi.');
+        }
     };
 
     // Teks speech bubble & maskot dinamis di kolom kiri sesuai Wireframe US-03
@@ -292,10 +324,11 @@ export function ForgotPasswordForm() {
                     <div className="bg-white/75 backdrop-blur-sm border border-[#E8E2D2] rounded-2xl p-3.5 text-xs text-zinc-600 max-w-sm">
                         <p className="font-bold text-[#0D3243] mb-1">💡 Panduan Demo US-03:</p>
                         <p>
-                            Akun terdaftar:{' '}
-                            <span className="font-semibold text-[#0D3243]">81234567890</span>{' '}
-                            atau{' '}
-                            <span className="font-semibold text-[#0D3243]">umkm@sliku.id</span>
+                            Masukkan{' '}
+                            <span className="font-semibold text-[#0D3243]">
+                                nomor HP atau email terdaftar
+                            </span>{' '}
+                            di SLIKU
                         </p>
                         <p>
                             Kode OTP valid:{' '}
@@ -333,8 +366,8 @@ export function ForgotPasswordForm() {
                                         type="button"
                                         onClick={() => handleSwitchMethod('phone')}
                                         className={`py-2.5 px-4 rounded-full text-sm font-bold transition-all cursor-pointer ${method === 'phone'
-                                                ? 'bg-[#0D3243] text-white shadow-sm'
-                                                : 'bg-white text-[#0D3243] border border-[#0D3243]/40 hover:bg-zinc-50'
+                                            ? 'bg-[#0D3243] text-white shadow-sm'
+                                            : 'bg-white text-[#0D3243] border border-[#0D3243]/40 hover:bg-zinc-50'
                                             }`}
                                     >
                                         Nomor HP
@@ -343,8 +376,8 @@ export function ForgotPasswordForm() {
                                         type="button"
                                         onClick={() => handleSwitchMethod('email')}
                                         className={`py-2.5 px-4 rounded-full text-sm font-bold transition-all cursor-pointer ${method === 'email'
-                                                ? 'bg-[#0D3243] text-white shadow-sm'
-                                                : 'bg-white text-[#0D3243] border border-[#0D3243]/40 hover:bg-zinc-50'
+                                            ? 'bg-[#0D3243] text-white shadow-sm'
+                                            : 'bg-white text-[#0D3243] border border-[#0D3243]/40 hover:bg-zinc-50'
                                             }`}
                                     >
                                         Email
@@ -363,8 +396,8 @@ export function ForgotPasswordForm() {
                                         {method === 'phone' ? (
                                             <div
                                                 className={`flex items-center rounded-full border bg-white px-4 py-3 transition-all ${step1Error
-                                                        ? 'border-[#B4472F] ring-2 ring-[#B4472F]/15'
-                                                        : 'border-zinc-300 focus-within:border-[#0D3243] focus-within:ring-2 focus-within:ring-[#0D3243]/15'
+                                                    ? 'border-[#B4472F] ring-2 ring-[#B4472F]/15'
+                                                    : 'border-zinc-300 focus-within:border-[#0D3243] focus-within:ring-2 focus-within:ring-[#0D3243]/15'
                                                     }`}
                                             >
                                                 <span className="text-sm font-bold text-[#0D3243] pr-3 border-r border-zinc-300 select-none">
@@ -394,8 +427,8 @@ export function ForgotPasswordForm() {
                                                 }}
                                                 placeholder="nama@email.com"
                                                 className={`w-full rounded-full border bg-white px-5 py-3 text-sm text-zinc-800 placeholder:text-zinc-400 outline-none transition-all ${step1Error
-                                                        ? 'border-[#B4472F] ring-2 ring-[#B4472F]/15'
-                                                        : 'border-zinc-300 focus:border-[#0D3243] focus:ring-2 focus:ring-[#0D3243]/15'
+                                                    ? 'border-[#B4472F] ring-2 ring-[#B4472F]/15'
+                                                    : 'border-zinc-300 focus:border-[#0D3243] focus:ring-2 focus:ring-[#0D3243]/15'
                                                     }`}
                                             />
                                         )}
@@ -417,7 +450,7 @@ export function ForgotPasswordForm() {
                                         disabled={isSending}
                                         className="w-full min-h-[48px] px-8 py-3 rounded-full text-sm sm:text-base font-bold bg-[#0D3243] text-white hover:bg-[#092230] active:scale-95 disabled:opacity-60 transition-all shadow-md cursor-pointer"
                                     >
-                                        {isSending ? 'Mengirim Kode...' : 'Kirim Kode Reset'}
+                                        {isSending ? 'Mengecek Akun...' : 'Kirim Kode Reset'}
                                     </button>
                                 </form>
 
@@ -478,10 +511,10 @@ export function ForgotPasswordForm() {
                                                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                                                     onPaste={handleOtpPaste}
                                                     className={`h-12 sm:h-14 text-center text-lg sm:text-xl font-black rounded-xl border outline-none transition-all ${step2Error
-                                                            ? 'border-[#B4472F] bg-[#FDF2F0] text-[#B4472F]'
-                                                            : digit
-                                                                ? 'border-[#0D3243] bg-white text-[#0D3243]'
-                                                                : 'border-zinc-300 bg-[#FAF9F5] text-zinc-700 focus:border-[#0D3243] focus:bg-white'
+                                                        ? 'border-[#B4472F] bg-[#FDF2F0] text-[#B4472F]'
+                                                        : digit
+                                                            ? 'border-[#0D3243] bg-white text-[#0D3243]'
+                                                            : 'border-zinc-300 bg-[#FAF9F5] text-zinc-700 focus:border-[#0D3243] focus:bg-white'
                                                         }`}
                                                 />
                                             ))}
