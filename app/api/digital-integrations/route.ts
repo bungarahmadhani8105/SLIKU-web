@@ -82,7 +82,10 @@ export async function GET(req: NextRequest) {
             const r = row as Record<string, unknown>;
             const channel = String(r.channel_type || r.provider_type || '');
             const status = String(
-                r.connections_status || r.connection_status || 'DISCONNECTED'
+                r.connections_status ??
+                r.connection_status ??
+                r.status ??
+                'DISCONNECTED'
             );
             return {
                 source_id: r.source_id,
@@ -119,7 +122,10 @@ export async function POST(req: NextRequest) {
         ).trim();
         const providerName = String(body?.provider_name || '').trim();
         const rawStatus = String(
-            body?.connections_status || body?.connection_status || ''
+            body?.connections_status ??
+            body?.connection_status ??
+            body?.status ??
+            ''
         ).trim();
         const connectionsStatus =
             rawStatus === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED';
@@ -202,11 +208,21 @@ export async function POST(req: NextRequest) {
         const existingSource = (existingRows && existingRows[0]) || null;
         let savedSource: Record<string, unknown> | null = existingSource;
 
+        const statusKey = existingSource
+            ? 'connections_status' in existingSource
+                ? 'connections_status'
+                : 'connection_status' in existingSource
+                    ? 'connection_status'
+                    : 'status' in existingSource
+                        ? 'status'
+                        : 'connection_status'
+            : 'connection_status';
+
         const baseFields: Record<string, unknown> = {
             merchant_id: merchantId,
             channel_type: channelType,
             provider_name: providerName || channelType,
-            connections_status: connectionsStatus,
+            [statusKey]: connectionsStatus,
             last_synced_at: lastSyncedAt,
         };
 
