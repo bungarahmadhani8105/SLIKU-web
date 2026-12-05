@@ -30,6 +30,7 @@ export interface SlikuUserProfile {
   dokumenUkuran: string;
   tujuanPenggunaan: TujuanOptionId[];
   updatedAt?: string;
+  merchantId?: string;
   completionFlags?: {
     hasStoreOrOwner: boolean;
     hasEmailAndPhone: boolean;
@@ -55,7 +56,9 @@ export const DEFAULT_USER_PROFILE: SlikuUserProfile = {
 };
 
 interface LegacyBusinessProfileShape {
+  merchant_id?: unknown;
   nama_usaha?: unknown;
+  business_name?: unknown;
   nama_pemilik?: unknown;
   owner_name?: unknown;
   ownerName?: unknown;
@@ -65,13 +68,17 @@ interface LegacyBusinessProfileShape {
   email?: unknown;
   phone?: unknown;
   nomor_telepon?: unknown;
+  nomor_hp?: unknown;
   is_verified?: unknown;
   isVerified?: unknown;
   jenis_dokumen?: unknown;
+  document_type?: unknown;
   jenisDokumen?: unknown;
   nomor_legalitas?: unknown;
+  nib_number?: unknown;
   nomorLegalitas?: unknown;
   dokumen_nama?: unknown;
+  document_url?: unknown;
   dokumenNama?: unknown;
   dokumen_ukuran?: unknown;
   dokumenUkuran?: unknown;
@@ -126,6 +133,27 @@ function sanitizeTujuanArray(value: unknown): TujuanOptionId[] {
   );
 }
 
+function parseStoredDocumentLabel(rawDoc: string): {
+  name: string;
+  size: string;
+} {
+  const trimmed = rawDoc.trim();
+  if (!trimmed) return { name: '', size: '' };
+  const match = trimmed.match(/^(.*)\s+\(([^()]+)\)$/);
+  if (match) {
+    return { name: match[1].trim(), size: match[2].trim() };
+  }
+  return { name: trimmed, size: 'Tersimpan' };
+}
+
+export function getLoggedInUserId(): string | null {
+  if (typeof window === 'undefined') return null;
+  const parsed = safeParseJson<{ user_id?: unknown }>(
+    localStorage.getItem('sliku_user')
+  );
+  return nonEmptyString(parsed?.user_id);
+}
+
 export function formatUpdatedAtWib(isoString?: string): string {
   if (!isoString) return DEFAULT_UPDATED_LABEL;
   const parsed = new Date(isoString);
@@ -155,6 +183,12 @@ export function readUserProfile(): SlikuUserProfile {
     return DEFAULT_USER_PROFILE;
   }
 
+  const loggedInUser = safeParseJson<{
+    user_id?: unknown;
+    email?: unknown;
+    nomor_hp?: unknown;
+  }>(localStorage.getItem('sliku_user'));
+
   const userProfile = safeParseJson<
     Partial<SlikuUserProfile> & LegacyBusinessProfileShape
   >(localStorage.getItem(USER_PROFILE_STORAGE_KEY));
@@ -167,6 +201,15 @@ export function readUserProfile(): SlikuUserProfile {
     localStorage.getItem(USER_PREFERENCES_STORAGE_KEY)
   );
 
+  const storeName =
+    nonEmptyString(userProfile?.storeName) ??
+    nonEmptyString(userProfile?.business_name) ??
+    nonEmptyString(userProfile?.nama_usaha) ??
+    nonEmptyString(businessProfile?.business_name) ??
+    nonEmptyString(businessProfile?.nama_usaha) ??
+    nonEmptyString(businessProfile?.storeName) ??
+    DEFAULT_STORE_NAME;
+
   const ownerName =
     nonEmptyString(userProfile?.ownerName) ??
     nonEmptyString(userProfile?.nama_pemilik) ??
@@ -174,14 +217,7 @@ export function readUserProfile(): SlikuUserProfile {
     nonEmptyString(businessProfile?.nama_pemilik) ??
     nonEmptyString(businessProfile?.ownerName) ??
     nonEmptyString(businessProfile?.owner_name) ??
-    DEFAULT_OWNER_NAME;
-
-  const storeName =
-    nonEmptyString(userProfile?.storeName) ??
-    nonEmptyString(userProfile?.nama_usaha) ??
-    nonEmptyString(businessProfile?.nama_usaha) ??
-    nonEmptyString(businessProfile?.storeName) ??
-    DEFAULT_STORE_NAME;
+    (storeName !== DEFAULT_STORE_NAME ? storeName : DEFAULT_OWNER_NAME);
 
   const hasExplicitUserLogo =
     userProfile !== null &&
@@ -194,25 +230,31 @@ export function readUserProfile(): SlikuUserProfile {
   const email =
     nonEmptyString(userProfile?.email) ??
     nonEmptyString(businessProfile?.email) ??
+    nonEmptyString(loggedInUser?.email) ??
     DEFAULT_EMAIL;
 
   const phone =
     nonEmptyString(userProfile?.phone) ??
     nonEmptyString(userProfile?.nomor_telepon) ??
+    nonEmptyString(userProfile?.nomor_hp) ??
     nonEmptyString(businessProfile?.phone) ??
     nonEmptyString(businessProfile?.nomor_telepon) ??
+    nonEmptyString(businessProfile?.nomor_hp) ??
+    nonEmptyString(loggedInUser?.nomor_hp) ??
     DEFAULT_PHONE;
 
   const isVerified =
     typeof userProfile?.isVerified === 'boolean'
       ? userProfile.isVerified
       : typeof businessProfile?.is_verified === 'boolean'
-      ? businessProfile.is_verified
-      : true;
+        ? businessProfile.is_verified
+        : true;
 
   const rawJenis =
     userProfile?.jenisDokumen ??
+    userProfile?.document_type ??
     userProfile?.jenis_dokumen ??
+    businessProfile?.document_type ??
     businessProfile?.jenis_dokumen ??
     businessProfile?.jenisDokumen;
   const jenisDokumen: JenisDokumenLegalitas =
@@ -220,12 +262,25 @@ export function readUserProfile(): SlikuUserProfile {
 
   const hasExplicitNomor =
     userProfile !== null &&
-    ('nomorLegalitas' in userProfile || 'nomor_legalitas' in userProfile);
+    ('nomorLegalitas' in userProfile ||
+      'nib_number' in userProfile ||
+      'nomor_legalitas' in userProfile);
   const nomorLegalitas = hasExplicitNomor
-    ? stringOrEmpty(userProfile?.nomorLegalitas ?? userProfile?.nomor_legalitas)
+    ? stringOrEmpty(
+      userProfile?.nomorLegalitas ??
+      userProfile?.nib_number ??
+      userProfile?.nomor_legalitas
+    )
     : stringOrEmpty(
-        businessProfile?.nomor_legalitas ?? businessProfile?.nomorLegalitas
-      );
+      businessProfile?.nib_number ??
+      businessProfile?.nomor_legalitas ??
+      businessProfile?.nomorLegalitas
+    );
+
+  const rawDocUrl = stringOrEmpty(
+    businessProfile?.document_url ?? userProfile?.document_url
+  );
+  const parsedDocUrl = parseStoredDocumentLabel(rawDocUrl);
 
   const hasExplicitDocName =
     userProfile !== null &&
@@ -233,8 +288,8 @@ export function readUserProfile(): SlikuUserProfile {
   const dokumenNama = hasExplicitDocName
     ? stringOrEmpty(userProfile?.dokumenNama ?? userProfile?.dokumen_nama)
     : stringOrEmpty(
-        businessProfile?.dokumen_nama ?? businessProfile?.dokumenNama
-      );
+      businessProfile?.dokumen_nama ?? businessProfile?.dokumenNama
+    ) || parsedDocUrl.name;
 
   const hasExplicitDocSize =
     userProfile !== null &&
@@ -242,16 +297,16 @@ export function readUserProfile(): SlikuUserProfile {
   const dokumenUkuran = hasExplicitDocSize
     ? stringOrEmpty(userProfile?.dokumenUkuran ?? userProfile?.dokumen_ukuran)
     : stringOrEmpty(
-        businessProfile?.dokumen_ukuran ?? businessProfile?.dokumenUkuran
-      );
+      businessProfile?.dokumen_ukuran ?? businessProfile?.dokumenUkuran
+    ) || parsedDocUrl.size;
 
   const hasExplicitTujuan =
     userProfile !== null &&
     ('tujuanPenggunaan' in userProfile || 'tujuan_penggunaan' in userProfile);
   const tujuanPenggunaan = hasExplicitTujuan
     ? sanitizeTujuanArray(
-        userProfile?.tujuanPenggunaan ?? userProfile?.tujuan_penggunaan
-      )
+      userProfile?.tujuanPenggunaan ?? userProfile?.tujuan_penggunaan
+    )
     : sanitizeTujuanArray(preferences?.tujuan_penggunaan);
 
   const updatedAt =
@@ -259,28 +314,32 @@ export function readUserProfile(): SlikuUserProfile {
     nonEmptyString(businessProfile?.updated_at) ??
     undefined;
 
+  const merchantId =
+    nonEmptyString(userProfile?.merchantId) ??
+    nonEmptyString(businessProfile?.merchant_id) ??
+    undefined;
+
   const hasStoredStoreOrOwner = Boolean(
     nonEmptyString(userProfile?.storeName) ??
-      nonEmptyString(userProfile?.nama_usaha) ??
-      nonEmptyString(userProfile?.ownerName) ??
-      nonEmptyString(userProfile?.nama_pemilik) ??
-      nonEmptyString(userProfile?.owner_name) ??
-      nonEmptyString(businessProfile?.nama_usaha) ??
-      nonEmptyString(businessProfile?.storeName) ??
-      nonEmptyString(businessProfile?.nama_pemilik) ??
-      nonEmptyString(businessProfile?.ownerName) ??
-      nonEmptyString(businessProfile?.owner_name)
+    nonEmptyString(userProfile?.business_name) ??
+    nonEmptyString(userProfile?.nama_usaha) ??
+    nonEmptyString(businessProfile?.business_name) ??
+    nonEmptyString(businessProfile?.nama_usaha) ??
+    nonEmptyString(businessProfile?.storeName)
   );
 
   const hasStoredEmail = Boolean(
-    nonEmptyString(userProfile?.email) ?? nonEmptyString(businessProfile?.email)
+    nonEmptyString(userProfile?.email) ??
+    nonEmptyString(businessProfile?.email) ??
+    nonEmptyString(loggedInUser?.email)
   );
 
   const hasStoredPhone = Boolean(
     nonEmptyString(userProfile?.phone) ??
-      nonEmptyString(userProfile?.nomor_telepon) ??
-      nonEmptyString(businessProfile?.phone) ??
-      nonEmptyString(businessProfile?.nomor_telepon)
+    nonEmptyString(userProfile?.nomor_telepon) ??
+    nonEmptyString(businessProfile?.phone) ??
+    nonEmptyString(businessProfile?.nomor_telepon) ??
+    nonEmptyString(loggedInUser?.nomor_hp)
   );
 
   return {
@@ -296,6 +355,7 @@ export function readUserProfile(): SlikuUserProfile {
     dokumenUkuran,
     tujuanPenggunaan,
     ...(updatedAt ? { updatedAt } : {}),
+    ...(merchantId ? { merchantId } : {}),
     completionFlags: {
       hasStoreOrOwner: hasStoredStoreOrOwner,
       hasEmailAndPhone: hasStoredEmail && hasStoredPhone,
@@ -314,7 +374,7 @@ export function calculateProfileCompletion(profile: SlikuUserProfile): number {
   const hasStoreOrOwner = profile.completionFlags
     ? profile.completionFlags.hasStoreOrOwner
     : profile.storeName.trim().length > 0 ||
-      profile.ownerName.trim().length > 0;
+    profile.ownerName.trim().length > 0;
 
   if (hasStoreOrOwner) {
     score += 20;
@@ -352,6 +412,120 @@ export function calculateProfileCompletion(profile: SlikuUserProfile): number {
   return Math.round(Math.min(100, Math.max(0, score)));
 }
 
+export function hydrateUserProfileFromServer(serverData: {
+  user?: {
+    user_id?: string;
+    email?: string | null;
+    nomor_hp?: string | null;
+  } | null;
+  merchant?: Record<string, unknown> | null;
+}): void {
+  if (typeof window === 'undefined') return;
+
+  const current = readUserProfile();
+  const srvUser = serverData?.user;
+  const srvMerchant = serverData?.merchant;
+
+  const parsedDoc = parseStoredDocumentLabel(
+    stringOrEmpty(srvMerchant?.document_url)
+  );
+
+  const serverStoreName = nonEmptyString(srvMerchant?.business_name);
+  const serverEmail = nonEmptyString(srvUser?.email);
+  const serverPhone = nonEmptyString(srvUser?.nomor_hp);
+
+  const nextProfile: SlikuUserProfile = {
+    ...current,
+    ...(srvMerchant?.merchant_id
+      ? { merchantId: String(srvMerchant.merchant_id) }
+      : {}),
+    storeName: serverStoreName ?? current.storeName,
+    ownerName:
+      serverStoreName && current.ownerName === DEFAULT_OWNER_NAME
+        ? serverStoreName
+        : current.ownerName,
+    logoUrl:
+      srvMerchant && 'logo_url' in srvMerchant
+        ? validLogoUrl(srvMerchant.logo_url)
+        : current.logoUrl,
+    email: serverEmail ?? current.email,
+    phone: serverPhone ?? current.phone,
+    jenisDokumen:
+      srvMerchant?.document_type === 'SKU'
+        ? 'SKU'
+        : srvMerchant?.document_type === 'NIB'
+          ? 'NIB'
+          : current.jenisDokumen,
+    nomorLegalitas:
+      srvMerchant && 'nib_number' in srvMerchant
+        ? stringOrEmpty(srvMerchant.nib_number)
+        : current.nomorLegalitas,
+    dokumenNama: parsedDoc.name || current.dokumenNama,
+    dokumenUkuran: parsedDoc.size || current.dokumenUkuran,
+    updatedAt:
+      nonEmptyString(srvMerchant?.updated_at) ?? current.updatedAt,
+  };
+
+  try {
+    localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+  } catch {
+    localStorage.setItem(
+      USER_PROFILE_STORAGE_KEY,
+      JSON.stringify({ ...nextProfile, logoUrl: null })
+    );
+  }
+
+  if (srvMerchant) {
+    try {
+      localStorage.setItem(
+        BUSINESS_PROFILE_STORAGE_KEY,
+        JSON.stringify(srvMerchant)
+      );
+    } catch {
+      localStorage.setItem(
+        BUSINESS_PROFILE_STORAGE_KEY,
+        JSON.stringify({ ...srvMerchant, logo_url: null })
+      );
+    }
+  }
+
+  dispatchProfileUpdatedEvent();
+}
+
+async function syncProfileToSupabase(profile: SlikuUserProfile): Promise<void> {
+  const userId = getLoggedInUserId();
+  if (!userId) return;
+
+  try {
+    const res = await fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        storeName: profile.storeName,
+        email: profile.email,
+        phone: profile.phone,
+        logoUrl: profile.logoUrl,
+        jenisDokumen: profile.jenisDokumen,
+        nomorLegalitas: profile.nomorLegalitas,
+        dokumenNama: profile.dokumenNama,
+        dokumenUkuran: profile.dokumenUkuran,
+      }),
+    });
+
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.merchant) {
+      hydrateUserProfileFromServer({
+        user: data.user,
+        merchant: data.merchant,
+      });
+    }
+  } catch {
+    // Tetap aman jika offline sementara; data sudah tersimpan di localStorage
+  }
+}
+
 export function saveUserProfile(
   profilePatch: Partial<SlikuUserProfile>,
   businessProfilePatch?: Record<string, unknown>
@@ -359,6 +533,7 @@ export function saveUserProfile(
   const current = readUserProfile();
 
   const nextProfile: SlikuUserProfile = {
+    ...(current.merchantId ? { merchantId: current.merchantId } : {}),
     ownerName:
       profilePatch.ownerName !== undefined
         ? nonEmptyString(profilePatch.ownerName) ?? DEFAULT_OWNER_NAME
@@ -413,7 +588,6 @@ export function saveUserProfile(
         JSON.stringify(nextProfile)
       );
     } catch {
-      // Fallback jika kuota localStorage penuh akibat ukuran data URL foto
       localStorage.setItem(
         USER_PROFILE_STORAGE_KEY,
         JSON.stringify({ ...nextProfile, logoUrl: null })
@@ -430,12 +604,15 @@ export function saveUserProfile(
       ...(businessProfilePatch ?? {}),
       nama_pemilik: nextProfile.ownerName,
       nama_usaha: nextProfile.storeName,
+      business_name: nextProfile.storeName,
       logo_url: nextProfile.logoUrl,
       email: nextProfile.email,
       nomor_telepon: nextProfile.phone,
       is_verified: nextProfile.isVerified,
       jenis_dokumen: nextProfile.jenisDokumen,
+      document_type: nextProfile.jenisDokumen,
       nomor_legalitas: nextProfile.nomorLegalitas,
+      nib_number: nextProfile.nomorLegalitas,
       dokumen_nama: nextProfile.dokumenNama,
       dokumen_ukuran: nextProfile.dokumenUkuran,
       updated_at: nextProfile.updatedAt,
@@ -464,6 +641,7 @@ export function saveUserProfile(
     }
 
     dispatchProfileUpdatedEvent();
+    void syncProfileToSupabase(nextProfile);
   }
 
   return nextProfile;
