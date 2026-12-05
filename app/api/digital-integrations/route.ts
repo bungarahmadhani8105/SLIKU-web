@@ -39,7 +39,7 @@ async function findMerchantByUserId(
             };
         }
         if (error.code !== '42P01') {
-            throw new Error(`[${tableName}] ${error.message}`);
+            throw new Error(`[${tableName}] ${error.message} (${error.code || ''})`);
         }
     }
     return { tableName: 'merchant' as const, merchant: null };
@@ -65,11 +65,15 @@ export async function GET(req: NextRequest) {
         const { data: sources, error: sourceError } = await supabase
             .from('digital_data_source')
             .select('*')
-            .eq('merchant_id', merchant.merchant_id);
+            .eq('merchant_id', String(merchant.merchant_id));
 
         if (sourceError && sourceError.code !== '42P01') {
             return NextResponse.json(
-                { error: `[digital_data_source] ${sourceError.message}` },
+                {
+                    error: `[digital_data_source] ${sourceError.message}`,
+                    code: sourceError.code,
+                    details: sourceError.details,
+                },
                 { status: 500 }
             );
         }
@@ -133,10 +137,16 @@ export async function POST(req: NextRequest) {
 
         const supabase = getAdminSupabase();
         const nowIso = new Date().toISOString();
-        const lastSyncedAt =
+        const rawSynced =
             connectionsStatus === 'ACTIVE'
                 ? body?.last_synced_at || nowIso
                 : body?.last_synced_at ?? null;
+        const lastSyncedAt =
+            typeof rawSynced === 'string' && !Number.isNaN(Date.parse(rawSynced))
+                ? new Date(rawSynced).toISOString()
+                : connectionsStatus === 'ACTIVE'
+                    ? nowIso
+                    : null;
 
         const { tableName, merchant: existingMerchant } = await findMerchantByUserId(
             supabase,
@@ -148,7 +158,7 @@ export async function POST(req: NextRequest) {
             const { data: createdMerchant, error: createErr } = await supabase
                 .from(tableName)
                 .insert({
-                    merchant_id: crypto.randomUUID(),
+                    merchant_id: `mrc-${crypto.randomUUID().slice(0, 8)}`,
                     user_id: userId,
                     business_name: 'Usaha SLIKU',
                     highest_confidence_level: highestConfidenceLevel,
@@ -158,7 +168,11 @@ export async function POST(req: NextRequest) {
 
             if (createErr) {
                 return NextResponse.json(
-                    { error: `[insert ${tableName}] ${createErr.message}` },
+                    {
+                        error: `[insert ${tableName}] ${createErr.message}`,
+                        code: createErr.code,
+                        details: createErr.details,
+                    },
                     { status: 500 }
                 );
             }
@@ -176,7 +190,11 @@ export async function POST(req: NextRequest) {
 
         if (findSrcErr && findSrcErr.code !== '42P01') {
             return NextResponse.json(
-                { error: `[select digital_data_source] ${findSrcErr.message}` },
+                {
+                    error: `[select digital_data_source] ${findSrcErr.message}`,
+                    code: findSrcErr.code,
+                    details: findSrcErr.details,
+                },
                 { status: 500 }
             );
         }
@@ -196,13 +214,17 @@ export async function POST(req: NextRequest) {
             const { data: updated, error: updErr } = await supabase
                 .from('digital_data_source')
                 .update(baseFields)
-                .eq('source_id', existingSource.source_id)
+                .eq('source_id', String(existingSource.source_id))
                 .select('*')
                 .single();
 
             if (updErr) {
                 return NextResponse.json(
-                    { error: `[update digital_data_source] ${updErr.message}` },
+                    {
+                        error: `[update digital_data_source] ${updErr.message}`,
+                        code: updErr.code,
+                        details: updErr.details,
+                    },
                     { status: 500 }
                 );
             }
@@ -211,7 +233,7 @@ export async function POST(req: NextRequest) {
             const { data: inserted, error: insErr } = await supabase
                 .from('digital_data_source')
                 .insert({
-                    source_id: crypto.randomUUID(),
+                    source_id: `src-${channelType.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}`,
                     ...baseFields,
                 })
                 .select('*')
@@ -219,7 +241,11 @@ export async function POST(req: NextRequest) {
 
             if (insErr) {
                 return NextResponse.json(
-                    { error: `[insert digital_data_source] ${insErr.message}` },
+                    {
+                        error: `[insert digital_data_source] ${insErr.message}`,
+                        code: insErr.code,
+                        details: insErr.details,
+                    },
                     { status: 500 }
                 );
             }
