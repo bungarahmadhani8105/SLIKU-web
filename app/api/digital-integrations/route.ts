@@ -3,13 +3,16 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
 function getAdminSupabase() {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const url =
+        process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const secretKey =
-        process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+        process.env.SUPABASE_SERVICE_ROLE_KEY ||
+        process.env.SUPABASE_SECRET_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!url || !secretKey) {
         throw new Error(
-            'Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY'
+            'Konfigurasi Supabase (URL / Key) di environment belum lengkap.'
         );
     }
 
@@ -18,18 +21,28 @@ function getAdminSupabase() {
     });
 }
 
-async function resolveMerchantTable(
-    supabase: ReturnType<typeof getAdminSupabase>
-): Promise<'merchant' | 'merchants'> {
-    const { error } = await supabase
-        .from('merchant')
-        .select('merchant_id')
-        .limit(1);
+async function findMerchantByUserId(
+    supabase: ReturnType<typeof getAdminSupabase>,
+    userId: string
+) {
+    for (const tableName of ['merchant', 'merchants'] as const) {
+        const { data, error } = await supabase
+            .from(tableName)
+            .select('*')
+            .eq('user_id', userId)
+            .limit(1);
 
-    if (error && error.code === '42P01') {
-        return 'merchants';
+        if (!error) {
+            return {
+                tableName,
+                merchant: (data && data[0]) || null,
+            };
+        }
+        if (error.code !== '42P01') {
+            throw new Error(`[${tableName}] ${error.message}`);
+        }
     }
-    return 'merchant';
+    return { tableName: 'merchant' as const, merchant: null };
 }
 
 export async function GET(req: NextRequest) {
@@ -43,57 +56,41 @@ export async function GET(req: NextRequest) {
         }
 
         const supabase = getAdminSupabase();
-        const merchantTable = await resolveMerchantTable(supabase);
+        const { merchant } = await findMerchantByUserId(supabase, userId);
 
-        const { data: merchantRows, error: merchantError } = await supabase
-            .from(merchantTable)
-            .select('*')
-            .eq('user_id', userId)
-            .order('updated_at', { ascending: false })
-            .limit(1);
-
-        if (merchantError) {
-            return NextResponse.json(
-                { error: merchantError.message },
-                { status: 500 }
-            );
-        }
-
-        const merchant = (merchantRows && merchantRows[0]) || null;
         if (!merchant?.merchant_id) {
             return NextResponse.json({ merchant: null, sources: [] }, { status: 200 });
         }
 
         const { data: sources, error: sourceError } = await supabase
             .from('digital_data_source')
-            .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
-            .eq('merchant_id', merchant.merchant_id)
-            .order('last_synced_at', { ascending: false });
+            .select('*')
+            .eq('merchant_id', merchant.merchant_id);
 
-        if (sourceError && sourceError.code === '42P01') {
+        if (sourceError && sourceError.code !== '42P01') {
             return NextResponse.json(
-                { merchant, sources: [], tableMissing: true },
-                { status: 200 }
-            );
-        }
-
-        if (sourceError) {
-            return NextResponse.json(
-                { error: sourceError.message },
+                { error: `[digital_data_source] ${sourceError.message}` },
                 { status: 500 }
             );
         }
 
-        const normalizedSources = (sources || []).map((row) => ({
-            source_id: row.source_id,
-            merchant_id: row.merchant_id,
-            provider_type: row.channel_type,
-            channel_type: row.channel_type,
-            provider_name: row.provider_name,
-            connection_status: row.connections_status,
-            connections_status: row.connections_status,
-            last_synced_at: row.last_synced_at,
-        }));
+        const normalizedSources = (sources || []).map((row) => {
+            const r = row as Record<string, unknown>;
+            const channel = String(r.channel_type || r.provider_type || '');
+            const status = String(
+                r.connections_status || r.connection_status || 'DISCONNECTED'
+            );
+            return {
+                source_id: r.source_id,
+                merchant_id: r.merchant_id,
+                provider_type: channel,
+                channel_type: channel,
+                provider_name: r.provider_name || channel,
+                connection_status: status,
+                connections_status: status,
+                last_synced_at: r.last_synced_at ?? null,
+            };
+        });
 
         return NextResponse.json(
             {
@@ -135,53 +132,33 @@ export async function POST(req: NextRequest) {
         }
 
         const supabase = getAdminSupabase();
-        const merchantTable = await resolveMerchantTable(supabase);
         const nowIso = new Date().toISOString();
         const lastSyncedAt =
             connectionsStatus === 'ACTIVE'
                 ? body?.last_synced_at || nowIso
                 : body?.last_synced_at ?? null;
 
-        const { data: merchantRows, error: findMerchantError } = await supabase
-            .from(merchantTable)
-            .select('*')
-            .eq('user_id', userId)
-            .order('updated_at', { ascending: false })
-            .limit(1);
-
-        if (findMerchantError) {
-            return NextResponse.json(
-                { error: findMerchantError.message },
-                { status: 500 }
-            );
-        }
-
-        let merchant = (merchantRows && merchantRows[0]) || null;
+        const { tableName, merchant: existingMerchant } = await findMerchantByUserId(
+            supabase,
+            userId
+        );
+        let merchant = existingMerchant;
 
         if (!merchant?.merchant_id) {
-            const { data: createdMerchant, error: createMerchantError } =
-                await supabase
-                    .from(merchantTable)
-                    .insert({
-                        merchant_id: crypto.randomUUID(),
-                        user_id: userId,
-                        business_name: 'Usaha SLIKU',
-                        business_address: '-',
-                        business_location: '-',
-                        business_duration_years: 0,
-                        business_category: 'UMKM',
-                        document_type: 'NIB',
-                        current_cash_balance: 0,
-                        highest_confidence_level: highestConfidenceLevel,
-                        created_at: nowIso,
-                        updated_at: nowIso,
-                    })
-                    .select('*')
-                    .single();
+            const { data: createdMerchant, error: createErr } = await supabase
+                .from(tableName)
+                .insert({
+                    merchant_id: crypto.randomUUID(),
+                    user_id: userId,
+                    business_name: 'Usaha SLIKU',
+                    highest_confidence_level: highestConfidenceLevel,
+                })
+                .select('*')
+                .single();
 
-            if (createMerchantError) {
+            if (createErr) {
                 return NextResponse.json(
-                    { error: createMerchantError.message },
+                    { error: `[insert ${tableName}] ${createErr.message}` },
                     { status: 500 }
                 );
             }
@@ -189,16 +166,25 @@ export async function POST(req: NextRequest) {
         }
 
         const merchantId = String(merchant.merchant_id);
-        let savedSource: Record<string, unknown> | null = null;
 
-        const { data: existingSource } = await supabase
+        const { data: existingRows, error: findSrcErr } = await supabase
             .from('digital_data_source')
-            .select('source_id')
+            .select('*')
             .eq('merchant_id', merchantId)
             .eq('channel_type', channelType)
-            .maybeSingle();
+            .limit(1);
 
-        const sourcePayload = {
+        if (findSrcErr && findSrcErr.code !== '42P01') {
+            return NextResponse.json(
+                { error: `[select digital_data_source] ${findSrcErr.message}` },
+                { status: 500 }
+            );
+        }
+
+        const existingSource = (existingRows && existingRows[0]) || null;
+        let savedSource: Record<string, unknown> | null = existingSource;
+
+        const baseFields: Record<string, unknown> = {
             merchant_id: merchantId,
             channel_type: channelType,
             provider_name: providerName || channelType,
@@ -207,44 +193,43 @@ export async function POST(req: NextRequest) {
         };
 
         if (existingSource?.source_id) {
-            const { data: updated, error: updateErr } = await supabase
+            const { data: updated, error: updErr } = await supabase
                 .from('digital_data_source')
-                .update(sourcePayload)
+                .update(baseFields)
                 .eq('source_id', existingSource.source_id)
-                .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
+                .select('*')
                 .single();
 
-            if (updateErr && updateErr.code !== '42P01') {
+            if (updErr) {
                 return NextResponse.json(
-                    { error: updateErr.message },
+                    { error: `[update digital_data_source] ${updErr.message}` },
                     { status: 500 }
                 );
             }
-            savedSource = updated || null;
+            savedSource = updated;
         } else {
-            const { data: inserted, error: insertErr } = await supabase
+            const { data: inserted, error: insErr } = await supabase
                 .from('digital_data_source')
                 .insert({
                     source_id: crypto.randomUUID(),
-                    ...sourcePayload,
+                    ...baseFields,
                 })
-                .select('source_id, merchant_id, channel_type, provider_name, connections_status, last_synced_at')
+                .select('*')
                 .single();
 
-            if (insertErr && insertErr.code !== '42P01') {
+            if (insErr) {
                 return NextResponse.json(
-                    { error: insertErr.message },
+                    { error: `[insert digital_data_source] ${insErr.message}` },
                     { status: 500 }
                 );
             }
-            savedSource = inserted || null;
+            savedSource = inserted;
         }
 
         const { data: updatedMerchant } = await supabase
-            .from(merchantTable)
+            .from(tableName)
             .update({
                 highest_confidence_level: highestConfidenceLevel,
-                updated_at: nowIso,
             })
             .eq('merchant_id', merchantId)
             .select('*')
