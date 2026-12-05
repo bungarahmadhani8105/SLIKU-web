@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
 
 function getAdminSupabase() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -44,20 +45,22 @@ export async function GET(req: NextRequest) {
         const supabase = getAdminSupabase();
         const merchantTable = await resolveMerchantTable(supabase);
 
-        const [{ data: userRow, error: userError }, { data: merchantRows, error: merchantError }] =
-            await Promise.all([
-                supabase
-                    .from('users')
-                    .select('user_id, email, nomor_hp, status_akun, created_at')
-                    .eq('user_id', userId)
-                    .maybeSingle(),
-                supabase
-                    .from(merchantTable)
-                    .select('*')
-                    .eq('user_id', userId)
-                    .order('updated_at', { ascending: false })
-                    .limit(1),
-            ]);
+        const [
+            { data: userRow, error: userError },
+            { data: merchantRows, error: merchantError },
+        ] = await Promise.all([
+            supabase
+                .from('users')
+                .select('user_id, email, nomor_hp, status_akun, created_at')
+                .eq('user_id', userId)
+                .maybeSingle(),
+            supabase
+                .from(merchantTable)
+                .select('*')
+                .eq('user_id', userId)
+                .order('updated_at', { ascending: false })
+                .limit(1),
+        ]);
 
         if (userError) {
             return NextResponse.json({ error: userError.message }, { status: 500 });
@@ -90,7 +93,10 @@ export async function POST(req: NextRequest) {
 
         if (!userId) {
             return NextResponse.json(
-                { error: 'Sesi pengguna tidak ditemukan. Silakan masuk ulang.' },
+                {
+                    error:
+                        'Sesi login belum tersambung ke akun Supabase. Silakan klik Keluar lalu Masuk ulang.',
+                },
                 { status: 401 }
             );
         }
@@ -99,16 +105,48 @@ export async function POST(req: NextRequest) {
         const merchantTable = await resolveMerchantTable(supabase);
         const nowIso = new Date().toISOString();
 
-        // 1. Perbarui email / nomor_hp di tabel users jika dikirim
+        // Pastikan user_id benar-benar ada di tabel users
+        const { data: existingUser, error: checkUserError } = await supabase
+            .from('users')
+            .select('user_id, email, nomor_hp, status_akun, created_at')
+            .eq('user_id', userId)
+            .maybeSingle();
+
+        if (checkUserError) {
+            return NextResponse.json(
+                { error: checkUserError.message },
+                { status: 500 }
+            );
+        }
+
+        if (!existingUser) {
+            return NextResponse.json(
+                {
+                    error:
+                        'Akun login tidak ditemukan di tabel users. Silakan klik Keluar lalu Masuk ulang.',
+                },
+                { status: 401 }
+            );
+        }
+
+        // 1. Perbarui email / nomor_hp di tabel users jika valid
         const userUpdate: Record<string, string> = {};
-        if (typeof body?.email === 'string' && body.email.trim()) {
+        if (
+            typeof body?.email === 'string' &&
+            body.email.trim() &&
+            body.email.trim() !== 'user@email.com'
+        ) {
             userUpdate.email = body.email.trim().toLowerCase();
         }
-        if (typeof body?.phone === 'string' && body.phone.trim()) {
+        if (
+            typeof body?.phone === 'string' &&
+            body.phone.trim() &&
+            body.phone.trim() !== '0812 3456 7890'
+        ) {
             userUpdate.nomor_hp = body.phone.trim();
         }
 
-        let updatedUser = null;
+        let updatedUser = existingUser;
         if (Object.keys(userUpdate).length > 0) {
             const { data: uData } = await supabase
                 .from('users')
@@ -116,7 +154,9 @@ export async function POST(req: NextRequest) {
                 .eq('user_id', userId)
                 .select('user_id, email, nomor_hp, status_akun, created_at')
                 .maybeSingle();
-            updatedUser = uData || null;
+            if (uData) {
+                updatedUser = uData;
+            }
         }
 
         // 2. Cek apakah baris merchant untuk user_id ini sudah ada
@@ -159,18 +199,6 @@ export async function POST(req: NextRequest) {
         if (documentLabel !== undefined) {
             merchantPayload.document_url = documentLabel;
         }
-        if (typeof body?.businessAddress === 'string' && body.businessAddress.trim()) {
-            merchantPayload.business_address = body.businessAddress.trim();
-        }
-        if (typeof body?.businessLocation === 'string' && body.businessLocation.trim()) {
-            merchantPayload.business_location = body.businessLocation.trim();
-        }
-        if (typeof body?.businessDurationYears === 'number') {
-            merchantPayload.business_duration_years = body.businessDurationYears;
-        }
-        if (typeof body?.businessCategory === 'string' && body.businessCategory.trim()) {
-            merchantPayload.business_category = body.businessCategory.trim();
-        }
 
         let savedMerchant = null;
 
@@ -184,16 +212,21 @@ export async function POST(req: NextRequest) {
 
             if (updateError) {
                 return NextResponse.json(
-                    { error: updateError.message },
+                    { error: `Gagal update merchant: ${updateError.message}` },
                     { status: 500 }
                 );
             }
             savedMerchant = updatedData;
         } else {
-            const insertPayload: Record<string, unknown> = {
+            const baseInsertPayload: Record<string, unknown> = {
+                merchant_id: crypto.randomUUID(),
                 user_id: userId,
                 business_name:
                     (merchantPayload.business_name as string) || 'Usaha SLIKU',
+                business_address: '-',
+                business_location: '-',
+                business_duration_years: 0,
+                business_category: 'UMKM',
                 document_type: (merchantPayload.document_type as string) || 'NIB',
                 nib_number: (merchantPayload.nib_number as string | null) ?? null,
                 document_url: (merchantPayload.document_url as string | null) ?? null,
@@ -206,37 +239,32 @@ export async function POST(req: NextRequest) {
 
             const { data: insertedData, error: insertError } = await supabase
                 .from(merchantTable)
-                .insert(insertPayload)
+                .insert(baseInsertPayload)
                 .select('*')
                 .single();
 
             if (insertError) {
-                // Fallback jika ada kolom tambahan yang bersifat NOT NULL di skema Supabase
-                if (insertError.code === '23502') {
-                    const fallbackPayload: Record<string, unknown> = {
-                        ...insertPayload,
-                        business_address: '-',
-                        business_location: '-',
-                        business_duration_years: 0,
-                        business_category: 'UMKM',
-                    };
+                // Jika merchant_id bertipe integer/serial (bukan UUID), coba ulang tanpa merchant_id manual
+                if (insertError.code === '22P02') {
+                    const withoutManualId = { ...baseInsertPayload };
+                    delete withoutManualId.merchant_id;
 
                     const { data: retryData, error: retryError } = await supabase
                         .from(merchantTable)
-                        .insert(fallbackPayload)
+                        .insert(withoutManualId)
                         .select('*')
                         .single();
 
                     if (retryError) {
                         return NextResponse.json(
-                            { error: retryError.message },
+                            { error: `Gagal simpan merchant: ${retryError.message}` },
                             { status: 500 }
                         );
                     }
                     savedMerchant = retryData;
                 } else {
                     return NextResponse.json(
-                        { error: insertError.message },
+                        { error: `Gagal simpan merchant: ${insertError.message}` },
                         { status: 500 }
                     );
                 }

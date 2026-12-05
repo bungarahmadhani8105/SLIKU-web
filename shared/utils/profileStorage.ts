@@ -3,6 +3,7 @@ export const BUSINESS_PROFILE_STORAGE_KEY = 'sliku_business_profile';
 export const USER_PREFERENCES_STORAGE_KEY = 'sliku_user_preferences';
 export const DRAFT_TUJUAN_SESSION_KEY = 'sliku_draft_tujuan_penggunaan';
 export const PROFILE_UPDATED_EVENT = 'sliku-profile-updated';
+export const PROFILE_SYNC_ERROR_EVENT = 'sliku-profile-sync-error';
 
 export const DEFAULT_OWNER_NAME = 'Bu Rina';
 export const DEFAULT_STORE_NAME = 'Warung Maju';
@@ -368,6 +369,13 @@ export function dispatchProfileUpdatedEvent(): void {
   window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
 }
 
+function dispatchSyncErrorEvent(message: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(PROFILE_SYNC_ERROR_EVENT, { detail: message })
+  );
+}
+
 export function calculateProfileCompletion(profile: SlikuUserProfile): number {
   let score = 0;
 
@@ -492,9 +500,16 @@ export function hydrateUserProfileFromServer(serverData: {
   dispatchProfileUpdatedEvent();
 }
 
-async function syncProfileToSupabase(profile: SlikuUserProfile): Promise<void> {
+export async function syncProfileToSupabase(
+  profile: SlikuUserProfile
+): Promise<{ ok: boolean; error?: string }> {
   const userId = getLoggedInUserId();
-  if (!userId) return;
+  if (!userId) {
+    const msg =
+      'Sesi login lama terdeteksi. Klik Keluar lalu Masuk ulang agar profil tersimpan ke Supabase.';
+    dispatchSyncErrorEvent(msg);
+    return { ok: false, error: msg };
+  }
 
   try {
     const res = await fetch('/api/profile', {
@@ -513,22 +528,34 @@ async function syncProfileToSupabase(profile: SlikuUserProfile): Promise<void> {
       }),
     });
 
-    if (!res.ok) return;
     const data = await res.json();
+
+    if (!res.ok) {
+      const errMsg =
+        data?.error || 'Gagal menyimpan profil usaha ke Supabase.';
+      dispatchSyncErrorEvent(errMsg);
+      return { ok: false, error: errMsg };
+    }
+
     if (data?.merchant) {
       hydrateUserProfileFromServer({
         user: data.user,
         merchant: data.merchant,
       });
     }
+
+    return { ok: true };
   } catch {
-    // Tetap aman jika offline sementara; data sudah tersimpan di localStorage
+    const netErr = 'Gangguan jaringan saat menghubungi Supabase.';
+    dispatchSyncErrorEvent(netErr);
+    return { ok: false, error: netErr };
   }
 }
 
 export function saveUserProfile(
   profilePatch: Partial<SlikuUserProfile>,
-  businessProfilePatch?: Record<string, unknown>
+  businessProfilePatch?: Record<string, unknown>,
+  skipAutoSync = false
 ): SlikuUserProfile {
   const current = readUserProfile();
 
@@ -641,7 +668,10 @@ export function saveUserProfile(
     }
 
     dispatchProfileUpdatedEvent();
-    void syncProfileToSupabase(nextProfile);
+
+    if (!skipAutoSync) {
+      void syncProfileToSupabase(nextProfile);
+    }
   }
 
   return nextProfile;

@@ -11,8 +11,10 @@ import {
   DEFAULT_USER_PROFILE,
   DRAFT_TUJUAN_SESSION_KEY,
   JenisDokumenLegalitas,
+  PROFILE_SYNC_ERROR_EVENT,
   TujuanOptionId,
   saveUserProfile,
+  syncProfileToSupabase,
 } from '../../../../shared/utils/profileStorage';
 
 export type ProfilUsahaTabKey = 'profil-akun' | 'tujuan-penggunaan';
@@ -42,7 +44,7 @@ const COMPACT_NAV_ITEMS: { key: DashboardMenuKey; label: string }[] = [
   { key: 'credit-scoring', label: 'Credit Scoring' },
 ];
 
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 
 function readSessionGoalsRaw(): string | null {
   if (typeof window === 'undefined') return null;
@@ -111,9 +113,9 @@ export function ProfilUsahaForm({
   const nomorLegalitas = nomorLegalitasDraft ?? savedProfile.nomorLegalitas;
   const savedFileObj: SelectedDocFile | null = savedProfile.dokumenNama
     ? {
-        name: savedProfile.dokumenNama,
-        sizeLabel: savedProfile.dokumenUkuran || 'Tersimpan',
-      }
+      name: savedProfile.dokumenNama,
+      sizeLabel: savedProfile.dokumenUkuran || 'Tersimpan',
+    }
     : null;
   const selectedFile =
     selectedFileDraft !== undefined ? selectedFileDraft : savedFileObj;
@@ -130,6 +132,19 @@ export function ProfilUsahaForm({
 
   const draftGoals =
     draftGoalsOverride ?? parsedSessionGoals ?? savedProfile.tujuanPenggunaan;
+
+  // Dengarkan error sinkronisasi Supabase dari edit inline (nama usaha / foto)
+  useEffect(() => {
+    const handleSyncError = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail) {
+        setFormError(detail);
+      }
+    };
+    window.addEventListener(PROFILE_SYNC_ERROR_EVENT, handleSyncError);
+    return () =>
+      window.removeEventListener(PROFILE_SYNC_ERROR_EVENT, handleSyncError);
+  }, []);
 
   // Tutup dropdown menu akun saat klik di luar
   useEffect(() => {
@@ -212,10 +227,12 @@ export function ProfilUsahaForm({
     email?: string;
     phone?: string;
   }) => {
+    setFormError('');
     saveUserProfile(patch);
   };
 
   const handleSaveLogoImmediately = (nextLogoUrl: string | null) => {
+    setFormError('');
     saveUserProfile({ logoUrl: nextLogoUrl });
     setLogoUrlDraft(undefined);
   };
@@ -233,8 +250,9 @@ export function ProfilUsahaForm({
     setResetToken((prev) => prev + 1);
   };
 
-  const handleSubmitTab1 = (e: React.FormEvent) => {
+  const handleSubmitTab1 = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingTab1) return;
     setFormError('');
 
     const nextFieldErrors: Record<string, boolean> = {
@@ -247,8 +265,8 @@ export function ProfilUsahaForm({
     if (Object.values(nextFieldErrors).some(Boolean) || fileError || logoError) {
       setFormError(
         fileError ||
-          logoError ||
-          'Kolom bertanda * wajib diisi sebelum melanjutkan.'
+        logoError ||
+        'Kolom bertanda * wajib diisi sebelum melanjutkan.'
       );
       return;
     }
@@ -272,24 +290,37 @@ export function ProfilUsahaForm({
         ? ownerName.trim()
         : trimmedStore;
 
-    saveUserProfile({
-      storeName: trimmedStore,
-      ownerName: resolvedOwner,
-      logoUrl,
-      email: email.trim() || DEFAULT_USER_PROFILE.email,
-      phone: phone.trim() || DEFAULT_USER_PROFILE.phone,
-      isVerified: true,
-      jenisDokumen,
-      nomorLegalitas: nomorLegalitas.trim(),
-      dokumenNama: selectedFile!.name,
-      dokumenUkuran: selectedFile!.sizeLabel,
-    });
+    const saved = saveUserProfile(
+      {
+        storeName: trimmedStore,
+        ownerName: resolvedOwner,
+        logoUrl,
+        email: email.trim() || DEFAULT_USER_PROFILE.email,
+        phone: phone.trim() || DEFAULT_USER_PROFILE.phone,
+        isVerified: true,
+        jenisDokumen,
+        nomorLegalitas: nomorLegalitas.trim(),
+        dokumenNama: selectedFile!.name,
+        dokumenUkuran: selectedFile!.sizeLabel,
+      },
+      undefined,
+      true
+    );
+
+    const syncResult = await syncProfileToSupabase(saved);
+    setIsSavingTab1(false);
+
+    if (!syncResult.ok) {
+      setFormError(
+        syncResult.error || 'Gagal menyimpan data ke tabel merchant Supabase.'
+      );
+      return;
+    }
 
     setLogoUrlDraft(undefined);
     setJenisDokumenDraft(null);
     setNomorLegalitasDraft(null);
     setSelectedFileDraft(undefined);
-    setIsSavingTab1(false);
     setActiveTab('tujuan-penggunaan');
   };
 
@@ -427,9 +458,8 @@ export function ProfilUsahaForm({
                 {storeName}
               </span>
               <svg
-                className={`w-4 h-4 transition-transform ${
-                  showAccountMenu ? 'rotate-180' : ''
-                }`}
+                className={`w-4 h-4 transition-transform ${showAccountMenu ? 'rotate-180' : ''
+                  }`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -536,11 +566,10 @@ export function ProfilUsahaForm({
               key={item.key}
               type="button"
               onClick={() => onNavigateMenu(item.key)}
-              className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
-                active
+              className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${active
                   ? 'bg-[#568172] text-white'
                   : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
+                }`}
             >
               {item.label}
             </button>
@@ -628,11 +657,10 @@ export function ProfilUsahaForm({
                 role="tab"
                 aria-selected={isTab1}
                 onClick={() => switchToTab('profil-akun')}
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] rounded-t-xl ${
-                  isTab1
+                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] rounded-t-xl ${isTab1
                     ? 'border-[#0B3844] text-[#0B3844] font-bold'
                     : 'border-transparent text-[#5A7178] hover:text-[#0B3844] font-semibold'
-                }`}
+                  }`}
               >
                 <svg
                   className="w-4 h-4 shrink-0"
@@ -649,11 +677,10 @@ export function ProfilUsahaForm({
                 role="tab"
                 aria-selected={!isTab1}
                 onClick={() => switchToTab('tujuan-penggunaan')}
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] rounded-t-xl ${
-                  !isTab1
+                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm transition-all cursor-pointer border-b-[3px] rounded-t-xl ${!isTab1
                     ? 'border-[#0B3844] text-[#0B3844] font-bold'
                     : 'border-transparent text-[#5A7178] hover:text-[#0B3844] font-semibold'
-                }`}
+                  }`}
               >
                 <svg
                   className="w-4 h-4 shrink-0"
@@ -780,18 +807,16 @@ export function ProfilUsahaForm({
                                   }));
                                   if (formError) setFormError('');
                                 }}
-                                className={`flex items-center gap-3 py-3 px-4 rounded-2xl border text-sm font-bold transition-all cursor-pointer ${
-                                  isSelected
+                                className={`flex items-center gap-3 py-3 px-4 rounded-2xl border text-sm font-bold transition-all cursor-pointer ${isSelected
                                     ? 'border-[#0B3844] border-[1.5px] bg-white text-[#0B3844]'
                                     : 'border-[#E2E5DE] bg-[#FBFBF9] text-[#68797E] hover:border-[#0B3844]/40'
-                                }`}
+                                  }`}
                               >
                                 <span
-                                  className={`w-4 h-4 rounded-full flex items-center justify-center border shrink-0 ${
-                                    isSelected
+                                  className={`w-4 h-4 rounded-full flex items-center justify-center border shrink-0 ${isSelected
                                       ? 'border-[#0B3844] bg-[#0B3844]'
                                       : 'border-[#C5CCC8] bg-[#E5E8E3]'
-                                  }`}
+                                    }`}
                                 >
                                   {isSelected && (
                                     <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -838,11 +863,10 @@ export function ProfilUsahaForm({
                               ? 'Masukkan nomor NIB'
                               : 'Masukkan nomor SKU'
                           }
-                          className={`w-full rounded-2xl border px-4 py-3 text-sm text-[#10343E] placeholder:text-[#98A6AA] outline-none transition-all ${
-                            fieldErrors.nomorLegalitas
+                          className={`w-full rounded-2xl border px-4 py-3 text-sm text-[#10343E] placeholder:text-[#98A6AA] outline-none transition-all ${fieldErrors.nomorLegalitas
                               ? 'border-[#B93829] bg-[#FDE8E5]/20 focus:ring-2 focus:ring-[#B93829]/20'
                               : 'border-[#DCE0D8] bg-white focus:border-[#0B3844] focus:ring-2 focus:ring-[#0B3844]/10'
-                          }`}
+                            }`}
                         />
                       </div>
 
@@ -872,13 +896,12 @@ export function ProfilUsahaForm({
                             onDragLeave={() => setIsDragging(false)}
                             onDrop={handleDropFile}
                             onClick={() => fileInputRef.current?.click()}
-                            className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${
-                              isDragging
+                            className={`rounded-2xl border-2 border-dashed p-6 text-center transition-all cursor-pointer ${isDragging
                                 ? 'border-[#0B3844] bg-[#D8F1C4]/25'
                                 : fieldErrors.dokumen || fileError
-                                ? 'border-[#B93829] bg-[#FDE8E5]/20'
-                                : 'border-[#D3CCB4] bg-[#FAF7EB] hover:border-[#0B3844]/60 hover:bg-[#F5F1DF]'
-                            }`}
+                                  ? 'border-[#B93829] bg-[#FDE8E5]/20'
+                                  : 'border-[#D3CCB4] bg-[#FAF7EB] hover:border-[#0B3844]/60 hover:bg-[#F5F1DF]'
+                              }`}
                           >
                             <div className="w-11 h-11 rounded-full bg-white/80 border border-[#DCE2DA] text-[#0B3844] flex items-center justify-center mx-auto mb-2.5">
                               <svg
