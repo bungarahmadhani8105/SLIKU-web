@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
@@ -13,6 +13,8 @@ import {
   EVIDENCE_RECEIPTS_STORAGE_KEY,
   RECONCILIATION_AUDITS_STORAGE_KEY,
   getActiveMerchantId,
+  getLoggedInUserIdForClosing,
+  hydrateDailyClosingsFromServer,
   readClosedDailyClosings,
 } from '../../../../shared/utils/dailyClosingStorage';
 
@@ -122,7 +124,7 @@ export function RiwayatBukuKas({
   const [showNotifPopover, setShowNotifPopover] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
 
-  const loadHistoryFromStorage = () => {
+  const loadHistoryFromStorage = useCallback(() => {
     try {
       const merchantId = getActiveMerchantId();
       const records = readClosedDailyClosings(merchantId);
@@ -137,7 +139,36 @@ export function RiwayatBukuKas({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  const syncHistoryFromSupabase = useCallback(async () => {
+    const userId = getLoggedInUserIdForClosing();
+    if (!userId) {
+      loadHistoryFromStorage();
+      return;
+    }
+
+    try {
+      const res = await fetch(
+        `/api/daily-closing?user_id=${encodeURIComponent(userId)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        hydrateDailyClosingsFromServer(data);
+        const merchantId =
+          data?.merchant?.merchant_id || getActiveMerchantId();
+        const records = readClosedDailyClosings(merchantId);
+        setAllClosedRecords(records);
+        setLoadError('');
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      // Fallback ke data lokal bila jaringan sedang offline
+    }
+
+    loadHistoryFromStorage();
+  }, [loadHistoryFromStorage]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -154,6 +185,7 @@ export function RiwayatBukuKas({
       setDraftFilter(initialFilter);
       setAppliedFilter(initialFilter);
       loadHistoryFromStorage();
+      void syncHistoryFromSupabase();
     }, 60);
 
     const handleRefresh = () => {
@@ -179,7 +211,7 @@ export function RiwayatBukuKas({
       window.removeEventListener(DAILY_CLOSINGS_UPDATED_EVENT, handleRefresh);
       window.removeEventListener('storage', handleStorage);
     };
-  }, []);
+  }, [loadHistoryFromStorage, syncHistoryFromSupabase]);
 
   useEffect(() => {
     if (!showAccountMenu) return;
@@ -243,15 +275,21 @@ export function RiwayatBukuKas({
     let nextStart = defaultRange.startDate;
     let nextEnd = defaultRange.endDate;
 
-    // Jika catatan tertua lebih lama dari 30 hari, perluas otomatis ke rentang data aktual
     if (allClosedRecords.length > 0) {
       const oldestDate =
         allClosedRecords[allClosedRecords.length - 1].closing_date;
       const newestDate = allClosedRecords[0].closing_date;
-      if (oldestDate < defaultRange.startDate || newestDate > defaultRange.endDate) {
+      if (
+        oldestDate < defaultRange.startDate ||
+        newestDate > defaultRange.endDate
+      ) {
         nextPreset = 'custom_range';
-        nextStart = oldestDate < defaultRange.startDate ? oldestDate : defaultRange.startDate;
-        nextEnd = newestDate > defaultRange.endDate ? newestDate : defaultRange.endDate;
+        nextStart =
+          oldestDate < defaultRange.startDate
+            ? oldestDate
+            : defaultRange.startDate;
+        nextEnd =
+          newestDate > defaultRange.endDate ? newestDate : defaultRange.endDate;
       }
     }
 
@@ -270,7 +308,7 @@ export function RiwayatBukuKas({
     setIsLoading(true);
     setLoadError('');
     setTimeout(() => {
-      loadHistoryFromStorage();
+      void syncHistoryFromSupabase();
     }, 100);
   };
 
@@ -415,9 +453,8 @@ export function RiwayatBukuKas({
                 {profile.storeName}
               </span>
               <svg
-                className={`w-4 h-4 transition-transform ${
-                  showAccountMenu ? 'rotate-180' : ''
-                }`}
+                className={`w-4 h-4 transition-transform ${showAccountMenu ? 'rotate-180' : ''
+                  }`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -530,11 +567,10 @@ export function RiwayatBukuKas({
               key={item.key}
               type="button"
               onClick={() => onNavigateMenu(item.key)}
-              className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
-                active
+              className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${active
                   ? 'bg-[#528070] text-white'
                   : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
+                }`}
             >
               {item.label}
             </button>
@@ -618,7 +654,7 @@ export function RiwayatBukuKas({
                 </div>
               </div>
 
-              {/* Filter Bar (tampilkan saat ada data atau sedang memuat/filter) */}
+              {/* Filter Bar */}
               {!isLoading && !loadError && allClosedRecords.length > 0 && (
                 <div className="mt-6 bg-white rounded-2xl p-3.5 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#ECE8D9] z-20 relative">
                   <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
@@ -662,7 +698,7 @@ export function RiwayatBukuKas({
                         </svg>
                       </div>
 
-                      {/* Pemilih Rentang Tanggal (start_date - end_date) */}
+                      {/* Pemilih Rentang Tanggal */}
                       <div className="flex flex-wrap sm:flex-nowrap items-center border border-[#D8DDD7] rounded-xl bg-white px-3 py-2 gap-2">
                         <input
                           type="date"
@@ -763,7 +799,6 @@ export function RiwayatBukuKas({
           {/* Main Transaction List / States */}
           <main className="px-5 sm:px-8 pt-4 pb-12 z-20 flex-1">
             <div className="max-w-6xl mx-auto">
-              {/* 1. LOADING STATE */}
               {isLoading && (
                 <div
                   aria-label="Memuat riwayat transaksi"
@@ -789,7 +824,6 @@ export function RiwayatBukuKas({
                 </div>
               )}
 
-              {/* 2. ERROR STATE */}
               {!isLoading && loadError && (
                 <div
                   role="alert"
@@ -812,7 +846,6 @@ export function RiwayatBukuKas({
                 </div>
               )}
 
-              {/* 3. EMPTY STATE AWAL (Belum ada catatan CLOSED sama sekali) */}
               {!isLoading && !loadError && allClosedRecords.length === 0 && (
                 <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#ECE8D9] shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] text-center max-w-lg mx-auto my-4">
                   <div className="w-32 h-32 mx-auto mb-4 flex items-center justify-center">
@@ -844,7 +877,6 @@ export function RiwayatBukuKas({
                 </div>
               )}
 
-              {/* 4. EMPTY FILTER RESULT */}
               {!isLoading &&
                 !loadError &&
                 allClosedRecords.length > 0 &&
@@ -880,7 +912,6 @@ export function RiwayatBukuKas({
                   </div>
                 )}
 
-              {/* 5. DAFTAR RIWAYAT + PAGINATION */}
               {!isLoading && !loadError && totalFiltered > 0 && (
                 <>
                   <p className="text-xs sm:text-sm font-semibold text-[#5A7178] mb-3.5">
@@ -908,7 +939,6 @@ export function RiwayatBukuKas({
                           }}
                           className="bg-white rounded-2xl px-5 py-4 shadow-[0_2px_10px_-2px_rgba(11,56,68,0.05)] border border-[#ECE8D9] flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 hover:border-[#0B3844]/35 transition cursor-pointer"
                         >
-                          {/* Tanggal & Hari */}
                           <div className="flex items-center gap-3.5 min-w-[195px]">
                             <div className="w-11 h-11 rounded-xl bg-[#EBF4E7] flex items-center justify-center text-[#2E7D32] shrink-0">
                               <svg
@@ -937,7 +967,6 @@ export function RiwayatBukuKas({
                             </div>
                           </div>
 
-                          {/* Pemasukan */}
                           <div className="flex items-center gap-2.5 xl:border-l xl:border-gray-200 xl:pl-6 min-w-[165px]">
                             <svg
                               className="w-4 h-4 text-[#2E7D32] shrink-0"
@@ -961,7 +990,6 @@ export function RiwayatBukuKas({
                             </div>
                           </div>
 
-                          {/* Pengeluaran */}
                           <div className="flex items-center gap-2.5 xl:border-l xl:border-gray-200 xl:pl-6 min-w-[165px]">
                             <svg
                               className="w-4 h-4 text-[#C62828] shrink-0"
@@ -985,7 +1013,6 @@ export function RiwayatBukuKas({
                             </div>
                           </div>
 
-                          {/* Saldo Akhir Aktual */}
                           <div className="xl:border-l xl:border-gray-200 xl:pl-6 min-w-[165px]">
                             <p className="text-xs font-medium text-[#5A7178] leading-tight">
                               Saldo Akhir Aktual
@@ -995,14 +1022,12 @@ export function RiwayatBukuKas({
                             </p>
                           </div>
 
-                          {/* Badge V1/V2 & Tombol Lihat Detail */}
                           <div className="flex items-center justify-between xl:justify-end gap-4 w-full xl:w-auto xl:border-l xl:border-gray-200 xl:pl-6">
                             <span
-                              className={`inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full ${
-                                isV2
+                              className={`inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full ${isV2
                                   ? 'bg-[#D8F0D2] text-[#1E6B38]'
                                   : 'bg-[#E6ECE9] text-[#3A534B]'
-                              }`}
+                                }`}
                             >
                               <svg
                                 className="w-3.5 h-3.5"
@@ -1050,7 +1075,6 @@ export function RiwayatBukuKas({
                     })}
                   </div>
 
-                  {/* Pagination Bar */}
                   <div className="mt-8 flex flex-wrap items-center justify-end gap-2.5">
                     <button
                       type="button"
@@ -1073,11 +1097,10 @@ export function RiwayatBukuKas({
                           aria-current={
                             pageNum === safePage ? 'page' : undefined
                           }
-                          className={`w-10 h-10 rounded-full text-sm font-bold transition cursor-pointer ${
-                            pageNum === safePage
+                          className={`w-10 h-10 rounded-full text-sm font-bold transition cursor-pointer ${pageNum === safePage
                               ? 'bg-[#0D3243] text-white'
                               : 'border border-[#D8DDD7] bg-white hover:bg-gray-50 text-[#0B3844]'
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>
