@@ -1,9 +1,11 @@
 export const DIGITAL_INTEGRATIONS_STORAGE_KEY = 'sliku_digital_integrations';
-export const INTEGRATION_UPDATED_EVENT = 'sliku-integration-updated';
+export const DIGITAL_INTEGRATIONS_UPDATED_EVENT =
+  'sliku-digital-integrations-updated';
+export const DEFAULT_INTEGRATION_MERCHANT_ID = 'umkm-warung-maju';
 
 export type DigitalProviderType = 'QRIS' | 'POS' | 'BANK_MUTATION';
-export type ConnectionStatus = 'INACTIVE' | 'ACTIVE' | 'REVOKED';
-export type DataConfidenceLevel = 'V1' | 'V2' | 'V3';
+export type DigitalConnectionStatus = 'ACTIVE' | 'DISCONNECTED';
+export type ConfidenceLevelBadge = 'V1' | 'V2' | 'V3' | 'V4';
 
 export interface DigitalDataSourceRecord {
   source_id: string;
@@ -11,246 +13,279 @@ export interface DigitalDataSourceRecord {
   provider_type: DigitalProviderType;
   provider_name: string;
   description: string;
-  connection_status: ConnectionStatus;
+  connection_status: DigitalConnectionStatus;
   dummy_merchant_nmid: string | null;
-  is_simulation: boolean;
   connected_at: string | null;
   disconnected_at: string | null;
+  last_synced_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface IntegrationSyncLogRecord {
-  sync_id: string;
-  source_id: string;
-  action_type: 'CONNECT_APPROVED' | 'DISCONNECTED';
-  granted_confidence_level: DataConfidenceLevel;
-  action_timestamp: string;
-}
-
-export interface DigitalIntegrationsStore {
+export interface DigitalIntegrationStore {
   merchant_id: string;
+  highest_confidence_level: ConfidenceLevelBadge;
   sources: DigitalDataSourceRecord[];
-  sync_logs: IntegrationSyncLogRecord[];
-  highest_confidence_level: DataConfidenceLevel;
-  updated_at?: string;
+  updated_at: string;
 }
 
-export const DEFAULT_MERCHANT_ID = 'umkm-warung-maju';
-
-export const DEFAULT_DIGITAL_SOURCES: DigitalDataSourceRecord[] = [
-  {
-    source_id: 'src-qris-default',
-    merchant_id: DEFAULT_MERCHANT_ID,
-    provider_type: 'QRIS',
-    provider_name: 'QRIS Merchant',
-    description: 'Sinkronisasi transaksi QRIS usaha Anda',
-    connection_status: 'INACTIVE',
-    dummy_merchant_nmid: null,
-    is_simulation: true,
-    connected_at: null,
-    disconnected_at: null,
-  },
-  {
-    source_id: 'src-pos-default',
-    merchant_id: DEFAULT_MERCHANT_ID,
-    provider_type: 'POS',
-    provider_name: 'Aplikasi Kasir / POS',
-    description: 'Sinkronisasi data dari aplikasi kasir Anda',
-    connection_status: 'INACTIVE',
-    dummy_merchant_nmid: null,
-    is_simulation: true,
-    connected_at: null,
-    disconnected_at: null,
-  },
-  {
-    source_id: 'src-bank-default',
-    merchant_id: DEFAULT_MERCHANT_ID,
-    provider_type: 'BANK_MUTATION',
-    provider_name: 'Mutasi Rekening',
-    description: 'Hubungkan rekening bank usaha untuk data transaksi otomatis.',
-    connection_status: 'INACTIVE',
-    dummy_merchant_nmid: null,
-    is_simulation: true,
-    connected_at: null,
-    disconnected_at: null,
-  },
-];
-
-export const DEFAULT_INTEGRATIONS_STORE: DigitalIntegrationsStore = {
-  merchant_id: DEFAULT_MERCHANT_ID,
-  sources: DEFAULT_DIGITAL_SOURCES,
-  sync_logs: [],
-  highest_confidence_level: 'V1',
-};
-
-function safeParseJson<T>(raw: string | null): T | null {
-  if (!raw) return null;
+function getUserId(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    return JSON.parse(raw) as T;
+    const raw = localStorage.getItem('sliku_user');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return typeof parsed.user_id === 'string' && parsed.user_id.trim()
+      ? parsed.user_id.trim()
+      : null;
   } catch {
     return null;
   }
 }
 
-function resolveFallbackConfidenceFromClosings(): 'V1' | 'V2' {
-  if (typeof window === 'undefined') return 'V1';
-  const receipts = safeParseJson<unknown[]>(
-    localStorage.getItem('sliku_evidence_receipts')
-  );
-  if (Array.isArray(receipts) && receipts.length > 0) {
-    return 'V2';
-  }
-  const closings = safeParseJson<Array<{ confidence_level?: unknown }>>(
-    localStorage.getItem('sliku_daily_closings')
-  );
-  if (
-    Array.isArray(closings) &&
-    closings.some((item) => item?.confidence_level === 'V2')
-  ) {
-    return 'V2';
-  }
-  return 'V1';
-}
-
-function computeConfidenceLevel(
-  sources: DigitalDataSourceRecord[]
-): DataConfidenceLevel {
-  const hasActive = sources.some((s) => s.connection_status === 'ACTIVE');
-  if (hasActive) return 'V3';
-  return resolveFallbackConfidenceFromClosings();
-}
-
-function normalizeSources(
-  rawSources: unknown,
-  merchantId: string
-): DigitalDataSourceRecord[] {
-  if (!Array.isArray(rawSources)) {
-    return DEFAULT_DIGITAL_SOURCES.map((s) => ({
-      ...s,
-      merchant_id: merchantId,
-    }));
-  }
-
-  return DEFAULT_DIGITAL_SOURCES.map((template) => {
-    const matched = rawSources.find(
-      (item): item is Partial<DigitalDataSourceRecord> =>
-        typeof item === 'object' &&
-        item !== null &&
-        (item as { provider_type?: unknown }).provider_type ===
-          template.provider_type
-    );
-    if (!matched) {
-      return { ...template, merchant_id: merchantId };
+export function getIntegrationMerchantId(): string {
+  if (typeof window === 'undefined') return DEFAULT_INTEGRATION_MERCHANT_ID;
+  try {
+    const profileRaw = localStorage.getItem('sliku_user_profile');
+    if (profileRaw) {
+      const p = JSON.parse(profileRaw) as Record<string, unknown>;
+      if (typeof p.merchantId === 'string' && p.merchantId.trim()) {
+        return p.merchantId.trim();
+      }
     }
-
-    const status: ConnectionStatus =
-      matched.connection_status === 'ACTIVE' ||
-      matched.connection_status === 'REVOKED'
-        ? matched.connection_status
-        : 'INACTIVE';
-
-    return {
-      source_id:
-        typeof matched.source_id === 'string' && matched.source_id
-          ? matched.source_id
-          : template.source_id,
-      merchant_id: merchantId,
-      provider_type: template.provider_type,
-      provider_name: template.provider_name,
-      description: template.description,
-      connection_status: status,
-      dummy_merchant_nmid:
-        typeof matched.dummy_merchant_nmid === 'string'
-          ? matched.dummy_merchant_nmid
-          : null,
-      is_simulation: true,
-      connected_at:
-        typeof matched.connected_at === 'string' ? matched.connected_at : null,
-      disconnected_at:
-        typeof matched.disconnected_at === 'string'
-          ? matched.disconnected_at
-          : null,
-    };
-  });
+    const bizRaw = localStorage.getItem('sliku_business_profile');
+    if (bizRaw) {
+      const b = JSON.parse(bizRaw) as Record<string, unknown>;
+      if (typeof b.merchant_id === 'string' && b.merchant_id.trim()) {
+        return b.merchant_id.trim();
+      }
+    }
+  } catch {
+    // Abaikan error parse
+  }
+  return DEFAULT_INTEGRATION_MERCHANT_ID;
 }
 
-export function readDigitalIntegrations(): DigitalIntegrationsStore {
-  if (typeof window === 'undefined') {
-    return DEFAULT_INTEGRATIONS_STORE;
-  }
-
-  const parsed = safeParseJson<Partial<DigitalIntegrationsStore>>(
-    localStorage.getItem(DIGITAL_INTEGRATIONS_STORAGE_KEY)
-  );
-
-  const merchantId =
-    typeof parsed?.merchant_id === 'string' && parsed.merchant_id.trim()
-      ? parsed.merchant_id.trim()
-      : DEFAULT_MERCHANT_ID;
-
-  const sources = normalizeSources(parsed?.sources, merchantId);
-  const syncLogs = Array.isArray(parsed?.sync_logs)
-    ? (parsed.sync_logs as IntegrationSyncLogRecord[])
-    : [];
-  const highestConfidenceLevel = computeConfidenceLevel(sources);
-
+export function createDefaultDigitalIntegrationStore(
+  merchantId = getIntegrationMerchantId()
+): DigitalIntegrationStore {
+  const now = new Date().toISOString();
   return {
     merchant_id: merchantId,
-    sources,
-    sync_logs: syncLogs,
-    highest_confidence_level: highestConfidenceLevel,
-    ...(typeof parsed?.updated_at === 'string'
-      ? { updated_at: parsed.updated_at }
-      : {}),
+    highest_confidence_level: 'V1',
+    updated_at: now,
+    sources: [
+      {
+        source_id: `src-qris-${merchantId}`,
+        merchant_id: merchantId,
+        provider_type: 'QRIS',
+        provider_name: 'QRIS Merchant',
+        description:
+          'Sinkronisasi otomatis transaksi pembayaran QRIS harian usaha Anda.',
+        connection_status: 'DISCONNECTED',
+        dummy_merchant_nmid: null,
+        connected_at: null,
+        disconnected_at: null,
+        last_synced_at: null,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        source_id: `src-pos-${merchantId}`,
+        merchant_id: merchantId,
+        provider_type: 'POS',
+        provider_name: 'Aplikasi Kasir / POS',
+        description:
+          'Hubungkan catatan penjualan dan struk kasir digital secara berkala.',
+        connection_status: 'DISCONNECTED',
+        dummy_merchant_nmid: null,
+        connected_at: null,
+        disconnected_at: null,
+        last_synced_at: null,
+        created_at: now,
+        updated_at: now,
+      },
+      {
+        source_id: `src-bank-${merchantId}`,
+        merchant_id: merchantId,
+        provider_type: 'BANK_MUTATION',
+        provider_name: 'Mutasi Rekening',
+        description:
+          'Verifikasi arus kas masuk dan keluar melalui mutasi rekening usaha.',
+        connection_status: 'DISCONNECTED',
+        dummy_merchant_nmid: null,
+        connected_at: null,
+        disconnected_at: null,
+        last_synced_at: null,
+        created_at: now,
+        updated_at: now,
+      },
+    ],
   };
 }
 
-export function dispatchIntegrationUpdatedEvent(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new Event(INTEGRATION_UPDATED_EVENT));
+function computeFallbackConfidenceLevel(
+  sources: DigitalDataSourceRecord[]
+): ConfidenceLevelBadge {
+  const hasActive = sources.some((s) => s.connection_status === 'ACTIVE');
+  if (hasActive) return 'V3';
+
+  if (typeof window !== 'undefined') {
+    try {
+      const rawClosings = localStorage.getItem('sliku_daily_closings');
+      if (rawClosings) {
+        const parsed = JSON.parse(rawClosings);
+        if (Array.isArray(parsed)) {
+          const hasV2 = parsed.some(
+            (c) =>
+              c &&
+              typeof c === 'object' &&
+              ((c as Record<string, unknown>).confidence_data_achieved === 'V2' ||
+                (c as Record<string, unknown>).confidence_level === 'V2' ||
+                Boolean((c as Record<string, unknown>).receipt_file))
+          );
+          if (hasV2) return 'V2';
+        }
+      }
+    } catch {
+      // Abaikan error parse
+    }
+  }
+
+  return 'V1';
 }
 
-function generateDummyNmid(provider: DigitalProviderType): string {
-  const prefix =
-    provider === 'QRIS' ? 'ID' : provider === 'POS' ? 'POS' : 'BNK';
-  const suffix = String(Date.now()).slice(-11);
-  return `${prefix}${suffix}`;
+export function readDigitalIntegrationStore(
+  merchantId = getIntegrationMerchantId()
+): DigitalIntegrationStore {
+  if (typeof window === 'undefined') {
+    return createDefaultDigitalIntegrationStore(merchantId);
+  }
+
+  const base = createDefaultDigitalIntegrationStore(merchantId);
+  try {
+    const raw = localStorage.getItem(DIGITAL_INTEGRATIONS_STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw) as Partial<DigitalIntegrationStore>;
+    if (!Array.isArray(parsed.sources)) return base;
+
+    const mergedSources = base.sources.map((def) => {
+      const found = parsed.sources!.find(
+        (s) => s && s.provider_type === def.provider_type
+      );
+      if (!found) return def;
+      return {
+        ...def,
+        ...found,
+        merchant_id: merchantId,
+        connection_status:
+          found.connection_status === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED',
+      } as DigitalDataSourceRecord;
+    });
+
+    const confidence: ConfidenceLevelBadge =
+      parsed.highest_confidence_level === 'V3' ||
+        parsed.highest_confidence_level === 'V4'
+        ? mergedSources.some((s) => s.connection_status === 'ACTIVE')
+          ? (parsed.highest_confidence_level as ConfidenceLevelBadge)
+          : computeFallbackConfidenceLevel(mergedSources)
+        : computeFallbackConfidenceLevel(mergedSources);
+
+    return {
+      merchant_id: merchantId,
+      highest_confidence_level: confidence,
+      sources: mergedSources,
+      updated_at:
+        typeof parsed.updated_at === 'string'
+          ? parsed.updated_at
+          : new Date().toISOString(),
+    };
+  } catch {
+    return base;
+  }
+}
+
+export function dispatchDigitalIntegrationsUpdatedEvent(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(DIGITAL_INTEGRATIONS_UPDATED_EVENT));
+}
+
+async function persistSourceToSupabase(
+  source: DigitalDataSourceRecord,
+  highestConfidenceLevel: ConfidenceLevelBadge
+): Promise<void> {
+  const userId = getUserId();
+  if (!userId) return;
+
+  try {
+    const res = await fetch('/api/digital-integrations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        provider_type: source.provider_type,
+        provider_name: source.provider_name,
+        connection_status: source.connection_status,
+        dummy_merchant_nmid: source.dummy_merchant_nmid,
+        connected_at: source.connected_at,
+        disconnected_at: source.disconnected_at,
+        last_synced_at: source.last_synced_at,
+        highest_confidence_level: highestConfidenceLevel,
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.merchant?.merchant_id && typeof window !== 'undefined') {
+        const mId = String(data.merchant.merchant_id);
+        try {
+          const prof = JSON.parse(
+            localStorage.getItem('sliku_user_profile') || '{}'
+          );
+          localStorage.setItem(
+            'sliku_user_profile',
+            JSON.stringify({ ...prof, merchantId: mId })
+          );
+        } catch {
+          // Abaikan
+        }
+      }
+    }
+  } catch {
+    // Tetap tersimpan di cache lokal bila jaringan bermasalah
+  }
 }
 
 export function connectDigitalSource(
   providerType: DigitalProviderType
-): DigitalIntegrationsStore {
-  const current = readDigitalIntegrations();
+): DigitalIntegrationStore {
+  const merchantId = getIntegrationMerchantId();
+  const current = readDigitalIntegrationStore(merchantId);
   const nowIso = new Date().toISOString();
+  const suffix = Math.floor(100000 + Math.random() * 900000);
 
-  let targetSourceId = '';
-  const nextSources: DigitalDataSourceRecord[] = current.sources.map((src) => {
+  let updatedTarget: DigitalDataSourceRecord | null = null;
+  const nextSources = current.sources.map((src) => {
     if (src.provider_type !== providerType) return src;
-    targetSourceId = src.source_id;
-    return {
+    const nextSrc: DigitalDataSourceRecord = {
       ...src,
+      merchant_id: merchantId,
       connection_status: 'ACTIVE',
-      dummy_merchant_nmid:
-        src.dummy_merchant_nmid ?? generateDummyNmid(providerType),
+      dummy_merchant_nmid: src.dummy_merchant_nmid || `SLIKU-${providerType}-${suffix}`,
       connected_at: nowIso,
       disconnected_at: null,
+      last_synced_at: nowIso,
+      updated_at: nowIso,
     };
+    updatedTarget = nextSrc;
+    return nextSrc;
   });
 
-  const highestConfidence = computeConfidenceLevel(nextSources);
-
-  const newLog: IntegrationSyncLogRecord = {
-    sync_id: `sync-${Date.now()}`,
-    source_id: targetSourceId || `src-${providerType.toLowerCase()}`,
-    action_type: 'CONNECT_APPROVED',
-    granted_confidence_level: highestConfidence,
-    action_timestamp: nowIso,
-  };
-
-  const nextStore: DigitalIntegrationsStore = {
-    merchant_id: current.merchant_id,
+  const nextConfidence = computeFallbackConfidenceLevel(nextSources);
+  const nextStore: DigitalIntegrationStore = {
+    merchant_id: merchantId,
+    highest_confidence_level: nextConfidence,
     sources: nextSources,
-    sync_logs: [newLog, ...current.sync_logs].slice(0, 50),
-    highest_confidence_level: highestConfidence,
     updated_at: nowIso,
   };
 
@@ -259,7 +294,11 @@ export function connectDigitalSource(
       DIGITAL_INTEGRATIONS_STORAGE_KEY,
       JSON.stringify(nextStore)
     );
-    dispatchIntegrationUpdatedEvent();
+    dispatchDigitalIntegrationsUpdatedEvent();
+  }
+
+  if (updatedTarget) {
+    void persistSourceToSupabase(updatedTarget, nextConfidence);
   }
 
   return nextStore;
@@ -267,36 +306,30 @@ export function connectDigitalSource(
 
 export function disconnectDigitalSource(
   providerType: DigitalProviderType
-): DigitalIntegrationsStore {
-  const current = readDigitalIntegrations();
+): DigitalIntegrationStore {
+  const merchantId = getIntegrationMerchantId();
+  const current = readDigitalIntegrationStore(merchantId);
   const nowIso = new Date().toISOString();
 
-  let targetSourceId = '';
-  const nextSources: DigitalDataSourceRecord[] = current.sources.map((src) => {
+  let updatedTarget: DigitalDataSourceRecord | null = null;
+  const nextSources = current.sources.map((src) => {
     if (src.provider_type !== providerType) return src;
-    targetSourceId = src.source_id;
-    return {
+    const nextSrc: DigitalDataSourceRecord = {
       ...src,
-      connection_status: 'REVOKED',
+      merchant_id: merchantId,
+      connection_status: 'DISCONNECTED',
       disconnected_at: nowIso,
+      updated_at: nowIso,
     };
+    updatedTarget = nextSrc;
+    return nextSrc;
   });
 
-  const highestConfidence = computeConfidenceLevel(nextSources);
-
-  const newLog: IntegrationSyncLogRecord = {
-    sync_id: `sync-${Date.now()}`,
-    source_id: targetSourceId || `src-${providerType.toLowerCase()}`,
-    action_type: 'DISCONNECTED',
-    granted_confidence_level: highestConfidence,
-    action_timestamp: nowIso,
-  };
-
-  const nextStore: DigitalIntegrationsStore = {
-    merchant_id: current.merchant_id,
+  const nextConfidence = computeFallbackConfidenceLevel(nextSources);
+  const nextStore: DigitalIntegrationStore = {
+    merchant_id: merchantId,
+    highest_confidence_level: nextConfidence,
     sources: nextSources,
-    sync_logs: [newLog, ...current.sync_logs].slice(0, 50),
-    highest_confidence_level: highestConfidence,
     updated_at: nowIso,
   };
 
@@ -305,32 +338,104 @@ export function disconnectDigitalSource(
       DIGITAL_INTEGRATIONS_STORAGE_KEY,
       JSON.stringify(nextStore)
     );
-    dispatchIntegrationUpdatedEvent();
+    dispatchDigitalIntegrationsUpdatedEvent();
+  }
+
+  if (updatedTarget) {
+    void persistSourceToSupabase(updatedTarget, nextConfidence);
   }
 
   return nextStore;
 }
 
-export function formatIntegrationTimestampWib(isoString?: string | null): string {
-  if (!isoString) return '-';
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) return '-';
+export async function hydrateDigitalIntegrationsFromServer(
+  merchantId = getIntegrationMerchantId()
+): Promise<void> {
+  const userId = getUserId();
+  if (!userId || typeof window === 'undefined') return;
 
-  const datePart = new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-  }).format(parsed);
+  try {
+    const res = await fetch(
+      `/api/digital-integrations?user_id=${encodeURIComponent(userId)}`
+    );
+    if (!res.ok) return;
+    const data = await res.json();
 
-  const timePart = new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: 'Asia/Jakarta',
-  })
-    .format(parsed)
-    .replace(':', '.');
+    const activeMerchantId = data?.merchant?.merchant_id
+      ? String(data.merchant.merchant_id)
+      : merchantId;
+    const current = readDigitalIntegrationStore(activeMerchantId);
+    const srvSources: Record<string, unknown>[] = Array.isArray(data?.sources)
+      ? data.sources
+      : [];
 
-  return `${datePart}, ${timePart} WIB`;
+    const mergedSources = current.sources.map((src) => {
+      const match = srvSources.find(
+        (s) => String(s.provider_type || '') === src.provider_type
+      );
+      if (!match) return src;
+      return {
+        ...src,
+        merchant_id: activeMerchantId,
+        connection_status:
+          match.connection_status === 'ACTIVE' ? 'ACTIVE' : 'DISCONNECTED',
+        dummy_merchant_nmid:
+          typeof match.dummy_merchant_nmid === 'string'
+            ? match.dummy_merchant_nmid
+            : src.dummy_merchant_nmid,
+        connected_at:
+          typeof match.connected_at === 'string'
+            ? match.connected_at
+            : src.connected_at,
+        disconnected_at:
+          typeof match.disconnected_at === 'string'
+            ? match.disconnected_at
+            : src.disconnected_at,
+        last_synced_at:
+          typeof match.last_synced_at === 'string'
+            ? match.last_synced_at
+            : src.last_synced_at,
+        updated_at:
+          typeof match.updated_at === 'string'
+            ? match.updated_at
+            : src.updated_at,
+      } as DigitalDataSourceRecord;
+    });
+
+    const srvConfidence =
+      typeof data?.merchant?.highest_confidence_level === 'string'
+        ? (data.merchant.highest_confidence_level as ConfidenceLevelBadge)
+        : computeFallbackConfidenceLevel(mergedSources);
+
+    const nextStore: DigitalIntegrationStore = {
+      merchant_id: activeMerchantId,
+      highest_confidence_level: srvConfidence,
+      sources: mergedSources,
+      updated_at: new Date().toISOString(),
+    };
+
+    localStorage.setItem(
+      DIGITAL_INTEGRATIONS_STORAGE_KEY,
+      JSON.stringify(nextStore)
+    );
+    dispatchDigitalIntegrationsUpdatedEvent();
+  } catch {
+    // Abaikan error jaringan
+  }
+}
+
+export function formatIntegrationTimestampWib(iso: string | null): string {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '-';
+  return (
+    d.toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }) + ' WIB'
+  );
 }
