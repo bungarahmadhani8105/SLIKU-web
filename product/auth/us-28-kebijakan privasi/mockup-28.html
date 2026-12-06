@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Kebijakan Privasi</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            cream: '#FAF8EF',
+                            heroSage: '#E6EFE4',
+                            heroArch: '#D8E7D5',
+                            tealPrimary: '#1D6B57',
+                            tealBadge: '#216A57',
+                            cardBg: '#FCFBF6',
+                            activeCardBg: '#F6FAF5',
+                            activeBorder: '#8EB996',
+                            chipBg: '#E7EFE5',
+                            chipBorder: '#D4E0D1',
+                            ctaBg: '#E8EDE1',
+                            ctaBorder: '#D6DFCD',
+                            text: '#10343E',
+                            muted: '#4B6369',
+                            border: '#E2E6DA',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 10px 30px -6px rgba(11, 56, 68, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="relative bg-sliku-heroSage pt-8 pb-14 px-6 sm:px-10 overflow-hidden">
+        <!-- Subtle Center-Right Arch Backdrop -->
+        <div
+            class="absolute bottom-0 right-1/4 translate-x-1/4 w-[420px] h-[190px] rounded-t-full bg-sliku-heroArch/60 pointer-events-none">
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Left -->
+        <div class="absolute bottom-0 left-0 w-36 h-28 pointer-events-none opacity-75">
+            <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-10 120C-4 70 24 55 48 120H-10Z" fill="#B5CEB4" />
+                <path d="M22 120C36 66 68 70 80 120H22Z" fill="#C7DEC5" />
+            </svg>
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Right -->
+        <div class="absolute bottom-0 right-0 w-40 h-28 pointer-events-none opacity-75">
+            <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M80 120C94 70 126 66 140 120H80Z" fill="#C7DEC5" />
+                <path d="M112 120C136 55 164 70 170 120H112Z" fill="#B5CEB4" />
+            </svg>
+        </div>
+
+        <div
+            class="max-w-5xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <!-- Left: Shield Lock Icon + Title + Last Updated Badge -->
+            <div class="flex items-center gap-5 z-10 max-w-2xl">
+                <!-- Circular Shield Padlock Badge -->
+                <div
+                    class="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#F6F5EC] border border-[#E1E6DA] flex items-center justify-center text-sliku-dark shrink-0 shadow-2xs">
+                    <div class="relative flex items-center justify-center">
+                        <i data-lucide="shield" class="w-8 h-8 stroke-[2.2]"></i>
+                        <i data-lucide="lock" class="w-3.5 h-3.5 stroke-[2.6] absolute"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <h1 class="text-3xl sm:text-[38px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                        Kebijakan Privasi
+                    </h1>
+
+                    <div
+                        class="mt-2 inline-flex items-center gap-2 bg-white/90 border border-[#D8E2D4] px-3.5 py-1 rounded-full text-xs font-semibold text-sliku-dark shadow-2xs">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-sliku-tealPrimary"></i>
+                        <span>Terakhir diperbarui: 30 November 2026</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Squirrel Mascot Placeholder -->
+            <div class="hidden md:flex items-end justify-end relative z-10 -mb-14 pr-10 shrink-0">
+                <div
+                    class="w-44 h-36 rounded-t-3xl bg-[#9AC798]/25 border-2 border-dashed border-[#86B484]/55 flex flex-col items-center justify-center text-center p-3">
+                    <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+                    <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
+                        src="tupai-privasi.png"&gt;</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN PRIVACY POLICY CONTAINER ==================== -->
+    <main class="px-6 sm:px-10 -mt-6 pb-12 z-20 flex-1">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+            <!-- Main Rounded Card -->
+            <div class="bg-sliku-cardBg rounded-[28px] p-5 sm:p-7 shadow-card border border-sliku-border space-y-4">
+
+                <!-- Card Top Toolbar -->
+                <div class="flex items-center justify-between gap-4 px-1 pb-1">
+                    <p class="text-xs sm:text-sm text-sliku-muted font-medium">
+                        Ketuk poin untuk membaca isinya.
+                    </p>
+
+                    <button type="button" id="btnToggleAll" onclick="toggleAllPolicies()" data-expanded="false"
+                        class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F2F7F0] border border-sliku-dark/60 text-sliku-dark text-xs font-bold px-4 py-1.5 rounded-full transition shrink-0">
+                        <i id="toggleAllIcon" data-lucide="chevrons-down"
+                            class="w-3.5 h-3.5 text-sliku-tealPrimary"></i>
+                        <span id="toggleAllText">Buka semua</span>
+                    </button>
+                </div>
+
+                <!-- ==================== 9 POLICY ACCORDION ITEMS ==================== -->
+                <div id="policyAccordionList" class="space-y-2.5">
+
+                    <!-- ITEM 1: Pendahuluan -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    1
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Pendahuluan
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Kebijakan Privasi ini menjelaskan bagaimana SLIKU (Sistem Informasi Kesehatan Usaha)
+                            mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi serta data pencatatan
+                            keuangan usaha yang kamu kelola melalui platform kami.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 2: Data yang Kami Kumpulkan -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    2
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Data yang Kami Kumpulkan
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Kami mengumpulkan informasi akun (nama pemilik, email, kata sandi terenkripsi), profil usaha
+                            (nama usaha, sektor, status legalitas), catatan Daily Closing harian, foto bukti nota
+                            transaksi, serta data integrasi transaksi digital seperti QRIS apabila kamu mengaktifkannya.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 3: Tujuan Penggunaan Data -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    3
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Tujuan Penggunaan Data
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Data digunakan secara khusus untuk menyusun laporan rekap kas harian, menghitung Skor
+                            Kesehatan Usaha, Grade, dan level Data Confidence, memberikan rekomendasi Rencana Perbaikan
+                            30 Hari, serta menerbitkan dokumen Paspor SLIKU atas permintaanmu.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 4: Berbagi Data dan Persetujuan (Consent) -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    4
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Berbagi Data dan Persetujuan (Consent)
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            SLIKU tidak pernah menjual atau membagikan data usahamu tanpa persetujuan eksplisitmu. Kamu
+                            menentukan sendiri pihak penerima (seperti bank atau BPR), cakupan informasi (Hanya Skor,
+                            Ringkasan Data, atau Lengkap), serta masa berlaku tautan Paspor SLIKU.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 5: Penyimpanan dan Keamanan (EXPANDED BY DEFAULT) -->
+                    <div
+                        class="policy-item rounded-2xl border-[1.5px] border-sliku-activeBorder bg-sliku-activeCardBg overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="true"
+                            class="w-full px-5 pt-4 pb-2 flex items-center justify-between gap-4 text-left transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    5
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-extrabold text-sliku-dark">
+                                    Penyimpanan dan Keamanan
+                                </span>
+                            </div>
+                            <i data-lucide="minus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div class="policy-body px-5 pb-4 pt-1 pl-14 sm:pl-[62px] space-y-3">
+                            <p class="text-xs sm:text-[13.5px] text-sliku-text/85 leading-relaxed">
+                                Data disimpan di server cloud terenkripsi milik penyedia layanan infrastruktur pihak
+                                ketiga selama akunmu aktif dan paling lama 30 hari setelah akun dihapus. Kami menerapkan
+                                langkah pengamanan yang wajar untuk melindungi datamu.
+                            </p>
+
+                            <!-- Info Chips -->
+                            <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+                                <span
+                                    class="inline-flex items-center gap-1.5 bg-sliku-chipBg border border-sliku-chipBorder text-sliku-dark text-[11px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full">
+                                    <i data-lucide="cloud" class="w-3.5 h-3.5 text-sliku-tealPrimary shrink-0"></i>
+                                    <span>Server cloud terenkripsi (pihak ketiga)</span>
+                                </span>
+
+                                <span
+                                    class="inline-flex items-center gap-1.5 bg-sliku-chipBg border border-sliku-chipBorder text-sliku-dark text-[11px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full">
+                                    <i data-lucide="calendar-days"
+                                        class="w-3.5 h-3.5 text-sliku-tealPrimary shrink-0"></i>
+                                    <span>Disimpan maks. 30 hari setelah akun dihapus</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ITEM 6: Hak Kamu -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    6
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Hak Kamu
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Kamu berhak mengakses, memperbarui, mengunduh salinan Paspor SLIKU, mencabut izin berbagi
+                            akses pihak ketiga kapan saja melalui menu <strong>Izin Akses Data</strong>, maupun
+                            mengajukan penghapusan akun beserta seluruh data terkait.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 7: Anak di Bawah Umur -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    7
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Anak di Bawah Umur
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Layanan SLIKU ditujukan bagi pelaku usaha yang telah cakap hukum dan berusia minimal 18
+                            tahun. Kami tidak secara sengaja mengumpulkan data pribadi dari anak di bawah umur tanpa
+                            persetujuan orang tua atau wali yang sah.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 8: Perubahan Kebijakan -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    8
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Perubahan Kebijakan
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu menyesuaikan perkembangan fitur
+                            maupun regulasi perlindungan data pribadi yang berlaku. Tanggal pembaruan terbaru akan
+                            selalu dicantumkan di bagian atas halaman ini.
+                        </div>
+                    </div>
+
+                    <!-- ITEM 9: Hubungi Kami -->
+                    <div class="policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition">
+                        <button type="button" onclick="togglePolicyItem(this)" aria-expanded="false"
+                            class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[#F7FBF6] transition">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span
+                                    class="w-7 h-7 rounded-full bg-sliku-tealBadge text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    9
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-bold text-sliku-dark">
+                                    Hubungi Kami
+                                </span>
+                            </div>
+                            <i data-lucide="plus" class="policy-icon w-4 h-4 text-sliku-dark shrink-0"></i>
+                        </button>
+                        <div
+                            class="policy-body hidden px-5 pb-4 pt-1 pl-14 sm:pl-[62px] text-xs sm:text-[13.5px] text-sliku-muted leading-relaxed">
+                            Jika kamu memiliki pertanyaan, permintaan akses data, atau masukan terkait Kebijakan Privasi
+                            SLIKU, silakan hubungi tim kami melalui halaman <strong>Kontak</strong> atau email resmi
+                            dukungan pengguna SLIKU.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ==================== BOTTOM HELP CTA BAR ==================== -->
+            <div class="flex justify-center pt-1">
+                <div
+                    class="w-full max-w-2xl rounded-2xl bg-sliku-ctaBg border border-sliku-ctaBorder px-6 py-3.5 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5 text-sliku-dark font-medium">
+                        <i data-lucide="headphones" class="w-5 h-5 text-sliku-dark shrink-0"></i>
+                        <span>Masih ada pertanyaan tentang datamu?</span>
+                    </div>
+
+                    <span class="h-5 w-[1.5px] bg-sliku-tealPrimary hidden sm:inline-block"></span>
+
+                    <a href="#"
+                        class="inline-flex items-center gap-1.5 font-extrabold text-sliku-dark underline underline-offset-4 hover:text-sliku-tealPrimary transition">
+                        <span>Hubungi kami</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Subtle Bottom Corner Botanical Accents -->
+    <div class="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-12 120C-4 68 24 52 48 120H-12Z" fill="#B5CEB4" />
+            <path d="M22 120C36 64 68 68 80 120H22Z" fill="#C7DEC5" />
+        </svg>
+    </div>
+    <div class="fixed bottom-0 right-0 w-40 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M80 120C94 68 126 64 140 120H80Z" fill="#C7DEC5" />
+            <path d="M112 120C136 52 164 68 170 120H112Z" fill="#B5CEB4" />
+        </svg>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        function setItemState(item, expand) {
+            const btn = item.querySelector('button');
+            const body = item.querySelector('.policy-body');
+            const icon = item.querySelector('.policy-icon');
+
+            btn.setAttribute('aria-expanded', String(expand));
+            body.classList.toggle('hidden', !expand);
+
+            if (expand) {
+                item.className = 'policy-item rounded-2xl border-[1.5px] border-sliku-activeBorder bg-sliku-activeCardBg overflow-hidden transition';
+                icon.setAttribute('data-lucide', 'minus');
+            } else {
+                item.className = 'policy-item rounded-2xl border border-sliku-border bg-white overflow-hidden transition';
+                icon.setAttribute('data-lucide', 'plus');
+            }
+        }
+
+        function togglePolicyItem(button) {
+            const item = button.closest('.policy-item');
+            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+            setItemState(item, !isExpanded);
+            syncToggleAllButton();
+            lucide.createIcons();
+        }
+
+        function syncToggleAllButton() {
+            const items = document.querySelectorAll('.policy-item');
+            const allExpanded = Array.from(items).every(
+                item => item.querySelector('button').getAttribute('aria-expanded') === 'true'
+            );
+            const toggleBtn = document.getElementById('btnToggleAll');
+            const toggleText = document.getElementById('toggleAllText');
+            const toggleIcon = document.getElementById('toggleAllIcon');
+
+            toggleBtn.setAttribute('data-expanded', String(allExpanded));
+            toggleText.textContent = allExpanded ? 'Tutup semua' : 'Buka semua';
+            toggleIcon.setAttribute('data-lucide', allExpanded ? 'chevrons-up' : 'chevrons-down');
+        }
+
+        function toggleAllPolicies() {
+            const toggleBtn = document.getElementById('btnToggleAll');
+            const shouldExpand = toggleBtn.getAttribute('data-expanded') !== 'true';
+            document.querySelectorAll('.policy-item').forEach(item => {
+                setItemState(item, shouldExpand);
+            });
+            syncToggleAllButton();
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

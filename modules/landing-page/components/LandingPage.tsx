@@ -5,6 +5,7 @@ import { FeaturesSection } from "./FeaturesSection";
 import { WhySlikuSection } from "./WhySlikuSection";
 import { JourneySection } from "../../auth/us-27-journey";
 import { AboutUsView } from "../../auth/us-26-about-us";
+import { PrivacyPolicySection } from "../../auth/us-28-kebijakan privasi";
 import { FaqSection } from "../../auth/us-25-faq";
 import { FooterSection } from "./FooterSection";
 
@@ -29,6 +30,9 @@ export function LandingPage() {
 
         {/* US-26: TENTANG KAMI */}
         <AboutUsView kontakHref="#kontak" />
+
+        {/* US-28: KEBIJAKAN PRIVASI */}
+        <PrivacyPolicySection kontakHref="#kontak" />
 
         {/* US-25: PERTANYAAN YANG SERING DIAJUKAN (FAQ) */}
         <FaqSection kontakHref="#kontak" />

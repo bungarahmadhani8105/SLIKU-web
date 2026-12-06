@@ -15,6 +15,7 @@ const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "Manfaat UMKM", href: "#manfaat" },
   { label: "Tentang Kami", href: "#tentang-kami" },
+  { label: "Kebijakan Privasi", href: "#kebijakan-privasi" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -52,7 +53,7 @@ export function Navbar() {
         {/* NAVIGATION LINKS (DESKTOP) */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-semibold text-zinc-200"
+          className="hidden md:flex items-center gap-4 lg:gap-7 text-xs lg:text-sm font-semibold text-zinc-200"
         >
           {LANDING_NAV_ITEMS.map((item) => (
             <a
