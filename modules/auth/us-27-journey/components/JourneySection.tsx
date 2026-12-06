@@ -17,11 +17,21 @@ function isUserLoggedIn(): boolean {
     if (!raw) return false;
     const trimmed = raw.trim();
     if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return false;
+
     const parsed: unknown = JSON.parse(trimmed);
-    if (typeof parsed === 'object' && parsed !== null) {
-      return Object.keys(parsed).length > 0;
+    if (typeof parsed !== 'object' || parsed === null) return false;
+
+    const record = parsed as Record<string, unknown>;
+    if (record.isLoggedIn === false || record.isAuthenticated === false) {
+      return false;
     }
-    return Boolean(parsed);
+
+    const id = typeof record.id === 'string' ? record.id.trim() : '';
+    const userId =
+      typeof record.user_id === 'string' ? record.user_id.trim() : '';
+    const email = typeof record.email === 'string' ? record.email.trim() : '';
+
+    return Boolean((id || userId) && email);
   } catch {
     return false;
   }
@@ -125,7 +135,7 @@ function StepIcon({ name }: { name: JourneyIconName }) {
           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
           <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
           <path d="M2 7h20" />
-          <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" />
+          <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2.7 2.7 0 0 1-2-2V7" />
         </svg>
       );
     case 'calendar-days':
