@@ -5,7 +5,7 @@ import { CheckCircleIcon, ShieldCheckIcon } from "./Icons";
 
 export function FooterSection() {
   return (
-    <footer id="kontak" className="bg-[#0D3243] text-white">
+    <footer className="bg-[#0D3243] text-white">
       {/* TRUST STRIP (FROM WIREFRAME) */}
       <div className="border-y border-white/10 bg-[#092230]/60 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center">

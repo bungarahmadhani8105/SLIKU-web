@@ -8,6 +8,7 @@ import { AboutUsView } from "../../auth/us-26-about-us";
 import { PrivacyPolicySection } from "../../auth/us-28-kebijakan privasi";
 import { TermsAndConditionsSection } from "../../auth/us-29-syarat ketentuan";
 import { FaqSection } from "../../auth/us-25-faq";
+import { ContactHelpSection } from "../../auth/us-30-kontak bantuan";
 import { FooterSection } from "./FooterSection";
 
 export function LandingPage() {
@@ -40,6 +41,9 @@ export function LandingPage() {
 
         {/* US-25: PERTANYAAN YANG SERING DIAJUKAN (FAQ) */}
         <FaqSection kontakHref="#kontak" />
+
+        {/* US-30: KONTAK & BANTUAN */}
+        <ContactHelpSection />
       </main>
 
       {/* FOOTER & TRUST STRIP */}

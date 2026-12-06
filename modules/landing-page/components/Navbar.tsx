@@ -18,6 +18,7 @@ const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   { label: "Kebijakan Privasi", href: "#kebijakan-privasi" },
   { label: "Syarat & Ketentuan", href: "#syarat-ketentuan" },
   { label: "FAQ", href: "#faq" },
+  { label: "Kontak", href: "#kontak" },
 ];
 
 export function Navbar() {
@@ -54,7 +55,7 @@ export function Navbar() {
         {/* NAVIGATION LINKS (DESKTOP) */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-zinc-200"
+          className="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-zinc-200"
         >
           {LANDING_NAV_ITEMS.map((item) => (
             <a
@@ -90,7 +91,7 @@ export function Navbar() {
             aria-label={
               isMobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"
             }
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/25 text-white hover:bg-white/10 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B4BD62]"
+            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-white/25 text-white hover:bg-white/10 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B4BD62]"
           >
             <svg
               className="w-5 h-5"
@@ -124,7 +125,7 @@ export function Navbar() {
         <nav
           id="landing-mobile-nav"
           aria-label="Navigasi mobile"
-          className="lg:hidden border-t border-white/10 bg-[#0D3243]/95 px-4 sm:px-6 py-3 flex flex-col gap-1"
+          className="xl:hidden border-t border-white/10 bg-[#0D3243]/95 px-4 sm:px-6 py-3 flex flex-col gap-1"
         >
           {LANDING_NAV_ITEMS.map((item) => (
             <a
