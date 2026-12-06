@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Tentang Kami (US-26)</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            cream: '#FAF8EF',
+                            navBg: '#F9F8F0',
+                            heroSage: '#E6EFE4',
+                            heroArch: '#D8E7D5',
+                            tealIcon: '#147053',
+                            tealLink: '#147A56',
+                            visiBg: '#EAEFE2',
+                            visiBorder: '#D8E1CE',
+                            cardBg: '#FCFBF5',
+                            memberBg: '#F9F8F1',
+                            roleBg: '#ECEFE4',
+                            roleBorder: '#DCE1D2',
+                            ctaBg: '#EBF0E3',
+                            ctaBorder: '#D7E0CC',
+                            text: '#10343E',
+                            muted: '#4A6369',
+                            border: '#E2E5DA',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 8px 28px -6px rgba(11, 56, 68, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- ==================== TOP PUBLIC NAVBAR ==================== -->
+    <header class="w-full bg-sliku-navBg/95 backdrop-blur-xs border-b border-[#E5E7DC] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between">
+            <!-- Left: Brand Logo & Navigation Links -->
+            <div class="flex items-center gap-8 sm:gap-10">
+                <!-- SLIKU Brand Mark -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="16.5" stroke="#8EB396" stroke-width="1.6" stroke-dasharray="4 3" />
+                        <path
+                            d="M23.5 7.5C17.5 6.5 12 10 12 15.2C12 20.4 17.5 21.5 21.5 23.2C25.5 24.9 28 27.2 26.5 31.2C25 35.2 18.5 36.2 13.5 33.5"
+                            stroke="#147053" stroke-width="2.4" stroke-linecap="round" />
+                        <path
+                            d="M27.5 11.5C22.5 8.5 15.5 10.5 15.5 15.5C15.5 20.5 21 21.5 24.5 23.5C28 25.5 29.5 29.5 26.5 33"
+                            stroke="#0B3844" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+                    </svg>
+                    <span class="text-2xl font-extrabold text-sliku-dark tracking-tight">SLIKU</span>
+                </a>
+
+                <!-- Navigation Menu -->
+                <nav class="hidden md:flex items-center gap-8 text-sm">
+                    <a href="#" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-5">
+                        Beranda
+                    </a>
+                    <a href="#" class="font-extrabold text-sliku-dark border-b-[3px] border-sliku-tealIcon py-5">
+                        Tentang Kami
+                    </a>
+                    <a href="#" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-5">
+                        FAQ
+                    </a>
+                    <a href="#kontak-kami" class="font-semibold text-sliku-muted hover:text-sliku-dark transition py-5">
+                        Kontak
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Right: Masuk CTA Pill -->
+            <div>
+                <a href="#"
+                    class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F2F7F0] border border-sliku-dark/65 text-sliku-dark text-sm font-bold px-5 py-2 rounded-full transition">
+                    <span>Masuk</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative bg-sliku-heroSage pt-8 pb-14 px-6 sm:px-10 overflow-hidden">
+        <!-- Subtle Center-Right Arch Backdrop -->
+        <div
+            class="absolute bottom-0 left-1/2 -translate-x-1/4 w-[480px] h-[210px] rounded-t-full bg-sliku-heroArch/60 pointer-events-none">
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Left -->
+        <div class="absolute bottom-0 left-0 w-36 h-32 pointer-events-none opacity-75">
+            <svg viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-10 130C-4 78 24 62 48 130H-10Z" fill="#B5CEB4" />
+                <path d="M22 130C36 74 68 78 80 130H22Z" fill="#C7DEC5" />
+                <path d="M-15 112C8 85 32 90 44 122C20 128 0 124 -15 112Z" fill="#A6C4A6" />
+            </svg>
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Right -->
+        <div class="absolute bottom-0 right-0 w-40 h-32 pointer-events-none opacity-75">
+            <svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M80 130C94 78 126 74 140 130H80Z" fill="#C7DEC5" />
+                <path d="M112 130C136 62 164 78 170 130H112Z" fill="#B5CEB4" />
+                <path d="M116 122C128 90 152 85 175 112C160 124 140 128 116 122Z" fill="#A6C4A6" />
+            </svg>
+        </div>
+
+        <div
+            class="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <!-- Left: Circular Group Icon + Title + Subtitle -->
+            <div class="flex items-center gap-5 z-10 max-w-2xl">
+                <div
+                    class="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-[#F5F4EA] border border-[#E2E6DA] flex items-center justify-center text-sliku-dark shrink-0 shadow-2xs">
+                    <i data-lucide="users" class="w-8 h-8 stroke-[2.1]"></i>
+                </div>
+
+                <div>
+                    <h1 class="text-3xl sm:text-[36px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                        Tentang Kami
+                    </h1>
+                    <p class="text-sm sm:text-[15px] text-sliku-muted mt-1.5 font-medium">
+                        Mengenal lebih dekat SLIKU dan orang-orang di baliknya.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Squirrel Mascot Placeholder -->
+            <div class="hidden md:flex items-end justify-end relative z-10 -mb-14 pr-10 shrink-0">
+                <div
+                    class="w-44 h-36 rounded-t-3xl bg-[#9AC798]/25 border-2 border-dashed border-[#86B484]/55 flex flex-col items-center justify-center text-center p-3">
+                    <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+                    <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
+                        src="tupai-tentang-kami.png"&gt;</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="px-6 sm:px-10 -mt-6 pb-12 z-20 flex-1">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+            <!-- Unified Main White-Cream Card -->
+            <div class="bg-sliku-cardBg rounded-[28px] p-6 sm:p-8 shadow-card border border-sliku-border space-y-8">
+
+                <!-- TOP ROW: Cerita Kami (Left) & Visi + Misi (Right) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- LEFT COLUMN (6 Cols): Cerita Kami -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-sliku-tealIcon text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="book-open" class="w-4 h-4 stroke-[2.3]"></i>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                                Cerita Kami
+                            </h2>
+                        </div>
+
+                        <div class="space-y-4 text-xs sm:text-[13.5px] text-sliku-text/90 leading-relaxed font-normal">
+                            <p>
+                                Banyak pelaku UMKM menjalankan usaha yang sehat, tetapi sulit membuktikannya. Catatan
+                                keuangan tersebar di buku tulis, struk, atau hanya tersimpan di ingatan. Saat butuh
+                                modal, lembaga pembiayaan meminta bukti yang rapi, dan di situlah banyak usaha kecil
+                                tersandung.
+                            </p>
+                            <p>
+                                Kami adalah Mahasiswa Universitas Indonesia yang melihat masalah ini di lingkungan
+                                sekitar kami. Dari sanalah SLIKU lahir: aplikasi yang mengajak pemilik usaha mencatat
+                                sedikit setiap hari, lalu mengubahnya menjadi skor, grade, dan Paspor SLIKU yang bisa
+                                dibagikan dengan aman.
+                            </p>
+                            <p>
+                                Kami percaya kamu tidak perlu menjadi akuntan untuk punya rekam jejak keuangan yang
+                                kuat. Kamu hanya perlu konsisten, dan SLIKU membantu sisanya.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN (6 Cols): Visi & Misi -->
+                    <div class="lg:col-span-6 space-y-6">
+
+                        <!-- Visi Section -->
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-sliku-tealIcon text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="eye" class="w-4 h-4 stroke-[2.3]"></i>
+                                </div>
+                                <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                                    Visi
+                                </h2>
+                            </div>
+
+                            <div
+                                class="rounded-2xl bg-sliku-visiBg border border-sliku-visiBorder p-4 flex items-center gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-white border border-[#DCE4D3] text-sliku-tealIcon flex items-center justify-center shrink-0 shadow-2xs">
+                                    <i data-lucide="target" class="w-5 h-5 stroke-[2.2]"></i>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold text-sliku-dark leading-snug">
+                                    Membuat setiap usaha kecil punya bukti kelayakan yang mudah dibuat dan dapat
+                                    dipercaya.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Misi Section -->
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-sliku-tealIcon text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="target" class="w-4 h-4 stroke-[2.3]"></i>
+                                </div>
+                                <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                                    Misi
+                                </h2>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <!-- Misi 1 -->
+                                <div
+                                    class="rounded-xl bg-[#FCFBF7] border border-sliku-border px-4 py-3 flex items-center gap-3.5">
+                                    <span
+                                        class="w-6 h-6 rounded-full bg-sliku-tealIcon text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                        1
+                                    </span>
+                                    <p class="text-xs sm:text-[13px] font-medium text-sliku-dark leading-snug">
+                                        Memudahkan pencatatan keuangan harian bagi pelaku UMKM.
+                                    </p>
+                                </div>
+
+                                <!-- Misi 2 -->
+                                <div
+                                    class="rounded-xl bg-[#FCFBF7] border border-sliku-border px-4 py-3 flex items-center gap-3.5">
+                                    <span
+                                        class="w-6 h-6 rounded-full bg-sliku-tealIcon text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                        2
+                                    </span>
+                                    <p class="text-xs sm:text-[13px] font-medium text-sliku-dark leading-snug">
+                                        Mengubah catatan sederhana menjadi penilaian usaha yang mudah dipahami.
+                                    </p>
+                                </div>
+
+                                <!-- Misi 3 -->
+                                <div
+                                    class="rounded-xl bg-[#FCFBF7] border border-sliku-border px-4 py-3 flex items-center gap-3.5">
+                                    <span
+                                        class="w-6 h-6 rounded-full bg-sliku-tealIcon text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                                        3
+                                    </span>
+                                    <p class="text-xs sm:text-[13px] font-medium text-sliku-dark leading-snug">
+                                        Menjaga kendali penuh atas data tetap di tangan pemilik usaha.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- BOTTOM ROW: Tim Kami (5-Column Member Cards) -->
+                <div class="space-y-4 pt-1">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-9 h-9 rounded-full bg-sliku-tealIcon text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="users" class="w-4 h-4 stroke-[2.3]"></i>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                            Tim Kami
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+
+                        <!-- Member 1: Bunga Rahmadhani -->
+                        <div
+                            class="rounded-2xl bg-sliku-memberBg border border-sliku-border p-5 flex flex-col items-center text-center hover:border-[#8DB596] transition">
+                            <div
+                                class="w-20 h-20 rounded-full border-2 border-dashed border-[#8DB596] p-1 mb-3.5 flex items-center justify-center">
+                                <div
+                                    class="w-full h-full rounded-full bg-white border border-[#E4E7DC] flex items-center justify-center text-sliku-dark overflow-hidden">
+                                    <span class="text-sm font-extrabold text-sliku-tealIcon">BR</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug mb-2.5">
+                                Bunga Rahmadhani
+                            </h3>
+                            <span
+                                class="inline-block w-full max-w-[140px] bg-sliku-roleBg border border-sliku-roleBorder text-sliku-muted text-[11px] font-semibold px-3 py-1 rounded-full">
+                                Vibe Coder
+                            </span>
+                        </div>
+
+                        <!-- Member 2: Natasya Nurul Aini -->
+                        <div
+                            class="rounded-2xl bg-sliku-memberBg border border-sliku-border p-5 flex flex-col items-center text-center hover:border-[#8DB596] transition">
+                            <div
+                                class="w-20 h-20 rounded-full border-2 border-dashed border-[#8DB596] p-1 mb-3.5 flex items-center justify-center">
+                                <div
+                                    class="w-full h-full rounded-full bg-white border border-[#E4E7DC] flex items-center justify-center text-sliku-dark overflow-hidden">
+                                    <span class="text-sm font-extrabold text-sliku-tealIcon">NN</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug mb-2.5">
+                                Natasya Nurul Aini
+                            </h3>
+                            <span
+                                class="inline-block w-full max-w-[140px] bg-sliku-roleBg border border-sliku-roleBorder text-sliku-muted text-[11px] font-semibold px-3 py-1 rounded-full">
+                                System Analyst
+                            </span>
+                        </div>
+
+                        <!-- Member 3: Amira Meutia Dewi -->
+                        <div
+                            class="rounded-2xl bg-sliku-memberBg border border-sliku-border p-5 flex flex-col items-center text-center hover:border-[#8DB596] transition">
+                            <div
+                                class="w-20 h-20 rounded-full border-2 border-dashed border-[#8DB596] p-1 mb-3.5 flex items-center justify-center">
+                                <div
+                                    class="w-full h-full rounded-full bg-white border border-[#E4E7DC] flex items-center justify-center text-sliku-dark overflow-hidden">
+                                    <span class="text-sm font-extrabold text-sliku-tealIcon">AM</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug mb-2.5">
+                                Amira Meutia Dewi
+                            </h3>
+                            <span
+                                class="inline-block w-full max-w-[140px] bg-sliku-roleBg border border-sliku-roleBorder text-sliku-muted text-[11px] font-semibold px-3 py-1 rounded-full">
+                                UI/UX
+                            </span>
+                        </div>
+
+                        <!-- Member 4: Fathia Kurnia Yasmin -->
+                        <div
+                            class="rounded-2xl bg-sliku-memberBg border border-sliku-border p-5 flex flex-col items-center text-center hover:border-[#8DB596] transition">
+                            <div
+                                class="w-20 h-20 rounded-full border-2 border-dashed border-[#8DB596] p-1 mb-3.5 flex items-center justify-center">
+                                <div
+                                    class="w-full h-full rounded-full bg-white border border-[#E4E7DC] flex items-center justify-center text-sliku-dark overflow-hidden">
+                                    <span class="text-sm font-extrabold text-sliku-tealIcon">FK</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug mb-2.5">
+                                Fathia Kurnia Yasmin
+                            </h3>
+                            <span
+                                class="inline-block w-full max-w-[140px] bg-sliku-roleBg border border-sliku-roleBorder text-sliku-muted text-[11px] font-semibold px-3 py-1 rounded-full">
+                                Scrum Master
+                            </span>
+                        </div>
+
+                        <!-- Member 5: Nurul Nayla Rahmadani -->
+                        <div
+                            class="rounded-2xl bg-sliku-memberBg border border-sliku-border p-5 flex flex-col items-center text-center hover:border-[#8DB596] transition">
+                            <div
+                                class="w-20 h-20 rounded-full border-2 border-dashed border-[#8DB596] p-1 mb-3.5 flex items-center justify-center">
+                                <div
+                                    class="w-full h-full rounded-full bg-white border border-[#E4E7DC] flex items-center justify-center text-sliku-dark overflow-hidden">
+                                    <span class="text-sm font-extrabold text-sliku-tealIcon">NR</span>
+                                </div>
+                            </div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-sliku-dark leading-snug mb-2.5">
+                                Nurul Nayla Rahmadani
+                            </h3>
+                            <span
+                                class="inline-block w-full max-w-[140px] bg-sliku-roleBg border border-sliku-roleBorder text-sliku-muted text-[11px] font-semibold px-3 py-1 rounded-full">
+                                QA Tester
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==================== BOTTOM HELP CTA PILL ==================== -->
+            <div id="kontak-kami" class="flex justify-center">
+                <div
+                    class="w-full max-w-2xl rounded-2xl bg-sliku-ctaBg border border-sliku-ctaBorder px-6 py-3.5 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5 text-sliku-dark font-medium">
+                        <i data-lucide="headphones" class="w-5 h-5 text-sliku-dark shrink-0"></i>
+                        <span>Masih ingin mengenal kami lebih jauh?</span>
+                    </div>
+
+                    <span class="h-5 w-0.5 bg-[#2B8A64] hidden sm:inline-block"></span>
+
+                    <a href="#"
+                        class="inline-flex items-center gap-1.5 font-extrabold text-sliku-tealLink underline underline-offset-4 hover:text-sliku-dark transition">
+                        <span>Hubungi kami</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Subtle Bottom Corner Botanical Accents -->
+    <div class="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-12 120C-4 68 24 52 48 120H-12Z" fill="#B5CEB4" />
+            <path d="M22 120C36 64 68 68 80 120H22Z" fill="#C7DEC5" />
+        </svg>
+    </div>
+    <div class="fixed bottom-0 right-0 w-40 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M80 120C94 68 126 64 140 120H80Z" fill="#C7DEC5" />
+            <path d="M112 120C136 52 164 68 170 120H112Z" fill="#B5CEB4" />
+        </svg>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

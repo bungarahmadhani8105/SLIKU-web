@@ -1,0 +1,10 @@
+export { AboutUsPage } from './components/AboutUsPage';
+export { AboutUsSection } from './components/AboutUsSection';
+export type { AboutUsSectionProps } from './components/AboutUsSection';
+export { PublicAboutHeader } from './components/PublicAboutHeader';
+export type { PublicAboutHeaderProps } from './components/PublicAboutHeader';
+export { TeamAvatar } from './components/TeamAvatar';
+export type { TeamAvatarProps } from './components/TeamAvatar';
+export { SlikuPublicLogo } from './components/SlikuPublicLogo';
+export { ABOUT_US_CONTENT } from './data/aboutUsContent';
+export type { AboutUsContent, TeamMember } from './data/aboutUsContent';
