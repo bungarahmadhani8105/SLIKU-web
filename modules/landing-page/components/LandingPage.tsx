@@ -2,8 +2,8 @@ import React from "react";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { FeaturesSection } from "./FeaturesSection";
-import { WorkflowSection } from "./WorkflowSection";
 import { WhySlikuSection } from "./WhySlikuSection";
+import { JourneySection } from "../../auth/us-27-journey";
 import { AboutUsView } from "../../auth/us-26-about-us";
 import { FaqSection } from "../../auth/us-25-faq";
 import { FooterSection } from "./FooterSection";
@@ -21,8 +21,8 @@ export function LandingPage() {
         {/* 4 CORE FEATURES (MATCHING LANDSCAPE MOCKUP) */}
         <FeaturesSection />
 
-        {/* 3-STEP FLOATING WORKFLOW (FROM WIREFRAME) */}
-        <WorkflowSection />
+        {/* US-27: CARA KERJA SLIKU (JOURNEY 7 LANGKAH) */}
+        <JourneySection />
 
         {/* BENTO GRID: ANTI-PINJOL, FREE, PERMISSION-BASED DATA */}
         <WhySlikuSection />
