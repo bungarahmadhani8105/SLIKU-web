@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Footer Section</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            cream: '#FAF8EF',
+                            footerBg: '#1A473C',
+                            footerDivider: '#315E52',
+                            mintAccent: '#9AC5AD',
+                            mintHover: '#CBE5D6',
+                            leafMid: '#9BC0A4',
+                            leafLight: '#B6D4BD',
+                            textMuted: '#D6E4DD',
+                        }
+                    },
+                    boxShadow: {
+                        'footer': '0 20px 44px -12px rgba(15, 46, 39, 0.28)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex items-center justify-center p-6 sm:p-10">
+
+    <!-- ==================== FOOTER WRAPPER WITH CORNER FOLIAGE ==================== -->
+    <div class="w-full max-w-6xl relative pt-10">
+
+        <!-- Decorative Botanical Leaves Behind Top-Left Corner -->
+        <div class="absolute top-0 left-0 sm:-left-3 w-36 h-28 pointer-events-none z-0">
+            <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Main Stem -->
+                <path d="M58 95C50 68 45 45 44 22" stroke="#9BC0A4" stroke-width="2.2" stroke-linecap="round" />
+                <!-- Leaves Left & Right of Stem -->
+                <path d="M44 22C34 10 38 0 46 2C52 10 50 18 44 22Z" fill="#9BC0A4" />
+                <path d="M45 38C28 26 24 14 33 12C42 18 45 28 45 38Z" fill="#B6D4BD" />
+                <path d="M47 36C64 24 76 16 80 24C72 34 58 37 47 36Z" fill="#9BC0A4" />
+                <path d="M49 54C30 42 22 32 30 28C40 34 46 44 49 54Z" fill="#9BC0A4" />
+                <path d="M51 52C70 42 84 36 86 44C76 52 62 54 51 52Z" fill="#B6D4BD" />
+                <path d="M54 72C34 62 24 52 31 46C42 52 50 62 54 72Z" fill="#B6D4BD" />
+                <path d="M56 70C74 62 88 58 90 66C78 72 66 72 56 70Z" fill="#9BC0A4" />
+            </svg>
+        </div>
+
+        <!-- Decorative Botanical Leaves Behind Top-Right Corner -->
+        <div class="absolute top-0 right-0 sm:-right-3 w-36 h-28 pointer-events-none z-0">
+            <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Main Stem -->
+                <path d="M102 95C110 68 115 45 116 22" stroke="#9BC0A4" stroke-width="2.2" stroke-linecap="round" />
+                <!-- Leaves Left & Right of Stem -->
+                <path d="M116 22C126 10 122 0 114 2C108 10 110 18 116 22Z" fill="#9BC0A4" />
+                <path d="M115 38C132 26 136 14 127 12C118 18 115 28 115 38Z" fill="#B6D4BD" />
+                <path d="M113 36C96 24 84 16 80 24C88 34 102 37 113 36Z" fill="#9BC0A4" />
+                <path d="M111 54C130 42 138 32 130 28C120 34 114 44 111 54Z" fill="#9BC0A4" />
+                <path d="M109 52C90 42 76 36 74 44C84 52 98 54 109 52Z" fill="#B6D4BD" />
+                <path d="M106 72C126 62 136 52 129 46C118 52 110 62 106 72Z" fill="#B6D4BD" />
+                <path d="M104 70C86 62 72 58 70 66C82 72 94 72 104 70Z" fill="#9BC0A4" />
+            </svg>
+        </div>
+
+        <!-- ==================== MAIN DARK GREEN FOOTER CARD ==================== -->
+        <footer
+            class="relative z-10 bg-sliku-footerBg text-white rounded-[24px] px-7 py-9 sm:px-12 sm:py-11 shadow-footer">
+
+            <!-- TOP 4-COLUMN NAVIGATION & BRAND GRID -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 pb-8">
+
+                <!-- Column 1: Brand Identity & Social Links (4 Cols) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <!-- SLIKU Logo -->
+                    <a href="#" class="inline-flex items-center gap-2.5 group">
+                        <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Outer Crescent Ring -->
+                            <path d="M21 5C12.2 5 5 12.2 5 21C5 29.8 12.2 37 21 37C25.5 37 29.5 35.1 32.4 32"
+                                stroke="#9AC5AD" stroke-width="2.2" stroke-linecap="round" />
+                            <!-- Rising Chart Bars Inside -->
+                            <rect x="11" y="23" width="2.4" height="6" rx="1" fill="#9AC5AD" />
+                            <rect x="15" y="19" width="2.4" height="10" rx="1" fill="#9AC5AD" />
+                            <!-- Bold Stylized S -->
+                            <path
+                                d="M27.5 12.5C24.5 10.5 19.5 11.2 19.5 15.2C19.5 19.2 24.5 19.8 27.5 21.6C30.5 23.4 31.2 27.8 27.2 29.8C23.8 31.5 19.2 30.2 17.5 28.5"
+                                stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+                        </svg>
+                        <span class="text-2xl font-extrabold tracking-tight text-white">SLIKU</span>
+                    </a>
+
+                    <!-- Tagline -->
+                    <h2 class="text-base sm:text-[17px] font-bold text-white leading-snug">
+                        SLIKU: Know Your Limits.<br />
+                        Unlock Your Growth
+                    </h2>
+
+                    <!-- Description -->
+                    <p class="text-xs sm:text-[13px] text-sliku-textMuted/90 leading-relaxed max-w-xs">
+                        Pahami batasan finansialmu dan temukan jalan pertumbuhan yang aman dan terencana.
+                    </p>
+
+                    <!-- Social Media Icons -->
+                    <div class="flex items-center gap-4 pt-1 text-sliku-mintAccent">
+                        <!-- Twitter -->
+                        <a href="#" aria-label="Twitter SLIKU" class="hover:text-sliku-mintHover transition">
+                            <i data-lucide="twitter" class="w-4 h-4 stroke-[2]"></i>
+                        </a>
+
+                        <!-- Telegram / Paper Plane -->
+                        <a href="#" aria-label="Telegram SLIKU" class="hover:text-sliku-mintHover transition">
+                            <i data-lucide="send" class="w-4 h-4 stroke-[2]"></i>
+                        </a>
+
+                        <!-- Instagram -->
+                        <a href="#" aria-label="Instagram SLIKU" class="hover:text-sliku-mintHover transition">
+                            <i data-lucide="instagram" class="w-4 h-4 stroke-[2]"></i>
+                        </a>
+
+                        <!-- LinkedIn -->
+                        <a href="#" aria-label="LinkedIn SLIKU" class="hover:text-sliku-mintHover transition">
+                            <span
+                                class="w-4 h-4 rounded-[3px] bg-sliku-mintAccent hover:bg-sliku-mintHover text-sliku-footerBg text-[10px] font-extrabold inline-flex items-center justify-center leading-none transition">
+                                in
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Halaman Utama (2 Cols) -->
+                <div class="lg:col-span-2 space-y-3.5">
+                    <h3 class="text-sm sm:text-[15px] font-bold text-white">
+                        Halaman Utama
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-[13px] text-sliku-textMuted">
+                        <li>
+                            <a href="#" class="hover:text-white transition">Beranda</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">Cara Kerja</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">FAQ</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">Tentang Kami</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Legal & Informasi (3 Cols) -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h3 class="text-sm sm:text-[15px] font-bold text-white">
+                        Legal &amp; Informasi
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-[13px] text-sliku-textMuted">
+                        <li>
+                            <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">Syarat dan Ketentuan</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">Kontak</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Hubungi Kami (3 Cols) -->
+                <div class="lg:col-span-3 space-y-3.5">
+                    <h3 class="text-sm sm:text-[15px] font-bold text-white">
+                        Hubungi Kami
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-[13px] text-sliku-textMuted">
+                        <li>
+                            <a href="mailto:sliku@gmail.com" class="hover:text-white transition">
+                                Email: sliku@gmail.com
+                            </a>
+                        </li>
+                        <li>
+                            <span>Waktu Respon: 1 x 24 jam kerja</span>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-white transition">
+                                Chat Bantuan / Kontak Langsung
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- HORIZONTAL DIVIDER -->
+            <div class="border-t border-sliku-footerDivider"></div>
+
+            <!-- BOTTOM COPYRIGHT & TRUST LINKS -->
+            <div
+                class="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs text-sliku-textMuted/90">
+                <p>&copy; 2026 SLIKU. Seluruh hak dilindungi.</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <span>Keamanan Terjamin</span>
+                    <span class="text-sliku-mintAccent">&bull;</span>
+                    <a href="#" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
+                    <span class="text-sliku-mintAccent">&bull;</span>
+                    <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>
+                </div>
+            </div>
+
+        </footer>
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

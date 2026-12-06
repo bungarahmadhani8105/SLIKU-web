@@ -9,7 +9,7 @@ import { PrivacyPolicySection } from "../../auth/us-28-kebijakan privasi";
 import { TermsAndConditionsSection } from "../../auth/us-29-syarat ketentuan";
 import { FaqSection } from "../../auth/us-25-faq";
 import { ContactHelpSection } from "../../auth/us-30-kontak bantuan";
-import { FooterSection } from "./FooterSection";
+import { FooterNavSection } from "../../auth/us-31-footer navigasi";
 
 export function LandingPage() {
   return (
@@ -46,8 +46,8 @@ export function LandingPage() {
         <ContactHelpSection />
       </main>
 
-      {/* FOOTER & TRUST STRIP */}
-      <FooterSection />
+      {/* FOOTER & NAVIGASI TERSTRUKTUR (US-31) */}
+      <FooterNavSection />
     </div>
   );
 }
