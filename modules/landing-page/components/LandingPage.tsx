@@ -4,6 +4,7 @@ import { HeroSection } from "./HeroSection";
 import { FeaturesSection } from "./FeaturesSection";
 import { WorkflowSection } from "./WorkflowSection";
 import { WhySlikuSection } from "./WhySlikuSection";
+import { AboutUsView } from "../../auth/us-26-about-us";
 import { FaqSection } from "../../auth/us-25-faq";
 import { FooterSection } from "./FooterSection";
 
@@ -25,6 +26,9 @@ export function LandingPage() {
 
         {/* BENTO GRID: ANTI-PINJOL, FREE, PERMISSION-BASED DATA */}
         <WhySlikuSection />
+
+        {/* US-26: TENTANG KAMI */}
+        <AboutUsView kontakHref="#kontak" />
 
         {/* US-25: PERTANYAAN YANG SERING DIAJUKAN (FAQ) */}
         <FaqSection kontakHref="#kontak" />

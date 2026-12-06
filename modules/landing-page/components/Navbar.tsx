@@ -7,7 +7,6 @@ import Image from "next/image";
 interface LandingNavItem {
   label: string;
   href: string;
-  isRoute?: boolean;
 }
 
 const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
@@ -15,7 +14,7 @@ const LANDING_NAV_ITEMS: readonly LandingNavItem[] = [
   { label: "Fitur Utama", href: "#fitur" },
   { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "Manfaat UMKM", href: "#manfaat" },
-  { label: "Tentang Kami", href: "/tentang-kami", isRoute: true },
+  { label: "Tentang Kami", href: "#tentang-kami" },
   { label: "FAQ", href: "#faq" },
 ];
 
@@ -55,25 +54,15 @@ export function Navbar() {
           aria-label="Navigasi utama"
           className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-semibold text-zinc-200"
         >
-          {LANDING_NAV_ITEMS.map((item) =>
-            item.isRoute ? (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="hover:text-[#B4BD62] transition-colors whitespace-nowrap"
-              >
-                {item.label}
-              </Link>
-            ) : (
-              <a
-                key={item.label}
-                href={item.href}
-                className="hover:text-[#B4BD62] transition-colors whitespace-nowrap"
-              >
-                {item.label}
-              </a>
-            )
-          )}
+          {LANDING_NAV_ITEMS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="hover:text-[#B4BD62] transition-colors whitespace-nowrap"
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         {/* ACTIONS & MOBILE TOGGLE */}
@@ -135,30 +124,16 @@ export function Navbar() {
           aria-label="Navigasi mobile"
           className="md:hidden border-t border-white/10 bg-[#0D3243]/95 px-4 sm:px-6 py-3 flex flex-col gap-1"
         >
-          {LANDING_NAV_ITEMS.map((item) => {
-            const linkClass =
-              "min-h-[44px] flex items-center px-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-[#B4BD62] transition";
-
-            return item.isRoute ? (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={linkClass}
-              >
-                {item.label}
-              </Link>
-            ) : (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={linkClass}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+          {LANDING_NAV_ITEMS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="min-h-[44px] flex items-center px-3 rounded-xl text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-[#B4BD62] transition"
+            >
+              {item.label}
+            </a>
+          ))}
 
           <Link
             href="/register"

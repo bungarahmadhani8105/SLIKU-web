@@ -4,8 +4,11 @@ import Link from 'next/link';
 import { ABOUT_US_CONTENT } from '../data/aboutUsContent';
 import { TeamAvatar } from './TeamAvatar';
 
-export interface AboutUsSectionProps {
+export interface AboutUsViewProps {
+  /** Target tautan CTA Hubungi kami (default: '#kontak' saat di Landing Page). */
   kontakHref?: string;
+  /** Level heading untuk Hero Tentang Kami ('h2' di Landing Page, 'h1' jika standalone). */
+  headingAs?: 'h1' | 'h2';
 }
 
 // ---------------------------------------------------------------------------
@@ -127,17 +130,23 @@ function IconArrowRight() {
 // ---------------------------------------------------------------------------
 
 /**
- * Konten utama halaman publik Tentang Kami (US-26):
- * Hero dengan maskot Ciku, kartu Cerita Kami, Visi, Misi, Tim Kami, dan CTA Kontak.
+ * Section Tentang Kami (US-26) tanpa header navbar atas untuk disematkan di Landing Page.
+ * Memuat Hero dengan maskot Ciku, kartu Cerita Kami, Visi, Misi, Tim Kami, dan CTA Kontak.
  */
-export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) {
+export function AboutUsView({
+  kontakHref = '#kontak',
+  headingAs = 'h2',
+}: AboutUsViewProps) {
+  const HeadingTag = headingAs;
+
   return (
-    <div className="relative bg-[#FAF8EF] text-[#10343E] overflow-hidden flex-1 flex flex-col">
+    <section
+      id="tentang-kami"
+      aria-labelledby="about-hero-title"
+      className="relative scroll-mt-20 bg-[#FAF8EF] text-[#10343E] overflow-hidden"
+    >
       {/* ==================== HERO SECTION ==================== */}
-      <section
-        aria-labelledby="about-hero-title"
-        className="relative bg-[#E6EFE4] pt-8 pb-14 px-6 sm:px-10 overflow-hidden"
-      >
+      <div className="relative bg-[#E6EFE4] pt-8 pb-14 px-6 sm:px-10 overflow-hidden">
         {/* Latar lengkung tengah-kanan */}
         <div
           className="absolute bottom-0 left-1/2 -translate-x-1/4 w-[480px] h-[210px] rounded-t-full bg-[#D8E7D5]/60 pointer-events-none"
@@ -182,12 +191,12 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
             </div>
 
             <div>
-              <h1
+              <HeadingTag
                 id="about-hero-title"
                 className="text-2xl sm:text-[36px] font-extrabold text-[#0B3844] tracking-tight leading-tight"
               >
                 {ABOUT_US_CONTENT.heroTitle}
-              </h1>
+              </HeadingTag>
               <p className="text-xs sm:text-[15px] text-[#4A6369] mt-1.5 font-medium leading-relaxed">
                 {ABOUT_US_CONTENT.heroSubtitle}
               </p>
@@ -202,36 +211,29 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                 alt=""
                 width={144}
                 height={144}
-                priority
                 className="w-full h-full object-cover select-none pointer-events-none"
               />
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* ==================== MAIN CONTENT CONTAINER ==================== */}
-      <main className="px-6 sm:px-10 -mt-6 pb-12 z-20 flex-1">
+      <div className="px-6 sm:px-10 -mt-6 pb-12 relative z-20">
         <div className="max-w-6xl mx-auto space-y-6">
           {/* Kartu Putih-Krem Utama */}
           <div className="bg-[#FCFBF5] rounded-[28px] p-6 sm:p-8 shadow-[0_8px_28px_-6px_rgba(11,56,68,0.06)] border border-[#E2E5DA] space-y-8">
             {/* BARIS ATAS: Cerita Kami (Kiri) & Visi + Misi (Kanan) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* KOLOM KIRI: Cerita Kami */}
-              <section
-                aria-labelledby="cerita-kami-heading"
-                className="lg:col-span-6 space-y-4"
-              >
+              <div className="lg:col-span-6 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-[#147053] text-white flex items-center justify-center shrink-0">
                     <IconBookOpen />
                   </div>
-                  <h2
-                    id="cerita-kami-heading"
-                    className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight"
-                  >
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight">
                     Cerita Kami
-                  </h2>
+                  </h3>
                 </div>
 
                 <div className="space-y-4 text-sm sm:text-[14px] text-[#10343E]/90 leading-relaxed font-normal">
@@ -239,22 +241,19 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
-              </section>
+              </div>
 
               {/* KOLOM KANAN: Visi & Misi */}
               <div className="lg:col-span-6 space-y-6">
                 {/* Bagian Visi */}
-                <section aria-labelledby="visi-heading" className="space-y-3">
+                <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-[#147053] text-white flex items-center justify-center shrink-0">
                       <IconEye />
                     </div>
-                    <h2
-                      id="visi-heading"
-                      className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight"
-                    >
+                    <h3 className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight">
                       Visi
-                    </h2>
+                    </h3>
                   </div>
 
                   <div className="rounded-2xl bg-[#EAEFE2] border border-[#D8E1CE] p-4 flex items-center gap-3.5 sm:gap-4">
@@ -269,20 +268,17 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                       {ABOUT_US_CONTENT.vision}
                     </p>
                   </div>
-                </section>
+                </div>
 
                 {/* Bagian Misi */}
-                <section aria-labelledby="misi-heading" className="space-y-3">
+                <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-[#147053] text-white flex items-center justify-center shrink-0">
                       <IconTarget />
                     </div>
-                    <h2
-                      id="misi-heading"
-                      className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight"
-                    >
+                    <h3 className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight">
                       Misi
-                    </h2>
+                    </h3>
                   </div>
 
                   <ol className="space-y-2.5">
@@ -300,27 +296,25 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                       </li>
                     ))}
                   </ol>
-                </section>
+                </div>
               </div>
             </div>
 
             {/* BARIS BAWAH: Tim Kami (5 Kartu Anggota Responsif) */}
-            <section aria-labelledby="tim-kami-heading" className="space-y-4 pt-1">
+            <div className="space-y-4 pt-1">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-[#147053] text-white flex items-center justify-center shrink-0">
                   <IconUsers />
                 </div>
-                <h2
-                  id="tim-kami-heading"
-                  className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight"
-                >
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#0B3844] tracking-tight">
                   Tim Kami
-                </h2>
+                </h3>
               </div>
 
               <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {ABOUT_US_CONTENT.teamMembers.map((member, index) => {
-                  const isFifthCard = index === ABOUT_US_CONTENT.teamMembers.length - 1;
+                  const isFifthCard =
+                    index === ABOUT_US_CONTENT.teamMembers.length - 1;
 
                   return (
                     <li
@@ -337,9 +331,9 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                         initials={member.initials}
                         imageSrc={member.imageSrc}
                       />
-                      <h3 className="text-xs sm:text-sm font-extrabold text-[#0B3844] leading-snug mb-2.5">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-[#0B3844] leading-snug mb-2.5">
                         {member.name}
-                      </h3>
+                      </h4>
                       <span className="inline-flex items-center justify-center w-full max-w-[144px] bg-[#ECEFE4] border border-[#DCE1D2] text-[#4A6369] text-[11px] font-semibold px-3 py-1 rounded-full">
                         {member.role}
                       </span>
@@ -347,11 +341,11 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                   );
                 })}
               </ul>
-            </section>
+            </div>
           </div>
 
           {/* ==================== BOTTOM HELP CTA PILL ==================== */}
-          <div id="kontak-kami" className="flex justify-center">
+          <div className="flex justify-center">
             <div className="w-full max-w-2xl rounded-2xl bg-[#EBF0E3] border border-[#D7E0CC] px-6 py-3.5 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs sm:text-sm text-center">
               <div className="flex items-center gap-2.5 text-[#0B3844] font-medium">
                 <IconHeadphones />
@@ -363,21 +357,31 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
                 aria-hidden="true"
               />
 
-              <Link
-                href={kontakHref}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-2 font-extrabold text-[#147A56] underline underline-offset-4 hover:text-[#0B3844] transition rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#147A56]"
-              >
-                <span>{ABOUT_US_CONTENT.ctaLabel}</span>
-                <IconArrowRight />
-              </Link>
+              {kontakHref.startsWith('#') ? (
+                <a
+                  href={kontakHref}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-2 font-extrabold text-[#147A56] underline underline-offset-4 hover:text-[#0B3844] transition rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#147A56]"
+                >
+                  <span>{ABOUT_US_CONTENT.ctaLabel}</span>
+                  <IconArrowRight />
+                </a>
+              ) : (
+                <Link
+                  href={kontakHref}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-2 font-extrabold text-[#147A56] underline underline-offset-4 hover:text-[#0B3844] transition rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#147A56]"
+                >
+                  <span>{ABOUT_US_CONTENT.ctaLabel}</span>
+                  <IconArrowRight />
+                </Link>
+              )}
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Ornamen daun botanikal sudut kiri & kanan bawah */}
       <div
-        className="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-65 z-10"
+        className="absolute bottom-0 left-0 w-36 h-28 pointer-events-none opacity-65 z-10"
         aria-hidden="true"
       >
         <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -386,7 +390,7 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
         </svg>
       </div>
       <div
-        className="fixed bottom-0 right-0 w-40 h-28 pointer-events-none opacity-65 z-10"
+        className="absolute bottom-0 right-0 w-40 h-28 pointer-events-none opacity-65 z-10"
         aria-hidden="true"
       >
         <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -394,6 +398,6 @@ export function AboutUsSection({ kontakHref = '/kontak' }: AboutUsSectionProps) 
           <path d="M112 120C136 52 164 68 170 120H112Z" fill="#B5CEB4" />
         </svg>
       </div>
-    </div>
+    </section>
   );
 }
