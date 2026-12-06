@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLIKU - Syarat dan Ketentuan</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sliku: {
+                            dark: '#0B3844',
+                            darker: '#082A33',
+                            cream: '#FAF8EF',
+                            heroSage: '#E6EFE4',
+                            heroArch: '#D8E7D5',
+                            tealPrimary: '#246B58',
+                            tealHover: '#195243',
+                            tocActiveBg: '#DCE7D8',
+                            cardBg: '#FCFBF6',
+                            sidebarBg: '#F7F6EE',
+                            ctaBg: '#E7ECE0',
+                            ctaBorder: '#D6DFCD',
+                            text: '#10343E',
+                            muted: '#4B6369',
+                            border: '#E2E6DA',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 10px 30px -6px rgba(11, 56, 68, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8EF;
+            color: #10343E;
+        }
+
+        .clause-highlight {
+            background-color: #F2F7F0;
+            box-shadow: 0 0 0 2px #9BC1A2;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="relative bg-sliku-heroSage pt-8 pb-14 px-6 sm:px-10 overflow-hidden">
+        <!-- Subtle Center-Right Arch Backdrop -->
+        <div
+            class="absolute bottom-0 right-1/4 translate-x-1/4 w-[420px] h-[190px] rounded-t-full bg-sliku-heroArch/60 pointer-events-none">
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Left -->
+        <div class="absolute bottom-0 left-0 w-36 h-28 pointer-events-none opacity-75">
+            <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M-10 120C-4 70 24 55 48 120H-10Z" fill="#B5CEB4" />
+                <path d="M22 120C36 66 68 70 80 120H22Z" fill="#C7DEC5" />
+            </svg>
+        </div>
+
+        <!-- Decorative Botanical Sage Leaves Right -->
+        <div class="absolute bottom-0 right-0 w-40 h-28 pointer-events-none opacity-75">
+            <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M80 120C94 70 126 66 140 120H80Z" fill="#C7DEC5" />
+                <path d="M112 120C136 55 164 70 170 120H112Z" fill="#B5CEB4" />
+            </svg>
+        </div>
+
+        <div
+            class="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <!-- Left: Gavel Badge Icon + Heading + Last Updated Pill -->
+            <div class="flex items-center gap-5 z-10 max-w-2xl">
+                <div
+                    class="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-sliku-tealPrimary text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <i data-lucide="gavel" class="w-8 h-8 stroke-[2.1]"></i>
+                </div>
+
+                <div>
+                    <h1 class="text-3xl sm:text-[38px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                        Syarat dan Ketentuan
+                    </h1>
+
+                    <div
+                        class="mt-2 inline-flex items-center gap-2 bg-white/90 border border-[#D8E2D4] px-3.5 py-1 rounded-full text-xs font-semibold text-sliku-dark shadow-2xs">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-sliku-tealPrimary"></i>
+                        <span>Terakhir diperbarui: 30 November 2026</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Squirrel Mascot Placeholder -->
+            <div class="hidden md:flex items-end justify-end relative z-10 -mb-14 pr-10 shrink-0">
+                <div
+                    class="w-44 h-36 rounded-t-3xl bg-[#9AC798]/25 border-2 border-dashed border-[#86B484]/55 flex flex-col items-center justify-center text-center p-3">
+                    <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+                    <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
+                        src="tupai-syarat.png"&gt;</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN TERMS & CONDITIONS CONTAINER ==================== -->
+    <main class="px-6 sm:px-10 -mt-6 pb-12 z-20 flex-1">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+            <!-- Unified Main Card -->
+            <div class="bg-sliku-cardBg rounded-[28px] shadow-card border border-sliku-border overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+
+                    <!-- LEFT SIDEBAR: DAFTAR ISI (3 Columns) -->
+                    <aside
+                        class="lg:col-span-3 bg-sliku-sidebarBg/70 border-b lg:border-b-0 lg:border-r border-sliku-border p-5 sm:p-6">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-sliku-muted px-3 mb-3">
+                            DAFTAR ISI
+                        </p>
+
+                        <nav aria-label="Daftar Isi Syarat dan Ketentuan" class="space-y-1">
+                            <a href="#pasal-1" data-toc="pasal-1" onclick="selectToc(event, 'pasal-1')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-extrabold text-sliku-dark bg-sliku-tocActiveBg transition">
+                                1. Penerimaan Ketentuan
+                            </a>
+                            <a href="#pasal-2" data-toc="pasal-2" onclick="selectToc(event, 'pasal-2')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                2. Tentang Layanan
+                            </a>
+                            <a href="#pasal-3" data-toc="pasal-3" onclick="selectToc(event, 'pasal-3')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                3. Akun Pengguna
+                            </a>
+                            <a href="#pasal-4" data-toc="pasal-4" onclick="selectToc(event, 'pasal-4')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                4. Keakuratan Data
+                            </a>
+                            <a href="#pasal-5" data-toc="pasal-5" onclick="selectToc(event, 'pasal-5')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                5. Batasan Skor dan Paspor
+                            </a>
+                            <a href="#pasal-6" data-toc="pasal-6" onclick="selectToc(event, 'pasal-6')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                6. Berbagi Paspor
+                            </a>
+                            <a href="#pasal-7" data-toc="pasal-7" onclick="selectToc(event, 'pasal-7')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition leading-snug">
+                                7. Penggunaan yang Dilarang
+                            </a>
+                            <a href="#pasal-8" data-toc="pasal-8" onclick="selectToc(event, 'pasal-8')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                8. Penghentian Akun
+                            </a>
+                            <a href="#pasal-9" data-toc="pasal-9" onclick="selectToc(event, 'pasal-9')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                9. Perubahan Ketentuan
+                            </a>
+                            <a href="#pasal-10" data-toc="pasal-10" onclick="selectToc(event, 'pasal-10')"
+                                class="toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition">
+                                10. Kontak
+                            </a>
+                        </nav>
+                    </aside>
+
+                    <!-- RIGHT CONTENT AREA: 2-COLUMN TERMS SECTIONS (9 Columns) -->
+                    <div class="lg:col-span-9 p-6 sm:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 items-start">
+
+                            <!-- COLUMN 1: Pasal 1 - 5 -->
+                            <div class="space-y-4">
+                                <!-- 1. Penerimaan Ketentuan -->
+                                <article id="pasal-1"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        1. Penerimaan Ketentuan
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Dengan mengakses atau menggunakan platform SLIKU (Sistem Informasi Kesehatan
+                                        Usaha), kamu menyatakan telah membaca, memahami, dan menyetujui seluruh Syarat
+                                        dan Ketentuan ini. Jika tidak menyetujui bagian mana pun, harap hentikan
+                                        penggunaan layanan.
+                                    </p>
+                                </article>
+
+                                <!-- 2. Tentang Layanan -->
+                                <article id="pasal-2"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        2. Tentang Layanan
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        SLIKU menyediakan layanan digital bagi pelaku UMKM untuk mencatat transaksi
+                                        harian (<em>Daily Closing</em>), memantau arus kas, memperoleh skor dan grade
+                                        kesehatan usaha, serta menyusun dokumen ringkasan Paspor SLIKU.
+                                    </p>
+                                </article>
+
+                                <!-- 3. Akun Pengguna -->
+                                <article id="pasal-3"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        3. Akun Pengguna
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Kamu bertanggung jawab menjaga kerahasiaan kredensial akun, termasuk email dan
+                                        kata sandi, serta seluruh aktivitas yang terjadi di dalamnya. Segera hubungi tim
+                                        SLIKU apabila terdapat dugaan akses tidak sah pada akunmu.
+                                    </p>
+                                </article>
+
+                                <!-- 4. Keakuratan Data -->
+                                <article id="pasal-4"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        4. Keakuratan Data
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Seluruh data transaksi, nominal pemasukan maupun pengeluaran, serta bukti nota
+                                        yang diunggah merupakan tanggung jawab pemilik akun. Pastikan data dicatat
+                                        secara jujur dan akurat agar hasil evaluasi usaha tetap relevan.
+                                    </p>
+                                </article>
+
+                                <!-- 5. Batasan Skor dan Paspor -->
+                                <article id="pasal-5"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        5. Batasan Skor dan Paspor
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Skor Kesehatan Usaha, Grade, dan Paspor SLIKU berfungsi sebagai resume kesiapan
+                                        finansial berbasis data pencatatanmu, bukan jaminan mutlak persetujuan kredit
+                                        atau pembiayaan dari bank maupun lembaga keuangan mitra.
+                                    </p>
+                                </article>
+                            </div>
+
+                            <!-- COLUMN 2: Pasal 6 - 10 -->
+                            <div class="space-y-4">
+                                <!-- 6. Berbagi Paspor -->
+                                <article id="pasal-6"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        6. Berbagi Paspor
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Fitur Berbagi Paspor memungkinkan kamu membagikan tautan akses terbatas kepada
+                                        pihak penerima pilihanmu. Kamu dapat mengatur cakupan data yang ditampilkan,
+                                        masa berlaku tautan, serta mencabut akses kapan saja.
+                                    </p>
+                                </article>
+
+                                <!-- 7. Penggunaan yang Dilarang -->
+                                <article id="pasal-7"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        7. Penggunaan yang Dilarang
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Pengguna dilarang memanfaatkan SLIKU untuk aktivitas melanggar hukum, memalsukan
+                                        catatan transaksi atau bukti nota, mencoba meretas sistem, maupun
+                                        menyalahgunakan data pihak lain tanpa persetujuan sah.
+                                    </p>
+                                </article>
+
+                                <!-- 8. Penghentian Akun -->
+                                <article id="pasal-8"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        8. Penghentian Akun
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Kamu dapat mengajukan penutupan akun kapan saja melalui pengaturan akun. SLIKU
+                                        juga berhak menangguhkan atau menghentikan akses akun apabila ditemukan
+                                        pelanggaran terhadap Syarat dan Ketentuan ini.
+                                    </p>
+                                </article>
+
+                                <!-- 9. Perubahan Ketentuan -->
+                                <article id="pasal-9"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        9. Perubahan Ketentuan
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        SLIKU dapat memperbarui Syarat dan Ketentuan ini sewaktu-waktu menyesuaikan
+                                        pengembangan fitur maupun regulasi yang berlaku. Tanggal pembaruan terbaru akan
+                                        selalu dicantumkan di bagian atas halaman.
+                                    </p>
+                                </article>
+
+                                <!-- 10. Kontak -->
+                                <article id="pasal-10"
+                                    class="clause-card rounded-2xl p-3.5 transition duration-300 scroll-mt-6">
+                                    <h2 class="text-sm sm:text-[15.5px] font-extrabold text-sliku-dark mb-1.5">
+                                        10. Kontak
+                                    </h2>
+                                    <p class="text-xs sm:text-[13px] text-sliku-text/85 leading-relaxed">
+                                        Hubungi tim SLIKU jika kamu memiliki pertanyaan mengenai Syarat dan Ketentuan
+                                        ini melalui email resmi di
+                                        <a href="mailto:sliku@gmail.com"
+                                            class="font-bold text-sliku-tealPrimary underline underline-offset-2 hover:text-sliku-dark transition">
+                                            sliku@gmail.com
+                                        </a>.
+                                    </p>
+                                </article>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ==================== BOTTOM HELP CTA BAR ==================== -->
+            <div class="flex justify-center pt-1">
+                <div
+                    class="w-full max-w-2xl rounded-2xl bg-sliku-ctaBg border border-sliku-ctaBorder px-6 py-3.5 flex flex-wrap items-center justify-center gap-3.5 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5 text-sliku-dark font-medium">
+                        <i data-lucide="headphones" class="w-5 h-5 text-sliku-dark shrink-0"></i>
+                        <span>Ada pertanyaan tentang syarat dan ketentuan kami?</span>
+                    </div>
+
+                    <a href="mailto:sliku@gmail.com"
+                        class="inline-flex items-center gap-1.5 font-extrabold text-sliku-dark underline underline-offset-4 hover:text-sliku-tealPrimary transition">
+                        <span>Hubungi kami</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Subtle Bottom Corner Botanical Accents -->
+    <div class="fixed bottom-0 left-0 w-36 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 150 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-12 120C-4 68 24 52 48 120H-12Z" fill="#B5CEB4" />
+            <path d="M22 120C36 64 68 68 80 120H22Z" fill="#C7DEC5" />
+        </svg>
+    </div>
+    <div class="fixed bottom-0 right-0 w-40 h-28 pointer-events-none opacity-65 z-10">
+        <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M80 120C94 68 126 64 140 120H80Z" fill="#C7DEC5" />
+            <path d="M112 120C136 52 164 68 170 120H112Z" fill="#B5CEB4" />
+        </svg>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        function selectToc(event, targetId) {
+            event.preventDefault();
+
+            // Update active styling in Daftar Isi
+            document.querySelectorAll('.toc-link').forEach(link => {
+                const isTarget = link.getAttribute('data-toc') === targetId;
+                if (isTarget) {
+                    link.className = 'toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-extrabold text-sliku-dark bg-sliku-tocActiveBg transition';
+                } else {
+                    link.className = 'toc-link block px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium text-sliku-muted hover:text-sliku-dark hover:bg-black/[0.03] transition';
+                }
+            });
+
+            // Scroll to clause & briefly highlight
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.querySelectorAll('.clause-card').forEach(card => card.classList.remove('clause-highlight'));
+                targetEl.classList.add('clause-highlight');
+                setTimeout(() => targetEl.classList.remove('clause-highlight'), 1800);
+            }
+        }
+    </script>
+</body>
+
+</html>
+```[cite: 23]
