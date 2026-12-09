@@ -68,17 +68,21 @@ async function resolveMerchantForUser(
     supabase: ReturnType<typeof getSupabaseAdmin>,
     userId: string
 ) {
-    const { data: merchant } = await supabase
+    const { data: merchant, error: fetchError } = await supabase
         .from('merchant')
         .select('merchant_id, user_id, business_name, highest_confidence_level')
         .eq('user_id', userId)
         .limit(1)
         .maybeSingle();
 
+    if (fetchError) {
+        throw new Error(`Gagal membaca data merchant: ${fetchError.message}`);
+    }
+
     if (merchant) return merchant;
 
     const newMerchantId = makeShortId('mrc', userId);
-    const { data: created } = await supabase
+    const { data: created, error: createError } = await supabase
         .from('merchant')
         .upsert(
             {
@@ -91,6 +95,10 @@ async function resolveMerchantForUser(
         )
         .select('merchant_id, user_id, business_name, highest_confidence_level')
         .single();
+
+    if (createError) {
+        throw new Error(`Gagal membuat data merchant: ${createError.message}`);
+    }
 
     return created;
 }
@@ -179,10 +187,16 @@ async function syncCreditScoringToSupabase(
     }
 
     // Update highest_confidence_level di tabel merchant
-    await supabase
+    const { error: merchantUpdateError } = await supabase
         .from('merchant')
         .update({ highest_confidence_level: confidenceLevel })
         .eq('merchant_id', merchantId);
+
+    if (merchantUpdateError) {
+        throw new Error(
+            `Gagal memperbarui tabel merchant: ${merchantUpdateError.message}`
+        );
+    }
 
     // 3. Hitung 5 faktor skor (sinkron dengan US-17 & US-18)
     const isRated = closings.length > 0;
@@ -383,20 +397,28 @@ async function syncCreditScoringToSupabase(
     const snapshotId = makeShortId('snp', merchantId);
     const nowIso = new Date().toISOString();
 
-    await supabase.from('business_health_snapshot').upsert(
-        {
-            snapshot_id: snapshotId,
-            merchant_id: merchantId,
-            health_score: healthScore,
-            grade_code: grade.code,
-            grade_label: grade.label,
-            confidence_level: confidenceLevel,
-            confidence_label: confidenceLabel,
-            total_closed_days: uniqueClosedDays,
-            calculated_at: nowIso,
-        },
-        { onConflict: 'snapshot_id' }
-    );
+    const { error: snapshotError } = await supabase
+        .from('business_health_snapshot')
+        .upsert(
+            {
+                snapshot_id: snapshotId,
+                merchant_id: merchantId,
+                health_score: healthScore,
+                grade_code: grade.code,
+                grade_label: grade.label,
+                confidence_level: confidenceLevel,
+                confidence_label: confidenceLabel,
+                total_closed_days: uniqueClosedDays,
+                calculated_at: nowIso,
+            },
+            { onConflict: 'snapshot_id' }
+        );
+
+    if (snapshotError) {
+        throw new Error(
+            `Gagal menyimpan business_health_snapshot: ${snapshotError.message}`
+        );
+    }
 
     const factorsToUpsert = factorRows.map((f) => ({
         factor_id: makeShortId('fct', `${merchantId}_${f.factor_code}`),
@@ -404,9 +426,15 @@ async function syncCreditScoringToSupabase(
         ...f,
     }));
 
-    await supabase
+    const { error: factorError } = await supabase
         .from('score_factor_breakdown')
         .upsert(factorsToUpsert, { onConflict: 'factor_id' });
+
+    if (factorError) {
+        throw new Error(
+            `Gagal menyimpan score_factor_breakdown: ${factorError.message}`
+        );
+    }
 
     // 5. Sinkronkan improvement_plan & improvement_action_item (US-19)
     const planId = existingPlanRes.data?.plan_id
@@ -443,21 +471,29 @@ async function syncCreditScoringToSupabase(
                 ? 'COMPLETED'
                 : 'IN_PROGRESS';
 
-    await supabase.from('improvement_plan').upsert(
-        {
-            plan_id: planId,
-            merchant_id: merchantId,
-            snapshot_id: snapshotId,
-            title: 'Rencana Peningkatan Kelayakan 30 Hari',
-            start_date: startDate,
-            end_date: endDate,
-            total_actions: 3,
-            completed_actions: completedActions,
-            overall_status: planStatus,
-            updated_at: nowIso,
-        },
-        { onConflict: 'plan_id' }
-    );
+    const { error: planError } = await supabase
+        .from('improvement_plan')
+        .upsert(
+            {
+                plan_id: planId,
+                merchant_id: merchantId,
+                snapshot_id: snapshotId,
+                title: 'Rencana Peningkatan Kelayakan 30 Hari',
+                start_date: startDate,
+                end_date: endDate,
+                total_actions: 3,
+                completed_actions: completedActions,
+                overall_status: planStatus,
+                updated_at: nowIso,
+            },
+            { onConflict: 'plan_id' }
+        );
+
+    if (planError) {
+        throw new Error(
+            `Gagal menyimpan improvement_plan: ${planError.message}`
+        );
+    }
 
     const actionItemsToUpsert = [
         {
@@ -524,9 +560,15 @@ async function syncCreditScoringToSupabase(
         },
     ];
 
-    await supabase
+    const { error: actionError } = await supabase
         .from('improvement_action_item')
         .upsert(actionItemsToUpsert, { onConflict: 'action_id' });
+
+    if (actionError) {
+        throw new Error(
+            `Gagal menyimpan improvement_action_item: ${actionError.message}`
+        );
+    }
 
     return {
         merchantId,
