@@ -109,6 +109,7 @@ export default function RegisterForm() {
 
         {currentStep === 3 && (
           <Step3VerifyOtp
+            method={method}
             contactValue={contactValue}
             isSubmitting={isSubmitting}
             onSuccess={handleRegisterSubmit}
