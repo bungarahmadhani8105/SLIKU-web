@@ -28,14 +28,55 @@ body {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #09090b;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #ca8a04;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #eab308;
 }
 
+/* Aturan cetak PDF Paspor SLIKU */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Sembunyikan sidebar kiri & tombol saat dicetak */
+  aside,
+  nav,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Pastikan container halaman tidak terpotong layar saat print */
+  main,
+  [class*="overflow-hidden"],
+  [class*="overflow-y-auto"],
+  [class*="h-screen"] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+}

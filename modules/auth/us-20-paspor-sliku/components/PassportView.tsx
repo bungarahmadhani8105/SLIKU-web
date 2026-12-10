@@ -177,10 +177,10 @@ function PassportDocumentCard({
   // Warna badge confidence
   const confColor =
     data.confidenceCode === 'V3' ? '#1E7A3E' :
-    data.confidenceCode === 'V2' ? '#B45309' : '#5A7178';
+      data.confidenceCode === 'V2' ? '#B45309' : '#5A7178';
   const confBg =
     data.confidenceCode === 'V3' ? '#C8EFC8' :
-    data.confidenceCode === 'V2' ? '#FEF3C7' : '#E8EDF0';
+      data.confidenceCode === 'V2' ? '#FEF3C7' : '#E8EDF0';
 
   return (
     <div
@@ -302,8 +302,8 @@ function PassportDocumentCard({
               const pct = clamp(f.score, 0, 100);
               const barColor =
                 pct >= 75 ? 'from-[#1E824C] to-[#4EC36B]' :
-                pct >= 50 ? 'from-[#B45309] to-[#F59E0B]' :
-                'from-[#B91C1C] to-[#F87171]';
+                  pct >= 50 ? 'from-[#B45309] to-[#F59E0B]' :
+                    'from-[#B91C1C] to-[#F87171]';
               return (
                 <div key={f.name} className="flex items-center justify-between gap-2.5">
                   <span className="font-medium text-[#0B3844] w-36 shrink-0 leading-tight">{f.name}</span>
@@ -381,9 +381,9 @@ export function PassportView({
     if (!data?.isEligible) return;
     setDownloadToast(true);
     setTimeout(() => {
-      window.print();
       setDownloadToast(false);
-    }, 400);
+      window.print();
+    }, 250);
   }, [data]);
 
   // Bagikan Paspor — buka modal US-21
@@ -405,15 +405,41 @@ export function PassportView({
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#FAF8EF] text-[#10343E] relative overflow-x-hidden">
 
-      {/* Print style: tampilkan hanya passportSheet saat print */}
+      {/* Print style: sembunyikan elemen non-paspor pakai visibility agar descendant tetap tampil */}
       <style>{`
         @media print {
-          body > * { display: none !important; }
-          #__next > * { display: none !important; }
-          #passport-print-area { display: block !important; position: fixed; top: 0; left: 0; width: 100%; z-index: 9999; background: white; }
-          #passportSheet { box-shadow: none !important; border: none !important; transform: scale(1) !important; border-radius: 0 !important; }
+          body * {
+            visibility: hidden !important;
+          }
+          #passport-print-area,
+          #passport-print-area * {
+            visibility: visible !important;
+          }
+          #passport-print-area {
+            display: block !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+            z-index: 99999 !important;
+          }
+          #passportSheet {
+            box-shadow: none !important;
+            border: 1px solid #DCE4DF !important;
+            transform: scale(1) !important;
+            border-radius: 16px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+          }
         }
-        @media screen { #passport-print-area { display: contents; } }
+        @media screen {
+          #passport-print-area {
+            display: block;
+          }
+        }
       `}</style>
 
       {/* ==================== TOP BAR ==================== */}
