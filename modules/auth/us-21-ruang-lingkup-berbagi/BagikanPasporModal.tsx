@@ -266,7 +266,7 @@ export function BagikanPasporModal({
           : addDaysToDate(now, durationOpt.days);
 
       const token = generateToken();
-      const shareUrl = `https://verify.sliku.id/s/${token}`;
+      const shareUrl = `https://sliku-web.vercel.app/s/${token}`;
       const shareId = pendingShareId || generateShareId();
 
       const recipientLabel =
@@ -302,7 +302,7 @@ export function BagikanPasporModal({
   const handleCopy = useCallback(() => {
     if (!shareResult) return;
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareResult.shareUrl).catch(() => {/* silent */});
+      navigator.clipboard.writeText(shareResult.shareUrl).catch(() => {/* silent */ });
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -333,218 +333,218 @@ export function BagikanPasporModal({
           aria-modal="true"
           aria-label="Bagikan Paspor SLIKU"
         >
-      {/* Dimmed backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Modal card */}
-      <div className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-[0_25px_50px_-12px_rgba(10,45,57,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-
-        {/* ---- Header ---- */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-[#E9EFEA]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#D8F1C4] flex items-center justify-center text-[#177A57]">
-              <IconShare />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold text-[#0B3844] leading-tight">Bagikan Paspor SLIKU</h2>
-              <p className="text-xs text-[#5A7178] mt-0.5">Atur penerima, jenis data, dan batas waktu akses</p>
-            </div>
-          </div>
-          <button
-            type="button"
+          {/* Dimmed backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
             onClick={onClose}
-            aria-label="Tutup modal"
-            className="w-8 h-8 flex items-center justify-center rounded-full text-[#5A7178] hover:bg-[#F0F4F0] hover:text-[#0B3844] transition"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
+            aria-hidden="true"
+          />
 
-        {/* ---- Body ---- */}
-        <div className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+          {/* Modal card */}
+          <div className="relative z-10 w-full max-w-md bg-white rounded-2xl shadow-[0_25px_50px_-12px_rgba(10,45,57,0.35)] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
-          {!shareResult ? (
-            <>
-              {/* Penerima */}
-              <div className="space-y-1.5">
-                <label htmlFor={`${selectId}-penerima`} className="block text-xs font-bold text-[#0B3844]">
-                  Penerima <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    id={`${selectId}-penerima`}
-                    value={recipient}
-                    onChange={e => setRecipient(e.target.value)}
-                    className="w-full appearance-none bg-white border border-[#D8DDD7] rounded-xl px-4 py-3 pr-10 text-sm font-medium text-[#10343E] focus:outline-none focus:ring-2 focus:ring-[#177A57]/30 focus:border-[#177A57] transition cursor-pointer"
-                  >
-                    <option value="" disabled>Pilih penerima</option>
-                    {RECIPIENTS.map(r => (
-                      <option key={r.value} value={r.value}>{r.label}</option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7178]">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
+            {/* ---- Header ---- */}
+            <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-[#E9EFEA]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#D8F1C4] flex items-center justify-center text-[#177A57]">
+                  <IconShare />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold text-[#0B3844] leading-tight">Bagikan Paspor SLIKU</h2>
+                  <p className="text-xs text-[#5A7178] mt-0.5">Atur penerima, jenis data, dan batas waktu akses</p>
                 </div>
               </div>
-
-              {/* Jenis Data */}
-              <div className="space-y-2">
-                <span className="block text-xs font-bold text-[#0B3844]">Jenis Data</span>
-                <div className="grid grid-cols-3 gap-2">
-                  {DATA_SCOPE_OPTIONS.map(opt => {
-                    const isSelected = dataScope === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setDataScope(opt.value)}
-                        className={[
-                          'flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border-2 text-center transition cursor-pointer',
-                          isSelected
-                            ? 'border-[#177A57] bg-[#F0FAF5] text-[#0B3844]'
-                            : 'border-[#D8DDD7] bg-white text-[#5A7178] hover:border-[#9AC798] hover:bg-[#F8FCF8]',
-                        ].join(' ')}
-                        aria-pressed={isSelected}
-                      >
-                        <span className={isSelected ? 'text-[#177A57]' : 'text-[#5A7178]'}>
-                          {opt.icon === 'chart' && <IconChart />}
-                          {opt.icon === 'list' && <IconList />}
-                          {opt.icon === 'file' && <IconFile />}
-                        </span>
-                        <span className="text-[11px] font-bold leading-tight">{opt.label}</span>
-                        <span className="text-[9px] font-medium leading-tight text-[#5A7178]">{opt.desc}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Batas Waktu Akses */}
-              <div className="space-y-1.5">
-                <label htmlFor={`${selectId}-durasi`} className="block text-xs font-bold text-[#0B3844]">
-                  Batas Waktu Akses
-                </label>
-                <div className="relative">
-                  <select
-                    id={`${selectId}-durasi`}
-                    value={duration}
-                    onChange={e => setDuration(e.target.value as AccessDuration)}
-                    className="w-full appearance-none bg-white border border-[#D8DDD7] rounded-xl px-4 py-3 pr-10 text-sm font-medium text-[#10343E] focus:outline-none focus:ring-2 focus:ring-[#177A57]/30 focus:border-[#177A57] transition cursor-pointer"
-                  >
-                    {DURATION_OPTIONS.map(d => (
-                      <option key={d.value} value={d.value}>{d.label}</option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7178]">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Info box */}
-              <div className="flex items-start gap-2.5 rounded-xl bg-[#EDFCF2] border border-[#9AC798] px-4 py-3">
-                <span className="text-[#177A57] mt-0.5">
-                  <IconInfo />
-                </span>
-                <p className="text-xs text-[#156A3C] font-medium leading-relaxed">
-                  Tautan berbagi bersifat unik dan terenkripsi. Hanya data yang Anda pilih yang dapat dilihat oleh penerima, dan akses otomatis berakhir setelah <strong>{selectedDurationLabel}</strong>.
-                </p>
-              </div>
-            </>
-          ) : (
-            /* ---- Hasil: Tautan Berbagi ---- */
-            <div className="space-y-4">
-              {/* Success banner */}
-              <div className="rounded-xl bg-[#EDFCF2] border border-[#9AC798] px-4 py-4 space-y-1">
-                <div className="flex items-center gap-2 text-[#177A57]">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                  </svg>
-                  <span className="text-xs font-bold text-[#156A3C]">Tautan Berhasil Dibuat!</span>
-                </div>
-                <p className="text-xs text-[#156A3C] font-medium">
-                  Berlaku selama <strong>{shareResult.durationLabel}</strong> · Kedaluwarsa: {new Date(shareResult.expiresAt).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                </p>
-              </div>
-
-              {/* Info ringkasan */}
-              <div className="rounded-xl bg-[#F6F4E1] border border-[#EAE6D7] px-4 py-3 space-y-1 text-xs font-medium text-[#5A7178]">
-                <p><span className="font-bold text-[#0B3844]">Penerima:</span> {shareResult.recipientName}</p>
-                <p><span className="font-bold text-[#0B3844]">Jenis Data:</span> {DATA_SCOPE_OPTIONS.find(d => d.value === shareResult.dataScope)?.label}</p>
-                <p><span className="font-bold text-[#0B3844]">Paspor:</span> {passportSerial}</p>
-              </div>
-
-              {/* URL box + copy */}
-              <div className="space-y-2">
-                <span className="block text-xs font-bold text-[#0B3844]">Tautan Berbagi</span>
-                <div className="flex gap-2">
-                  <div className="flex-1 min-w-0 bg-[#F0F4F0] border border-[#D8DDD7] rounded-xl px-3 py-2.5 text-xs font-mono text-[#0B3844] overflow-hidden text-ellipsis whitespace-nowrap">
-                    {shareResult.shareUrl}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={[
-                      'shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition',
-                      copied
-                        ? 'bg-[#D8F1C4] text-[#177A57] border border-[#9AC798]'
-                        : 'bg-[#0B3844] text-white hover:bg-[#082A33]',
-                    ].join(' ')}
-                  >
-                    {copied ? <IconCheck /> : <IconCopy />}
-                    <span>{copied ? 'Disalin!' : 'Salin Tautan'}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* ---- Footer ---- */}
-        <div className="px-6 py-4 border-t border-[#E9EFEA] flex gap-3">
-          {!shareResult ? (
-            <>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-3 rounded-full border border-[#D8DDD7] text-sm font-bold text-[#5A7178] hover:bg-[#F0F4F0] hover:text-[#0B3844] transition"
+                aria-label="Tutup modal"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-[#5A7178] hover:bg-[#F0F4F0] hover:text-[#0B3844] transition"
               >
-                Batal
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
-              <button
-                type="button"
-                onClick={handleBagikan}
-                disabled={!canShare}
-                className="flex-1 py-3 rounded-full text-sm font-bold text-white transition disabled:opacity-40 disabled:cursor-not-allowed bg-[#177A57] hover:bg-[#115E43] disabled:bg-[#177A57]"
-              >
-                Bagikan
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full py-3 rounded-full text-sm font-bold text-[#0B3844] border border-[#D8DDD7] hover:bg-[#F0F4F0] transition"
-            >
-              Selesai
-            </button>
-          )}
+            </div>
+
+            {/* ---- Body ---- */}
+            <div className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+
+              {!shareResult ? (
+                <>
+                  {/* Penerima */}
+                  <div className="space-y-1.5">
+                    <label htmlFor={`${selectId}-penerima`} className="block text-xs font-bold text-[#0B3844]">
+                      Penerima <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        id={`${selectId}-penerima`}
+                        value={recipient}
+                        onChange={e => setRecipient(e.target.value)}
+                        className="w-full appearance-none bg-white border border-[#D8DDD7] rounded-xl px-4 py-3 pr-10 text-sm font-medium text-[#10343E] focus:outline-none focus:ring-2 focus:ring-[#177A57]/30 focus:border-[#177A57] transition cursor-pointer"
+                      >
+                        <option value="" disabled>Pilih penerima</option>
+                        {RECIPIENTS.map(r => (
+                          <option key={r.value} value={r.value}>{r.label}</option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7178]">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Jenis Data */}
+                  <div className="space-y-2">
+                    <span className="block text-xs font-bold text-[#0B3844]">Jenis Data</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {DATA_SCOPE_OPTIONS.map(opt => {
+                        const isSelected = dataScope === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setDataScope(opt.value)}
+                            className={[
+                              'flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border-2 text-center transition cursor-pointer',
+                              isSelected
+                                ? 'border-[#177A57] bg-[#F0FAF5] text-[#0B3844]'
+                                : 'border-[#D8DDD7] bg-white text-[#5A7178] hover:border-[#9AC798] hover:bg-[#F8FCF8]',
+                            ].join(' ')}
+                            aria-pressed={isSelected}
+                          >
+                            <span className={isSelected ? 'text-[#177A57]' : 'text-[#5A7178]'}>
+                              {opt.icon === 'chart' && <IconChart />}
+                              {opt.icon === 'list' && <IconList />}
+                              {opt.icon === 'file' && <IconFile />}
+                            </span>
+                            <span className="text-[11px] font-bold leading-tight">{opt.label}</span>
+                            <span className="text-[9px] font-medium leading-tight text-[#5A7178]">{opt.desc}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Batas Waktu Akses */}
+                  <div className="space-y-1.5">
+                    <label htmlFor={`${selectId}-durasi`} className="block text-xs font-bold text-[#0B3844]">
+                      Batas Waktu Akses
+                    </label>
+                    <div className="relative">
+                      <select
+                        id={`${selectId}-durasi`}
+                        value={duration}
+                        onChange={e => setDuration(e.target.value as AccessDuration)}
+                        className="w-full appearance-none bg-white border border-[#D8DDD7] rounded-xl px-4 py-3 pr-10 text-sm font-medium text-[#10343E] focus:outline-none focus:ring-2 focus:ring-[#177A57]/30 focus:border-[#177A57] transition cursor-pointer"
+                      >
+                        {DURATION_OPTIONS.map(d => (
+                          <option key={d.value} value={d.value}>{d.label}</option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5A7178]">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24">
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Info box */}
+                  <div className="flex items-start gap-2.5 rounded-xl bg-[#EDFCF2] border border-[#9AC798] px-4 py-3">
+                    <span className="text-[#177A57] mt-0.5">
+                      <IconInfo />
+                    </span>
+                    <p className="text-xs text-[#156A3C] font-medium leading-relaxed">
+                      Tautan berbagi bersifat unik dan terenkripsi. Hanya data yang Anda pilih yang dapat dilihat oleh penerima, dan akses otomatis berakhir setelah <strong>{selectedDurationLabel}</strong>.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                /* ---- Hasil: Tautan Berbagi ---- */
+                <div className="space-y-4">
+                  {/* Success banner */}
+                  <div className="rounded-xl bg-[#EDFCF2] border border-[#9AC798] px-4 py-4 space-y-1">
+                    <div className="flex items-center gap-2 text-[#177A57]">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                      </svg>
+                      <span className="text-xs font-bold text-[#156A3C]">Tautan Berhasil Dibuat!</span>
+                    </div>
+                    <p className="text-xs text-[#156A3C] font-medium">
+                      Berlaku selama <strong>{shareResult.durationLabel}</strong> · Kedaluwarsa: {new Date(shareResult.expiresAt).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
+
+                  {/* Info ringkasan */}
+                  <div className="rounded-xl bg-[#F6F4E1] border border-[#EAE6D7] px-4 py-3 space-y-1 text-xs font-medium text-[#5A7178]">
+                    <p><span className="font-bold text-[#0B3844]">Penerima:</span> {shareResult.recipientName}</p>
+                    <p><span className="font-bold text-[#0B3844]">Jenis Data:</span> {DATA_SCOPE_OPTIONS.find(d => d.value === shareResult.dataScope)?.label}</p>
+                    <p><span className="font-bold text-[#0B3844]">Paspor:</span> {passportSerial}</p>
+                  </div>
+
+                  {/* URL box + copy */}
+                  <div className="space-y-2">
+                    <span className="block text-xs font-bold text-[#0B3844]">Tautan Berbagi</span>
+                    <div className="flex gap-2">
+                      <div className="flex-1 min-w-0 bg-[#F0F4F0] border border-[#D8DDD7] rounded-xl px-3 py-2.5 text-xs font-mono text-[#0B3844] overflow-hidden text-ellipsis whitespace-nowrap">
+                        {shareResult.shareUrl}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopy}
+                        className={[
+                          'shrink-0 flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition',
+                          copied
+                            ? 'bg-[#D8F1C4] text-[#177A57] border border-[#9AC798]'
+                            : 'bg-[#0B3844] text-white hover:bg-[#082A33]',
+                        ].join(' ')}
+                      >
+                        {copied ? <IconCheck /> : <IconCopy />}
+                        <span>{copied ? 'Disalin!' : 'Salin Tautan'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ---- Footer ---- */}
+            <div className="px-6 py-4 border-t border-[#E9EFEA] flex gap-3">
+              {!shareResult ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="flex-1 py-3 rounded-full border border-[#D8DDD7] text-sm font-bold text-[#5A7178] hover:bg-[#F0F4F0] hover:text-[#0B3844] transition"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBagikan}
+                    disabled={!canShare}
+                    className="flex-1 py-3 rounded-full text-sm font-bold text-white transition disabled:opacity-40 disabled:cursor-not-allowed bg-[#177A57] hover:bg-[#115E43] disabled:bg-[#177A57]"
+                  >
+                    Bagikan
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3 rounded-full text-sm font-bold text-[#0B3844] border border-[#D8DDD7] hover:bg-[#F0F4F0] transition"
+                >
+                  Selesai
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
       )}
 
       {/* Modal Consent US-22 */}

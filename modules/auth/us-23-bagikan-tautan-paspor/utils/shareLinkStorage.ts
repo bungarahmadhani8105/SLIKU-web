@@ -123,7 +123,7 @@ export function readActiveShareLink(
   }
 
   // Bangun URL dinamis berbasis token tanpa data finansial/pribadi di URL
-  const shareUrl = `https://verify.sliku.id/s/${encodeURIComponent(shareToken)}`;
+  const shareUrl = `https://sliku-web.vercel.app/s/${encodeURIComponent(shareToken)}`;
   const expiresAt = toStr(matched.expiresAt) || toStr(matched.expires_at);
   const rawStatus = toStr(matched.link_status) || toStr(matched.linkStatus);
   const linkStatus = resolveStatus(rawStatus, expiresAt);
@@ -206,7 +206,7 @@ export function recordShareActivity(input: {
 
           const prevCount =
             typeof record.copy_count === 'number' &&
-            Number.isFinite(record.copy_count)
+              Number.isFinite(record.copy_count)
               ? record.copy_count
               : 0;
           nextCopyCount = prevCount + 1;
