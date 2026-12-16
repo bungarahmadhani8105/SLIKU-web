@@ -55,7 +55,7 @@ async function DailyClosingContent() {
 
 function DailyClosingFallback() {
   return (
-    <div className="w-full max-w-6xl mx-auto py-10 text-center text-sm font-semibold text-[#0A434A]">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF8EF] text-sm font-semibold text-[#0A434A]">
       Memuat halaman pencatatan transaksi...
     </div>
   );
@@ -63,7 +63,7 @@ function DailyClosingFallback() {
 
 export default function DailyClosingPage() {
   return (
-    <main className="min-h-screen bg-[#FAF8EF] px-4 sm:px-8 py-6">
+    <main className="min-h-screen bg-[#FAF8EF]">
       <Suspense fallback={<DailyClosingFallback />}>
         <DailyClosingContent />
       </Suspense>
