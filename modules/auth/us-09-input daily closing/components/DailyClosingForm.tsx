@@ -19,6 +19,7 @@ import type {
   DailySummaryMetrics,
   TransactionRecord,
 } from '../types/transaction';
+import { ReceiptOcrUploader } from '@/modules/auth/us-10-unggah bukti-simulasi ocr';
 
 const INDONESIAN_MONTHS = [
   'Jan',
@@ -331,134 +332,29 @@ function SlikuLogoMark() {
   );
 }
 
+const CIKU_CANDIDATES = [
+  '/images/ciku-register.png',
+  '/images/ciku-register.webp',
+  '/images/ciku-register.svg',
+  '/images/ciku-register.jpg',
+];
+
 function SikuMascotBanner() {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [srcIndex, setSrcIndex] = useState(0);
+
+  if (srcIndex >= CIKU_CANDIDATES.length) {
+    return null;
+  }
 
   return (
     <div className="hidden md:flex items-end justify-end relative select-none pointer-events-none pr-4">
-      {/* Latar daun mint lembut sesuai mockup */}
       <div className="absolute -top-6 right-0 w-72 h-44 bg-gradient-to-bl from-[#CDEEE0]/80 via-[#E2F5EC]/50 to-transparent rounded-full blur-xl" />
-
-      {!imgFailed ? (
-        <img
-          src="/images/siku-mascot.png"
-          alt="Maskot Siku SLIKU"
-          onError={() => setImgFailed(true)}
-          className="relative z-10 h-36 w-auto object-contain drop-shadow-sm"
-        />
-      ) : (
-        /* Fallback ilustrasi Siku memegang papan catatan */
-        <svg
-          className="relative z-10 h-36 w-48"
-          viewBox="0 0 220 160"
-          fill="none"
-        >
-          {/* Daun dekoratif */}
-          <ellipse
-            cx="48"
-            cy="128"
-            rx="28"
-            ry="14"
-            transform="rotate(-25 48 128)"
-            fill="#BFE8D4"
-          />
-          <ellipse
-            cx="176"
-            cy="122"
-            rx="30"
-            ry="15"
-            transform="rotate(20 176 122)"
-            fill="#BFE8D4"
-          />
-          {/* Ekor tupai biru-toska */}
-          <path
-            d="M142 135c28 0 46-22 44-48-2-24-22-36-38-26-12 8-10 24 2 28 8 3 12-4 8-10"
-            fill="#38B2AC"
-            stroke="#1D7A78"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          {/* Badan */}
-          <ellipse cx="114" cy="116" rx="28" ry="30" fill="#4FD1C5" />
-          <ellipse cx="110" cy="118" rx="18" ry="22" fill="#E6FFFA" />
-          {/* Kepala */}
-          <circle cx="112" cy="66" r="28" fill="#4FD1C5" />
-          {/* Telinga */}
-          <ellipse cx="93" cy="40" rx="8" ry="13" fill="#319795" />
-          <ellipse cx="131" cy="40" rx="8" ry="13" fill="#319795" />
-          {/* Wajah */}
-          <ellipse cx="112" cy="72" rx="21" ry="17" fill="#E6FFFA" />
-          <circle cx="103" cy="64" r="4.5" fill="#0A434A" />
-          <circle cx="121" cy="64" r="4.5" fill="#0A434A" />
-          <circle cx="104.5" cy="62.5" r="1.5" fill="#FFFFFF" />
-          <circle cx="122.5" cy="62.5" r="1.5" fill="#FFFFFF" />
-          <ellipse cx="112" cy="71" rx="3" ry="2" fill="#234E52" />
-          <path
-            d="M106 76c3 4 9 4 12 0"
-            stroke="#0A434A"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          {/* Papan Checklist */}
-          <rect
-            x="78"
-            y="95"
-            width="42"
-            height="50"
-            rx="7"
-            transform="rotate(-8 78 95)"
-            fill="#FFFFFF"
-            stroke="#219A82"
-            strokeWidth="3"
-          />
-          <line
-            x1="88"
-            y1="108"
-            x2="110"
-            y2="105"
-            stroke="#219A82"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <line
-            x1="90"
-            y1="118"
-            x2="112"
-            y2="115"
-            stroke="#219A82"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <line
-            x1="92"
-            y1="128"
-            x2="108"
-            y2="126"
-            stroke="#219A82"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          {/* Garis ekspresi */}
-          <line
-            x1="68"
-            y1="54"
-            x2="78"
-            y2="58"
-            stroke="#ECC94B"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <line
-            x1="65"
-            y1="66"
-            x2="76"
-            y2="67"
-            stroke="#ECC94B"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
+      <img
+        src={CIKU_CANDIDATES[srcIndex]}
+        alt="Maskot Ciku SLIKU"
+        onError={() => setSrcIndex((prev) => prev + 1)}
+        className="relative z-10 h-36 lg:h-40 w-auto object-contain drop-shadow-xs"
+      />
     </div>
   );
 }
@@ -817,7 +713,7 @@ export default function DailyClosingForm({
 
         {/* Workspace Container */}
         <div className="w-full max-w-[1160px] mx-auto px-4 sm:px-8 pt-4 lg:pt-1 pb-10">
-          {/* Header Judul + Kontrol + Maskot Siku */}
+          {/* Header Judul + Kontrol + Maskot Ciku */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
             <div className="space-y-4">
               <div>
@@ -881,7 +777,7 @@ export default function DailyClosingForm({
               </div>
             </div>
 
-            {/* Maskot Siku di Sisi Kanan Header */}
+            {/* Maskot Ciku di Sisi Kanan Header */}
             <SikuMascotBanner />
           </div>
 
@@ -909,258 +805,277 @@ export default function DailyClosingForm({
                     <SvgIcon name="file-pen" className="w-5 h-5" />
                   </div>
                   <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
-                    Detail Transaksi
+                    {inputMode === 'receipt'
+                      ? 'Unggah Bukti & OCR Nota'
+                      : 'Detail Transaksi'}
                   </h2>
                 </div>
 
-                {inputMode === 'receipt' && (
-                  <div className="mb-5">
-                    {receiptUploadSlot ?? (
-                      <div className="rounded-2xl border-2 border-dashed border-[#B7DFC9] bg-[#F4FBF7] p-5 text-center">
-                        <p className="text-xs sm:text-sm font-bold text-[#0A434A]">
-                          Mode Unggah Foto Nota (US-10)
-                        </p>
-                        <p className="text-xs text-[#577378] mt-1">
-                          Setelah nota dipindai melalui OCR, item akan muncul
-                          untuk dikonfirmasi dan disimpan ke pencatatan harian.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {serverError && (
-                  <div className="mb-4 rounded-xl bg-[#FCE4E8] border border-[#9E1936]/30 px-4 py-3 text-xs sm:text-sm font-semibold text-[#9E1936]">
-                    {serverError}
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                  {/* 1. Kategori Akun * */}
-                  <div>
-                    <label
-                      htmlFor="accountCategory"
-                      className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
-                    >
-                      Kategori Akun <span className="text-red-500">*</span>
-                    </label>
-                    <div
-                      className={`relative flex items-center rounded-xl border bg-white overflow-hidden transition ${
-                        fieldErrors.accountCategory
-                          ? 'border-red-500'
-                          : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
-                      }`}
-                    >
-                      <div className="w-11 h-11 flex items-center justify-center text-[#0A434A] border-r border-[#E4ECE8] bg-[#FAFDFB] shrink-0">
-                        <SvgIcon name="cart" className="w-4 h-4" />
-                      </div>
-                      <select
-                        id="accountCategory"
-                        value={accountCategory}
-                        disabled={isClosed || isSubmitting}
-                        onChange={(e) =>
-                          handleCategoryChange(
-                            e.target.value as AccountCategory
-                          )
+                {inputMode === 'receipt' ? (
+                  receiptUploadSlot ?? (
+                    <ReceiptOcrUploader
+                      defaultDate={selectedDate}
+                      isClosed={isClosed}
+                      onSwitchToManual={() => setInputMode('manual')}
+                      onBatchSaved={(savedList) => {
+                        if (savedList.length > 0) {
+                          const firstDate = savedList[0].transaction_date;
+                          if (firstDate === selectedDate) {
+                            setTransactions((prev) => [...savedList, ...prev]);
+                          } else {
+                            handleDateChange(firstDate);
+                          }
                         }
-                        className="w-full h-11 pl-3.5 pr-10 bg-transparent text-xs sm:text-sm font-semibold text-[#0A434A] appearance-none focus:outline-none cursor-pointer disabled:opacity-60"
-                      >
-                        {ACCOUNT_CATEGORY_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      <SvgIcon
-                        name="chevron-down"
-                        className="w-4 h-4 text-[#0A434A] absolute right-3.5 pointer-events-none"
-                      />
-                    </div>
-                    {fieldErrors.accountCategory && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">
-                        {fieldErrors.accountCategory}
-                      </p>
+                        setToastMessage(
+                          `${savedList.length} item dari bukti nota berhasil disimpan! Data Confidence naik ke V2.`
+                        );
+                        setTimeout(() => setToastMessage(null), 4000);
+                      }}
+                    />
+                  )
+                ) : (
+                  <>
+                    {serverError && (
+                      <div className="mb-4 rounded-xl bg-[#FCE4E8] border border-[#9E1936]/30 px-4 py-3 text-xs sm:text-sm font-semibold text-[#9E1936]">
+                        {serverError}
+                      </div>
                     )}
-                  </div>
 
-                  {/* 2. Metode Pembayaran * */}
-                  <div>
-                    <span className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5">
-                      Metode Pembayaran <span className="text-red-500">*</span>
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      {PAYMENT_METHOD_OPTIONS.map((method) => {
-                        const isSelected = paymentMethod === method.value;
-                        const isDisabledOption =
-                          isClosed ||
-                          isSubmitting ||
-                          (method.value === 'TEMPO_UTANG' &&
-                            !isTempoAllowed(accountCategory));
+                    <form
+                      onSubmit={handleSubmit}
+                      className="space-y-4"
+                      noValidate
+                    >
+                      {/* 1. Kategori Akun * */}
+                      <div>
+                        <label
+                          htmlFor="accountCategory"
+                          className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                        >
+                          Kategori Akun <span className="text-red-500">*</span>
+                        </label>
+                        <div
+                          className={`relative flex items-center rounded-xl border bg-white overflow-hidden transition ${
+                            fieldErrors.accountCategory
+                              ? 'border-red-500'
+                              : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
+                          }`}
+                        >
+                          <div className="w-11 h-11 flex items-center justify-center text-[#0A434A] border-r border-[#E4ECE8] bg-[#FAFDFB] shrink-0">
+                            <SvgIcon name="cart" className="w-4 h-4" />
+                          </div>
+                          <select
+                            id="accountCategory"
+                            value={accountCategory}
+                            disabled={isClosed || isSubmitting}
+                            onChange={(e) =>
+                              handleCategoryChange(
+                                e.target.value as AccountCategory
+                              )
+                            }
+                            className="w-full h-11 pl-3.5 pr-10 bg-transparent text-xs sm:text-sm font-semibold text-[#0A434A] appearance-none focus:outline-none cursor-pointer disabled:opacity-60"
+                          >
+                            {ACCOUNT_CATEGORY_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                          <SvgIcon
+                            name="chevron-down"
+                            className="w-4 h-4 text-[#0A434A] absolute right-3.5 pointer-events-none"
+                          />
+                        </div>
+                        {fieldErrors.accountCategory && (
+                          <p className="mt-1 text-xs font-semibold text-red-600">
+                            {fieldErrors.accountCategory}
+                          </p>
+                        )}
+                      </div>
 
-                        return (
-                          <button
-                            key={method.value}
-                            type="button"
-                            disabled={isDisabledOption}
-                            onClick={() => {
-                              setPaymentMethod(method.value);
+                      {/* 2. Metode Pembayaran * */}
+                      <div>
+                        <span className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5">
+                          Metode Pembayaran{' '}
+                          <span className="text-red-500">*</span>
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          {PAYMENT_METHOD_OPTIONS.map((method) => {
+                            const isSelected = paymentMethod === method.value;
+                            const isDisabledOption =
+                              isClosed ||
+                              isSubmitting ||
+                              (method.value === 'TEMPO_UTANG' &&
+                                !isTempoAllowed(accountCategory));
+
+                            return (
+                              <button
+                                key={method.value}
+                                type="button"
+                                disabled={isDisabledOption}
+                                onClick={() => {
+                                  setPaymentMethod(method.value);
+                                  setFieldErrors((prev) => ({
+                                    ...prev,
+                                    paymentMethod: undefined,
+                                  }));
+                                }}
+                                title={
+                                  method.value === 'TEMPO_UTANG' &&
+                                  !isTempoAllowed(accountCategory)
+                                    ? 'Tempo / Utang hanya berlaku untuk Persediaan / Belanja Stok atau Beban Operasional Harian'
+                                    : undefined
+                                }
+                                className={`min-h-[44px] px-3 rounded-xl text-xs sm:text-[13px] flex items-center justify-center gap-2 transition ${
+                                  isSelected
+                                    ? 'border-[1.5px] border-[#219A82] bg-[#DCF1E7] text-[#0A434A] font-extrabold'
+                                    : 'border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-[#0A434A] font-bold'
+                                } disabled:opacity-45 disabled:cursor-not-allowed`}
+                              >
+                                {method.value === 'TUNAI' && (
+                                  <SvgIcon
+                                    name="banknote"
+                                    className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                                  />
+                                )}
+                                {method.value === 'BANK_EWALLET' && (
+                                  <SvgIcon
+                                    name="landmark"
+                                    className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                                  />
+                                )}
+                                {method.value === 'TEMPO_UTANG' && (
+                                  <SvgIcon
+                                    name="clock"
+                                    className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                                  />
+                                )}
+                                <span>{method.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {fieldErrors.paymentMethod && (
+                          <p className="mt-1 text-xs font-semibold text-red-600">
+                            {fieldErrors.paymentMethod}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* 3. Nama Item / Keterangan * */}
+                      <div>
+                        <label
+                          htmlFor="itemName"
+                          className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                        >
+                          Nama Item / Keterangan{' '}
+                          <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="itemName"
+                          type="text"
+                          value={itemName}
+                          disabled={isClosed || isSubmitting}
+                          onChange={(e) => {
+                            setItemName(e.target.value);
+                            if (e.target.value.trim()) {
                               setFieldErrors((prev) => ({
                                 ...prev,
-                                paymentMethod: undefined,
+                                itemName: undefined,
                               }));
-                            }}
-                            title={
-                              method.value === 'TEMPO_UTANG' &&
-                              !isTempoAllowed(accountCategory)
-                                ? 'Tempo / Utang hanya berlaku untuk Persediaan / Belanja Stok atau Beban Operasional Harian'
-                                : undefined
                             }
-                            className={`min-h-[44px] px-3 rounded-xl text-xs sm:text-[13px] flex items-center justify-center gap-2 transition ${
-                              isSelected
-                                ? 'border-[1.5px] border-[#219A82] bg-[#DCF1E7] text-[#0A434A] font-extrabold'
-                                : 'border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-[#0A434A] font-bold'
-                            } disabled:opacity-45 disabled:cursor-not-allowed`}
-                          >
-                            {method.value === 'TUNAI' && (
-                              <SvgIcon
-                                name="banknote"
-                                className="w-4 h-4 text-[#0F7A6A] shrink-0"
-                              />
-                            )}
-                            {method.value === 'BANK_EWALLET' && (
-                              <SvgIcon
-                                name="landmark"
-                                className="w-4 h-4 text-[#0F7A6A] shrink-0"
-                              />
-                            )}
-                            {method.value === 'TEMPO_UTANG' && (
-                              <SvgIcon
-                                name="clock"
-                                className="w-4 h-4 text-[#0F7A6A] shrink-0"
-                              />
-                            )}
-                            <span>{method.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {fieldErrors.paymentMethod && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">
-                        {fieldErrors.paymentMethod}
-                      </p>
-                    )}
-                  </div>
+                          }}
+                          placeholder="Contoh: Pembelian bahan baku atau Penjualan produk"
+                          className={`w-full h-11 px-4 rounded-xl border bg-white text-xs sm:text-sm font-medium text-[#0A434A] placeholder:text-[#577378]/50 focus:outline-none transition disabled:opacity-60 ${
+                            fieldErrors.itemName
+                              ? 'border-red-500'
+                              : 'border-[#CBD8D2] focus:border-[#219A82] focus:ring-2 focus:ring-[#219A82]/15'
+                          }`}
+                        />
+                        {fieldErrors.itemName && (
+                          <p className="mt-1 text-xs font-semibold text-red-600">
+                            {fieldErrors.itemName}
+                          </p>
+                        )}
+                      </div>
 
-                  {/* 3. Nama Item / Keterangan * */}
-                  <div>
-                    <label
-                      htmlFor="itemName"
-                      className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
-                    >
-                      Nama Item / Keterangan{' '}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="itemName"
-                      type="text"
-                      value={itemName}
-                      disabled={isClosed || isSubmitting}
-                      onChange={(e) => {
-                        setItemName(e.target.value);
-                        if (e.target.value.trim()) {
-                          setFieldErrors((prev) => ({
-                            ...prev,
-                            itemName: undefined,
-                          }));
-                        }
-                      }}
-                      placeholder="Contoh: Pembelian bahan baku atau Penjualan produk"
-                      className={`w-full h-11 px-4 rounded-xl border bg-white text-xs sm:text-sm font-medium text-[#0A434A] placeholder:text-[#577378]/50 focus:outline-none transition disabled:opacity-60 ${
-                        fieldErrors.itemName
-                          ? 'border-red-500'
-                          : 'border-[#CBD8D2] focus:border-[#219A82] focus:ring-2 focus:ring-[#219A82]/15'
-                      }`}
-                    />
-                    {fieldErrors.itemName && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">
-                        {fieldErrors.itemName}
-                      </p>
-                    )}
-                  </div>
+                      {/* 4. Nominal (Rp) * */}
+                      <div>
+                        <label
+                          htmlFor="amountInput"
+                          className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                        >
+                          Nominal (Rp) <span className="text-red-500">*</span>
+                        </label>
+                        <div
+                          className={`w-full sm:w-[230px] flex items-center rounded-xl border bg-white overflow-hidden transition ${
+                            fieldErrors.amount
+                              ? 'border-red-500'
+                              : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
+                          }`}
+                        >
+                          <span className="px-3.5 h-11 flex items-center justify-center text-xs sm:text-sm font-bold text-[#577378] bg-[#F7FAF9] border-r border-[#E4ECE8]">
+                            Rp
+                          </span>
+                          <input
+                            id="amountInput"
+                            type="text"
+                            inputMode="numeric"
+                            value={formattedAmountInput}
+                            disabled={isClosed || isSubmitting}
+                            onChange={(e) => handleAmountChange(e.target.value)}
+                            placeholder="0"
+                            className="w-full h-11 px-3.5 text-xs sm:text-sm font-bold text-[#0A434A] focus:outline-none disabled:opacity-60"
+                          />
+                        </div>
+                        {fieldErrors.amount && (
+                          <p className="mt-1 text-xs font-semibold text-red-600">
+                            {fieldErrors.amount}
+                          </p>
+                        )}
+                      </div>
 
-                  {/* 4. Nominal (Rp) * */}
-                  <div>
-                    <label
-                      htmlFor="amountInput"
-                      className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
-                    >
-                      Nominal (Rp) <span className="text-red-500">*</span>
-                    </label>
-                    <div
-                      className={`w-full sm:w-[230px] flex items-center rounded-xl border bg-white overflow-hidden transition ${
-                        fieldErrors.amount
-                          ? 'border-red-500'
-                          : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
-                      }`}
-                    >
-                      <span className="px-3.5 h-11 flex items-center justify-center text-xs sm:text-sm font-bold text-[#577378] bg-[#F7FAF9] border-r border-[#E4ECE8]">
-                        Rp
-                      </span>
-                      <input
-                        id="amountInput"
-                        type="text"
-                        inputMode="numeric"
-                        value={formattedAmountInput}
-                        disabled={isClosed || isSubmitting}
-                        onChange={(e) => handleAmountChange(e.target.value)}
-                        placeholder="0"
-                        className="w-full h-11 px-3.5 text-xs sm:text-sm font-bold text-[#0A434A] focus:outline-none disabled:opacity-60"
-                      />
-                    </div>
-                    {fieldErrors.amount && (
-                      <p className="mt-1 text-xs font-semibold text-red-600">
-                        {fieldErrors.amount}
-                      </p>
-                    )}
-                  </div>
+                      {showTempoWarning && (
+                        <div className="rounded-2xl bg-[#DCF1E7] px-4 py-3 flex items-start gap-3 text-xs sm:text-[13px] text-[#0A434A]">
+                          <SvgIcon
+                            name="info"
+                            className="w-4 h-4 text-[#0F7A6A] shrink-0 mt-0.5"
+                          />
+                          <p className="leading-relaxed font-medium">
+                            Transaksi tempo akan dicatat sebagai{' '}
+                            <span className="underline font-bold">
+                              Utang Usaha
+                            </span>
+                            . Saldo kas tidak langsung berkurang.
+                          </p>
+                        </div>
+                      )}
 
-                  {showTempoWarning && (
-                    <div className="rounded-2xl bg-[#DCF1E7] px-4 py-3 flex items-start gap-3 text-xs sm:text-[13px] text-[#0A434A]">
-                      <SvgIcon
-                        name="info"
-                        className="w-4 h-4 text-[#0F7A6A] shrink-0 mt-0.5"
-                      />
-                      <p className="leading-relaxed font-medium">
-                        Transaksi tempo akan dicatat sebagai{' '}
-                        <span className="underline font-bold">Utang Usaha</span>
-                        . Saldo kas tidak langsung berkurang.
-                      </p>
-                    </div>
-                  )}
+                      {/* Tombol Aksi */}
+                      <div className="pt-2 flex flex-wrap items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          disabled={isSubmitting}
+                          onClick={resetForm}
+                          className="min-h-[44px] min-w-[130px] sm:min-w-[155px] bg-white hover:bg-gray-50 border border-[#0A434A] text-[#0A434A] text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full transition disabled:opacity-50"
+                        >
+                          Batal
+                        </button>
 
-                  {/* Tombol Aksi */}
-                  <div className="pt-2 flex flex-wrap items-center justify-end gap-3">
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={resetForm}
-                      className="min-h-[44px] min-w-[130px] sm:min-w-[155px] bg-white hover:bg-gray-50 border border-[#0A434A] text-[#0A434A] text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full transition disabled:opacity-50"
-                    >
-                      Batal
-                    </button>
-
-                    <button
-                      type="submit"
-                      disabled={isClosed || isSubmitting}
-                      className="min-h-[44px] min-w-[175px] sm:min-w-[195px] inline-flex items-center justify-center gap-2 bg-[#0A434A] hover:bg-[#073339] text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <SvgIcon name="save" className="w-4 h-4" />
-                      <span>
-                        {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
-                      </span>
-                    </button>
-                  </div>
-                </form>
+                        <button
+                          type="submit"
+                          disabled={isClosed || isSubmitting}
+                          className="min-h-[44px] min-w-[175px] sm:min-w-[195px] inline-flex items-center justify-center gap-2 bg-[#0A434A] hover:bg-[#073339] text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <SvgIcon name="save" className="w-4 h-4" />
+                          <span>
+                            {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
+                          </span>
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                )}
               </div>
 
               <div className="rounded-2xl bg-[#E3F3EA] border border-[#B7DFC9] px-4 py-3 flex items-center gap-3 text-xs sm:text-[13px] font-semibold text-[#0A434A]">
