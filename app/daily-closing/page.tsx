@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -5,7 +6,7 @@ import {
   type TransactionRecord,
 } from '@/modules/auth/us-09-input daily closing';
 
-export default async function DailyClosingPage() {
+async function DailyClosingContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -41,15 +42,31 @@ export default async function DailyClosingPage() {
     ]);
 
   return (
+    <DailyClosingForm
+      merchantName={merchant?.business_name ?? 'Usaha UMKM'}
+      initialDate={todayIso}
+      initialTransactions={(transactions ?? []) as TransactionRecord[]}
+      initialClosingStatus={
+        closing?.status === 'CLOSED' ? 'CLOSED' : 'OPEN'
+      }
+    />
+  );
+}
+
+function DailyClosingFallback() {
+  return (
+    <div className="w-full max-w-6xl mx-auto py-10 text-center text-sm font-semibold text-[#0A434A]">
+      Memuat halaman pencatatan transaksi...
+    </div>
+  );
+}
+
+export default function DailyClosingPage() {
+  return (
     <main className="min-h-screen bg-[#FAF8EF] px-4 sm:px-8 py-6">
-      <DailyClosingForm
-        merchantName={merchant?.business_name ?? 'Usaha UMKM'}
-        initialDate={todayIso}
-        initialTransactions={(transactions ?? []) as TransactionRecord[]}
-        initialClosingStatus={
-          closing?.status === 'CLOSED' ? 'CLOSED' : 'OPEN'
-        }
-      />
+      <Suspense fallback={<DailyClosingFallback />}>
+        <DailyClosingContent />
+      </Suspense>
     </main>
   );
 }

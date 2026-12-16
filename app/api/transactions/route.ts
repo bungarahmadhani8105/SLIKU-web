@@ -28,7 +28,7 @@ const createTransactionSchema = z
       .min(1, 'Nama item / keterangan wajib diisi.')
       .max(200, 'Nama item maksimal 200 karakter.'),
     amount: z
-      .number({ invalid_type_error: 'Nominal harus berupa angka.' })
+      .number()
       .int('Nominal harus berupa bilangan bulat Rupiah.')
       .positive('Nominal harus diisi dan lebih dari Rp0.'),
     receiptImageUrl: z.string().url().nullable().optional(),
@@ -119,10 +119,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
       return NextResponse.json(
-        {
-          error: firstIssue?.message ?? 'Data transaksi tidak valid.',
-          fieldErrors: parsed.error.flatten().fieldErrors,
-        },
+        { error: firstIssue?.message ?? 'Data transaksi tidak valid.' },
         { status: 400 }
       );
     }

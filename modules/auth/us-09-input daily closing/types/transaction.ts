@@ -1,3 +1,4 @@
+import type React from 'react';
 import type {
   AccountCategory,
   PaymentMethod,
@@ -25,6 +26,5 @@ export interface DailyClosingFormProps {
   initialDate: string;
   initialTransactions: TransactionRecord[];
   initialClosingStatus?: 'OPEN' | 'CLOSED';
-  /** Slot opsional untuk menghubungkan tab Unggah Foto Nota ke modul US-10 */
   receiptUploadSlot?: React.ReactNode;
 }

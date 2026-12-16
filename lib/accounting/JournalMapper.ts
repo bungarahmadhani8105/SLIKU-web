@@ -97,9 +97,6 @@ export function getAccountFlowType(
   );
 }
 
-/**
- * Pemetaan tunggal 6 Akun Dasar UMKM + 3 Metode Pembayaran ke pasangan Debit/Kredit.
- */
 export function mapTransactionToJournal(
   category: AccountCategory,
   paymentMethod: PaymentMethod
@@ -116,7 +113,6 @@ export function mapTransactionToJournal(
         debitAccount: 'Kas & Setara Kas',
         creditAccount: 'Pendapatan Penjualan',
       };
-
     case 'PERSEDIAAN_STOK':
       return {
         debitAccount: 'Persediaan Barang Dagang',
@@ -125,7 +121,6 @@ export function mapTransactionToJournal(
             ? 'Utang Usaha'
             : 'Kas & Setara Kas',
       };
-
     case 'BEBAN_OPERASIONAL':
       return {
         debitAccount: 'Beban Operasional',
@@ -134,19 +129,16 @@ export function mapTransactionToJournal(
             ? 'Utang Usaha'
             : 'Kas & Setara Kas',
       };
-
     case 'PEMBAYARAN_UTANG':
       return {
         debitAccount: 'Utang Usaha',
         creditAccount: 'Kas & Setara Kas',
       };
-
     case 'MODAL_PEMILIK':
       return {
         debitAccount: 'Kas & Setara Kas',
         creditAccount: 'Modal Pemilik',
       };
-
     case 'PRIVE':
       return {
         debitAccount: 'Prive',

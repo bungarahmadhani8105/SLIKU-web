@@ -3,27 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Banknote,
-  BarChart2,
-  Calendar,
-  Camera,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  FilePenLine,
-  Info,
-  Landmark,
-  List,
-  Lock,
-  Pencil,
-  Save,
-  ShoppingCart,
-} from 'lucide-react';
-import {
   ACCOUNT_CATEGORY_OPTIONS,
   PAYMENT_METHOD_OPTIONS,
   formatRupiah,
@@ -89,6 +68,174 @@ function calculateDailySummary(
   );
 }
 
+type IconName =
+  | 'calendar'
+  | 'chevron-down'
+  | 'pencil'
+  | 'camera'
+  | 'lock'
+  | 'file-pen'
+  | 'cart'
+  | 'banknote'
+  | 'landmark'
+  | 'clock'
+  | 'info'
+  | 'save'
+  | 'check'
+  | 'chart'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'list'
+  | 'arrow-right'
+  | 'check-circle';
+
+function SvgIcon({
+  name,
+  className = 'w-4 h-4',
+}: {
+  name: IconName;
+  className?: string;
+}) {
+  const common = {
+    className,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+
+  switch (name) {
+    case 'calendar':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      );
+    case 'chevron-down':
+      return (
+        <svg {...common}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      );
+    case 'pencil':
+      return (
+        <svg {...common}>
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+        </svg>
+      );
+    case 'camera':
+      return (
+        <svg {...common}>
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+      );
+    case 'lock':
+      return (
+        <svg {...common}>
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      );
+    case 'file-pen':
+      return (
+        <svg {...common}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+          <path d="M14 2v6h6M9 15h6M9 11h3" />
+        </svg>
+      );
+    case 'cart':
+      return (
+        <svg {...common}>
+          <circle cx="8" cy="21" r="1" />
+          <circle cx="19" cy="21" r="1" />
+          <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+        </svg>
+      );
+    case 'banknote':
+      return (
+        <svg {...common}>
+          <rect x="2" y="6" width="20" height="12" rx="2" />
+          <circle cx="12" cy="12" r="2" />
+          <path d="M6 12h.01M18 12h.01" />
+        </svg>
+      );
+    case 'landmark':
+      return (
+        <svg {...common}>
+          <path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4l8-5Z" />
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v6l4 2" />
+        </svg>
+      );
+    case 'info':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4M12 8h.01" />
+        </svg>
+      );
+    case 'save':
+      return (
+        <svg {...common}>
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+          <path d="M17 21v-8H7v8M7 3v5h8" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...common} strokeWidth={3}>
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      );
+    case 'chart':
+      return (
+        <svg {...common}>
+          <path d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
+      );
+    case 'arrow-up':
+      return (
+        <svg {...common} strokeWidth={2.5}>
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+      );
+    case 'arrow-down':
+      return (
+        <svg {...common} strokeWidth={2.5}>
+          <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+      );
+    case 'list':
+      return (
+        <svg {...common} strokeWidth={2.5}>
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+      );
+    case 'arrow-right':
+      return (
+        <svg {...common}>
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      );
+    case 'check-circle':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+  }
+}
+
 export default function DailyClosingForm({
   initialDate,
   initialTransactions,
@@ -103,14 +250,12 @@ export default function DailyClosingForm({
   const [transactions, setTransactions] =
     useState<TransactionRecord[]>(initialTransactions);
 
-  // Form state
   const [accountCategory, setAccountCategory] =
     useState<AccountCategory>('PERSEDIAAN_STOK');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TUNAI');
   const [itemName, setItemName] = useState<string>('');
   const [rawAmountDigits, setRawAmountDigits] = useState<string>('');
 
-  // UI & Validation states
   const [fieldErrors, setFieldErrors] = useState<{
     accountCategory?: string;
     paymentMethod?: string;
@@ -163,7 +308,6 @@ export default function DailyClosingForm({
     setAccountCategory(nextCategory);
     setFieldErrors((prev) => ({ ...prev, accountCategory: undefined }));
 
-    // Validasi logis: reset Tempo/Utang jika kategori tidak mengizinkan utang
     if (paymentMethod === 'TEMPO_UTANG' && !isTempoAllowed(nextCategory)) {
       setPaymentMethod('TUNAI');
     }
@@ -285,11 +429,10 @@ export default function DailyClosingForm({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Date Picker Pill */}
           <label className="min-h-[44px] inline-flex items-center gap-2.5 bg-white hover:bg-[#F6FBF8] border border-[#D4E2DC] text-[#0A434A] text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer transition">
-            <Calendar className="w-4 h-4 text-[#0A434A]" />
+            <SvgIcon name="calendar" className="w-4 h-4 text-[#0A434A]" />
             <span>{formatDisplayDate(selectedDate)}</span>
-            <ChevronDown className="w-4 h-4 text-[#577378]" />
+            <SvgIcon name="chevron-down" className="w-4 h-4 text-[#577378]" />
             <input
               type="date"
               value={selectedDate}
@@ -299,7 +442,6 @@ export default function DailyClosingForm({
             />
           </label>
 
-          {/* Mode Switcher Tabs (Input Manual / Unggah Foto Nota US-10) */}
           <div className="inline-flex items-center bg-white border border-[#D4E2DC] rounded-full p-1">
             <button
               type="button"
@@ -310,7 +452,7 @@ export default function DailyClosingForm({
                   : 'text-[#0A434A] hover:bg-[#F2F8F5]'
               }`}
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <SvgIcon name="pencil" className="w-3.5 h-3.5" />
               <span>Input Manual</span>
             </button>
 
@@ -323,17 +465,16 @@ export default function DailyClosingForm({
                   : 'text-[#0A434A] hover:bg-[#F2F8F5]'
               }`}
             >
-              <Camera className="w-3.5 h-3.5" />
+              <SvgIcon name="camera" className="w-3.5 h-3.5" />
               <span>Unggah Foto Nota</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Banner Peringatan Jika Tanggal Sudah CLOSED */}
       {isClosed && (
         <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 flex items-center gap-3 text-xs sm:text-sm text-amber-900 font-semibold">
-          <Lock className="w-4 h-4 shrink-0 text-amber-700" />
+          <SvgIcon name="lock" className="w-4 h-4 shrink-0 text-amber-700" />
           <span>
             Buku kas tanggal {formatDisplayDate(selectedDate)} sudah ditutup (
             <strong>CLOSED</strong>). Pilih tanggal aktif untuk mencatat
@@ -344,19 +485,18 @@ export default function DailyClosingForm({
 
       {/* Grid Utama 2 Kolom */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* KOLOM KIRI (7 Kolom): Form Detail Transaksi + Info Auto-Jurnal */}
+        {/* KOLOM KIRI (7 Kolom) */}
         <div className="lg:col-span-7 space-y-3.5">
           <div className="bg-white rounded-[26px] p-5 sm:p-7 shadow-[0_8px_28px_-4px_rgba(10,67,74,0.06)] border border-[#E1EAE5]">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
-                <FilePenLine className="w-5 h-5" />
+                <SvgIcon name="file-pen" className="w-5 h-5" />
               </div>
               <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
                 Detail Transaksi
               </h2>
             </div>
 
-            {/* Slot Integrasi Unggah Foto Nota (US-10) */}
             {inputMode === 'receipt' && (
               <div className="mb-5">
                 {receiptUploadSlot ?? (
@@ -396,7 +536,7 @@ export default function DailyClosingForm({
                   }`}
                 >
                   <div className="w-11 h-11 flex items-center justify-center text-[#0A434A] border-r border-[#E4ECE8] bg-[#FAFDFB] shrink-0">
-                    <ShoppingCart className="w-4 h-4" />
+                    <SvgIcon name="cart" className="w-4 h-4" />
                   </div>
                   <select
                     id="accountCategory"
@@ -413,7 +553,10 @@ export default function DailyClosingForm({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-[#0A434A] absolute right-3.5 pointer-events-none" />
+                  <SvgIcon
+                    name="chevron-down"
+                    className="w-4 h-4 text-[#0A434A] absolute right-3.5 pointer-events-none"
+                  />
                 </div>
                 {fieldErrors.accountCategory && (
                   <p className="mt-1 text-xs font-semibold text-red-600">
@@ -461,13 +604,22 @@ export default function DailyClosingForm({
                         } disabled:opacity-45 disabled:cursor-not-allowed`}
                       >
                         {method.value === 'TUNAI' && (
-                          <Banknote className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                          <SvgIcon
+                            name="banknote"
+                            className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                          />
                         )}
                         {method.value === 'BANK_EWALLET' && (
-                          <Landmark className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                          <SvgIcon
+                            name="landmark"
+                            className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                          />
                         )}
                         {method.value === 'TEMPO_UTANG' && (
-                          <Clock className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                          <SvgIcon
+                            name="clock"
+                            className="w-4 h-4 text-[#0F7A6A] shrink-0"
+                          />
                         )}
                         <span>{method.label}</span>
                       </button>
@@ -553,10 +705,12 @@ export default function DailyClosingForm({
                 )}
               </div>
 
-              {/* Informasi Kontekstual */}
               {showTempoWarning && (
                 <div className="rounded-2xl bg-[#DCF1E7] px-4 py-3 flex items-start gap-3 text-xs sm:text-[13px] text-[#0A434A]">
-                  <Info className="w-4 h-4 text-[#0F7A6A] shrink-0 mt-0.5" />
+                  <SvgIcon
+                    name="info"
+                    className="w-4 h-4 text-[#0F7A6A] shrink-0 mt-0.5"
+                  />
                   <p className="leading-relaxed font-medium">
                     Transaksi tempo akan dicatat sebagai{' '}
                     <span className="underline font-bold">Utang Usaha</span>.
@@ -581,7 +735,7 @@ export default function DailyClosingForm({
                   disabled={isClosed || isSubmitting}
                   className="min-h-[44px] inline-flex items-center gap-2 bg-[#0A434A] hover:bg-[#073339] text-white text-xs sm:text-sm font-bold px-7 py-2.5 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Save className="w-4 h-4" />
+                  <SvgIcon name="save" className="w-4 h-4" />
                   <span>
                     {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
                   </span>
@@ -590,10 +744,9 @@ export default function DailyClosingForm({
             </form>
           </div>
 
-          {/* Info Bar Jurnal Otomatis */}
           <div className="rounded-2xl bg-[#E3F3EA] border border-[#B7DFC9] px-4 py-3 flex items-center gap-3 text-xs sm:text-[13px] font-semibold text-[#0A434A]">
             <div className="w-5 h-5 rounded-full bg-[#138A63] text-white flex items-center justify-center shrink-0">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
+              <SvgIcon name="check" className="w-3.5 h-3.5" />
             </div>
             <span>
               Jurnal Debit/Kredit dibuat otomatis setelah transaksi disimpan.
@@ -601,13 +754,13 @@ export default function DailyClosingForm({
           </div>
         </div>
 
-        {/* KOLOM KANAN (5 Kolom): Ringkasan Hari Ini & Transaksi Terbaru */}
+        {/* KOLOM KANAN (5 Kolom) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Card 1: Ringkasan Hari Ini */}
           <div className="bg-white rounded-[26px] p-5 sm:p-6 shadow-[0_8px_28px_-4px_rgba(10,67,74,0.06)] border border-[#E1EAE5]">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
-                <BarChart2 className="w-5 h-5" />
+                <SvgIcon name="chart" className="w-5 h-5" />
               </div>
               <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
                 Ringkasan Hari Ini
@@ -618,7 +771,7 @@ export default function DailyClosingForm({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#D7F2E4] text-[#158A58] flex items-center justify-center shrink-0">
-                    <ArrowUp className="w-4 h-4 stroke-[2.5]" />
+                    <SvgIcon name="arrow-up" className="w-4 h-4" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
                     Pemasukan
@@ -632,7 +785,7 @@ export default function DailyClosingForm({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#FCE4E8] text-[#9E1936] flex items-center justify-center shrink-0">
-                    <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+                    <SvgIcon name="arrow-down" className="w-4 h-4" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
                     Pengeluaran
@@ -648,7 +801,7 @@ export default function DailyClosingForm({
               <div className="flex items-center justify-between gap-3 pt-0.5">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#D7F2E4] text-[#158A58] flex items-center justify-center shrink-0">
-                    <List className="w-4 h-4 stroke-[2.5]" />
+                    <SvgIcon name="list" className="w-4 h-4" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
                     Total Transaksi
@@ -666,7 +819,7 @@ export default function DailyClosingForm({
             <div className="flex items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
-                  <Clock className="w-5 h-5" />
+                  <SvgIcon name="clock" className="w-5 h-5" />
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
                   Transaksi Terbaru
@@ -678,7 +831,7 @@ export default function DailyClosingForm({
                 className="min-h-[44px] inline-flex items-center gap-1 text-xs font-extrabold text-[#0F7A6A] hover:text-[#0A434A] transition"
               >
                 <span>Lihat Semua</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <SvgIcon name="arrow-right" className="w-3.5 h-3.5" />
               </Link>
             </div>
 
@@ -704,11 +857,10 @@ export default function DailyClosingForm({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
-                          {isIncome ? (
-                            <Banknote className="w-4 h-4" />
-                          ) : (
-                            <ShoppingCart className="w-4 h-4" />
-                          )}
+                          <SvgIcon
+                            name={isIncome ? 'banknote' : 'cart'}
+                            className="w-4 h-4"
+                          />
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-extrabold text-[#0A434A] truncate">
@@ -741,13 +893,15 @@ export default function DailyClosingForm({
         </div>
       </div>
 
-      {/* Toast Sukses */}
       {toastMessage && (
         <div
           role="status"
           className="fixed bottom-6 right-6 z-50 bg-[#0A434A] text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-2xl shadow-lg flex items-center gap-2.5"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#6EE7B7] shrink-0" />
+          <SvgIcon
+            name="check-circle"
+            className="w-4 h-4 text-[#6EE7B7] shrink-0"
+          />
           <span>{toastMessage}</span>
         </div>
       )}
