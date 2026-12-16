@@ -1,590 +1,283 @@
-# Wireframe US-09 --- Input Daily Closing (4 Angka Utama)
+# Wireframe US-09: Catat Transaksi Harian
+**Produk:** SLIKU  
+**Prioritas:** Must  
+**Ukuran (T-Shirt Size):** M  
+**Platform acuan:** Web desktop / landscape  
+**Referensi visual:** Catat Transaksi SLIKU Hijau Mint  
+**Dokumen acuan:** User Story US-09 dan User Flow US-09
 
-**Produk:** SLIKU\
-**Modul:** Daily Closing\
-**Prioritas:** Must\
-**Ukuran (T-Shirt Size):** M\
-**Jenis dokumen:** Low-fidelity wireframe dan spesifikasi interaksi
+---
 
-------------------------------------------------------------------------
+## 1. Tujuan Halaman
 
-## 1. Tujuan fitur
+Halaman **Catat Transaksi** digunakan pemilik UMKM untuk mencatat transaksi pemasukan dan pengeluaran secara satuan. Pengguna mengisi kategori akun, metode pembayaran, nama item/keterangan, dan nominal. Setelah data valid disimpan, sistem membentuk jurnal Debit/Kredit secara otomatis sesuai enam akun dasar di balik layar, memperbarui akumulasi harian, dan memperbarui ringkasan Beranda.
 
-Membantu pemilik UMKM mencatat empat angka utama keuangan harian dalam
-satu form ringkas, sehingga proses tutup buku dapat dilakukan dengan
-cepat tanpa harus memahami akuntansi yang rumit.
+## 2. Struktur Layout
 
-### User Story
+Layout desktop mengikuti referensi visual yang diberikan:
 
-Sebagai pengguna (pemilik UMKM), saya ingin memasukkan 4 angka utama
-keuangan harian saya (kas awal, pemasukan, pengeluaran, dan kas akhir)
-pada saat tutup toko, agar saya bisa melacak arus kas harian tanpa harus
-mengerti akuntansi yang rumit.
+- **Sidebar kiri:** navigasi utama SLIKU dan identitas usaha yang sedang aktif.
+- **Header halaman:** judul, deskripsi singkat, notifikasi, dan identitas usaha.
+- **Area kontrol atas:** pemilih tanggal serta pilihan metode input.
+- **Kolom konten kiri:** form Detail Transaksi.
+- **Kolom konten kanan:** Ringkasan Hari Ini dan Transaksi Terbaru.
+- **Area informasi bawah:** pemberitahuan bahwa jurnal Debit/Kredit dibuat otomatis setelah transaksi tersimpan.
 
-### Acceptance Criteria dari user story
+---
 
-1.  Jika pengguna memasukkan karakter selain angka (huruf/simbol) pada
-    kolom nominal, sistem menolak input tersebut dan hanya menerima
-    format angka.
-2.  Setelah keempat angka utama diisi dan tombol **Hitung/Simpan**
-    ditekan, sistem menghitung `(Kas Awal + Pemasukan) - Pengeluaran`.
-3.  Jika hasil hitungan sama dengan Kas Akhir Aktual, sistem menampilkan
-    pesan **"Saldo Balance/Sesuai"** dan menyimpan data.
-4.  Jika hasil hitungan berbeda dengan Kas Akhir Aktual, sistem
-    menampilkan peringatan **"Ada Selisih RpX"** dan meminta pengguna
-    memberikan catatan opsional sebelum data diizinkan untuk disimpan.
+## 3. Wireframe Low-Fidelity
 
-### Definisi empat angka utama
-
-  -----------------------------------------------------------------------
-  Field                   Definisi                Contoh keterangan pada
-                                                  UI
-  ----------------------- ----------------------- -----------------------
-  Kas Awal                Jumlah uang/modal       Saldo kas sebelum mulai
-                          kembalian di laci kasir berjualan
-                          atau rekening pada pagi 
-                          hari sebelum mulai      
-                          berjualan.              
-
-  Pemasukan               Total seluruh uang      Total penjualan tunai
-                          masuk dari hasil jualan dan QRIS hari ini
-                          sepanjang hari, baik    
-                          tunai maupun melalui    
-                          QRIS.                   
-
-  Pengeluaran             Total uang yang keluar  Total uang yang keluar
-                          atau digunakan pada     hari ini
-                          hari itu, misalnya      
-                          untuk membeli bahan     
-                          baku, membayar galon,   
-                          atau bensin.            
-
-  Kas Akhir Aktual        Jumlah uang fisik riil  Uang fisik dan saldo
-                          di laci kasir dan saldo rekening saat tutup
-                          rekening pada malam     
-                          hari saat warung tutup. 
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## 2. Wireframe low-fidelity --- kondisi awal
-
-``` text
-┌──────────────────────────┬──────────────────────────────────────────────────────────────────────────────┐
-│                          │  Daily Closing                                  🔔     Warung Maju  ﹀       │
-│        LOGO SLIKU         ├──────────────────────────────────────────────────────────────────────────────┤
-│                          │                                                                              │
-│  🏠  Beranda             │  Beranda  >  Daily Closing                                                  │
-│                          │                                                                              │
-│  ▦   Daily Closing       │  Catat Keuangan Harianmu                         [◷ Estimasi waktu < 1 menit]│
-│      (menu aktif)        │  Masukkan 4 angka utama untuk menutup catatan keuangan hari ini.             │
-│                          │                                                                              │
-│  ▣   Profil Usaha        │  ┌────────────────────────────────────────────────────────────────────────┐  │
-│                          │  │  [ikon kalkulator]  4 Angka Utama                                      │  │
-│  ◷   Riwayat             │  │                                                                        │  │
-│                          │  │  ┌─────────────────────────────┐  ┌─────────────────────────────────┐  │  │
-│  ▥   Credit Scoring      │  │  │ [ikon kas] Kas Awal          │  │ [ikon pemasukan] Pemasukan       │  │  │
-│                          │  │  │ Saldo kas sebelum mulai     │  │ Total penjualan tunai dan QRIS   │  │  │
-│                          │  │  │ berjualan                   │  │ hari ini                         │  │  │
-│                          │  │  │ ┌─────────────────────────┐ │  │ ┌─────────────────────────────┐ │  │  │
-│                          │  │  │ │ Rp │ Masukkan nominal   │ │  │ │ Rp │ Masukkan nominal       │ │  │  │
-│                          │  │  │ └─────────────────────────┘ │  │ └─────────────────────────────┘ │  │  │
-│                          │  │  └─────────────────────────────┘  └─────────────────────────────────┘  │  │
-│                          │  │                                                                        │  │
-│                          │  │  ┌─────────────────────────────┐  ┌─────────────────────────────────┐  │  │
-│                          │  │  │ [ikon keluar] Pengeluaran  │  │ [ikon dompet] Kas Akhir Aktual    │  │  │
-│                          │  │  │ Total uang yang keluar     │  │ Uang fisik dan saldo rekening    │  │  │
-│                          │  │  │ hari ini                   │  │ saat tutup                       │  │  │
-│                          │  │  │ ┌─────────────────────────┐ │  │ ┌─────────────────────────────┐ │  │  │
-│                          │  │  │ │ Rp │ Masukkan nominal   │ │  │ │ Rp │ Masukkan nominal       │ │  │  │
-│                          │  │  │ └─────────────────────────┘ │  │ └─────────────────────────────┘ │  │  │
-│                          │  │  └─────────────────────────────┘  └─────────────────────────────────┘  │  │
-│                          │  │                                                                        │  │
-│                          │  │  ┌────────────────────────────────────────────────────────────────┐  │  │
-│                          │  │  │ [ikon kalkulator] Ringkasan Perhitungan                         │  │  │
-│                          │  │  │                                                                │  │  │
-│                          │  │  │ Kas Awal + Pemasukan - Pengeluaran                              │  │  │
-│                          │  │  │                                                                │  │  │
-│                          │  │  │ Perkiraan Kas Akhir:                                            │  │  │
-│                          │  │  │ Akan dihitung setelah data diisi dan tombol Simpan Rekap ditekan│  │  │
-│                          │  │  └────────────────────────────────────────────────────────────────┘  │  │
-│                          │  │                                                                        │  │
-│                          │  │  (i) Hasil perhitungan akan dibandingkan dengan Kas Akhir Aktual.     │  │
-│                          │  └────────────────────────────────────────────────────────────────────────┘  │
-│                          │                                                                              │
-│                          │  (i) Pastikan nominal sudah sesuai sebelum menyimpan.                       │
-│                          │                                           [Batal] [Simpan Rekap →]          │
-│                          │                                                                              │
-│  ───────────────────     │                                                                              │
-│  ◉ Warung Maju           │
-│    UMKM                  │
-│  ⇥ Keluar                │
-└──────────────────────────┴──────────────────────────────────────────────────────────────────────────────┘
+```text
+┌──────────────────────┬──────────────────────────────────────────────────────────────────────────────┐
+│                      │  Catat Transaksi                                      🔔  Warung Maju ⌄     │
+│       SLIKU          │  Catat pemasukan dan pengeluaran usaha Anda.                                  │
+│                      │                                                                                │
+│  🏠 Beranda          │  ┌──────────────────┐  ┌──────────────────┐  ┌──────────────────────────┐    │
+│  ▦  Daily Closing    │  │ 📅 16 Nov 2026 ⌄ │  │ ✎ Input Manual   │  │  ▣ Unggah Foto Nota      │    │
+│  ♧  Profil Usaha     │  └──────────────────┘  └──────────────────┘  └──────────────────────────┘    │
+│  ◷  Riwayat          │                                                                                │
+│  ▥  Credit Scoring   │  ┌─────────────────────────────────────────┐  ┌──────────────────────────┐   │
+│                      │  │  ▤  DETAIL TRANSAKSI                    │  │  ▥ RINGKASAN HARI INI    │   │
+│                      │  │                                         │  │                          │   │
+│                      │  │  Kategori Akun *                        │  │  ↑ Pemasukan             │   │
+│                      │  │  ┌───────────────────────────────────┐  │  │             Rp [total]   │   │
+│                      │  │  │ Pilih kategori akun             ⌄│  │  │                          │   │
+│                      │  │  └───────────────────────────────────┘  │  │  ↓ Pengeluaran           │   │
+│                      │  │                                         │  │             Rp [total]   │   │
+│                      │  │  Metode Pembayaran *                    │  │                          │   │
+│                      │  │  ┌────────────┐ ┌────────────┐ ┌──────┐ │  │  ──────────────────────  │   │
+│                      │  │  │ Tunai      │ │ Bank /     │ │Tempo/│ │  │  ☷ Total Transaksi      │   │
+│                      │  │  │            │ │ E-Wallet   │ │Utang │ │  │            [jumlah]     │   │
+│                      │  │  └────────────┘ └────────────┘ └──────┘ │  └──────────────────────────┘   │
+│                      │  │                                         │                                 │
+│                      │  │  Nama Item / Keterangan *               │  ┌──────────────────────────┐   │
+│                      │  │  ┌───────────────────────────────────┐  │  │  ◷ TRANSAKSI TERBARU     │   │
+│                      │  │  │ Masukkan nama item/keterangan     │  │  │                          │   │
+│                      │  │  └───────────────────────────────────┘  │  │  [Ikon] [Nama transaksi] │   │
+│                      │  │                                         │  │         [Kategori]       │   │
+│                      │  │  Nominal (Rp) *                         │  │         Rp [nominal]     │   │
+│                      │  │  ┌───────────────────────────────────┐  │  │         [Tanggal/jam]    │   │
+│                      │  │  │ Rp │ Masukkan nominal             │  │  │  ──────────────────────  │   │
+│                      │  │  └───────────────────────────────────┘  │  │  [Transaksi berikutnya]  │   │
+│                      │  │                                         │  │                          │   │
+│                      │  │  [i] Informasi kontekstual sesuai       │  │  Lihat Semua →           │   │
+│                      │  │      kategori dan metode pembayaran    │  └──────────────────────────┘   │
+│                      │  │                                         │                                 │
+│                      │  │          ┌──────────┐ ┌────────────────┐│                                 │
+│                      │  │          │  Batal   │ │Simpan Transaksi││                                 │
+│                      │  │          └──────────┘ └────────────────┘│                                 │
+│                      │  └─────────────────────────────────────────┘                                 │
+│                      │                                                                                │
+│  ──────────────────  │  ✓ Jurnal Debit/Kredit dibuat otomatis setelah transaksi disimpan.             │
+│  ◉ Warung Maju       │                                                                                │
+│    UMKM              │                                                                                │
+│  ⇥ Keluar            │                                                                                │
+└──────────────────────┴──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-*Wireframe ini menggambarkan susunan dan hierarki elemen, bukan ukuran
-piksel final. Nama usaha dan nominal merupakan contoh.*
+> **Catatan:** Wireframe ini menggambarkan susunan komponen dan hierarki informasi, bukan ukuran final atau tampilan visual berwarna.
 
-------------------------------------------------------------------------
+---
 
-## 3. Anatomi dan komponen UI
+## 4. Detail Komponen dan Perilaku
 
-### A. Sidebar navigasi
+### A. Sidebar Navigasi
 
-  -----------------------------------------------------------------------
-  Elemen                  Tipe                    Keterangan
-  ----------------------- ----------------------- -----------------------
-  Logo SLIKU              Brand                   Identitas aplikasi di
-                                                  bagian atas sidebar.
+| Komponen | Keterangan / Perilaku |
+|---|---|
+| Logo SLIKU | Identitas aplikasi. |
+| Beranda | Mengarahkan pengguna ke Dashboard Home. |
+| Daily Closing | Mengarahkan pengguna ke halaman Daily Closing. |
+| Profil Usaha | Mengarahkan pengguna ke halaman Profil Usaha. |
+| Riwayat | Mengarahkan pengguna ke riwayat transaksi. |
+| Credit Scoring | Mengarahkan pengguna ke halaman Credit Scoring. |
+| Identitas usaha | Menampilkan nama usaha aktif, misalnya Warung Maju. |
+| Keluar | Menjalankan proses keluar akun. |
 
-  Beranda                 Menu navigasi           Menu menuju dashboard
-                                                  utama.
+### B. Header dan Kontrol Halaman
 
-  Daily Closing           Menu aktif              Menandai pengguna
-                                                  sedang berada di fitur
-                                                  pencatatan tutup buku
-                                                  harian.
+| Komponen | Keterangan / Perilaku |
+|---|---|
+| Judul | **Catat Transaksi**. |
+| Deskripsi | “Catat pemasukan dan pengeluaran usaha Anda.” |
+| Notifikasi | Ikon notifikasi sesuai komponen global aplikasi. |
+| Identitas usaha | Menampilkan nama usaha aktif. |
+| Pemilih tanggal | Menampilkan tanggal transaksi yang sedang dicatat. Nilai awal mengikuti tanggal berjalan; pengguna dapat memilih tanggal lain jika fitur kalender diaktifkan. |
+| Input Manual | Metode input langsung dengan mengisi form secara manual. Menjadi pilihan aktif secara default sesuai referensi. |
+| Unggah Foto Nota | Mengarahkan pengguna ke alur unggah nota pada US-10. Setelah ekstraksi OCR, pengguna masuk ke tahap konfirmasi dan melengkapi field transaksi pada form US-09. |
 
-  Profil Usaha            Menu navigasi           Menu menuju profil
-                                                  usaha.
+### C. Form Detail Transaksi
 
-  Riwayat                 Menu navigasi           Menu untuk melihat
-                                                  catatan sebelumnya.
+| Field | Komponen | Isi / Opsi | Perilaku |
+|---|---|---|---|
+| Kategori Akun * | Dropdown | 1. Pendapatan Penjualan; 2. Persediaan / Belanja Stok; 3. Beban Operasional Harian; 4. Pembayaran Utang Usaha; 5. Modal Pemilik; 6. Prive | Wajib dipilih sebelum transaksi dapat disimpan. |
+| Metode Pembayaran * | Pilihan tombol / segmented buttons | Tunai; Bank / E-Wallet; Tempo / Utang | Wajib dipilih. Hanya satu metode yang dapat aktif dalam satu transaksi. |
+| Nama Item / Keterangan * | Text input | Nama barang atau uraian transaksi | Wajib diisi agar transaksi tercatat secara rinci. |
+| Nominal (Rp) * | Input nominal | Angka dalam Rupiah | Wajib diisi dan harus lebih dari Rp0. |
 
-  Credit Scoring          Menu navigasi           Menu menuju fitur
-                                                  penilaian kredit.
+**Catatan field:**
+- Tanda `*` menunjukkan field wajib.
+- Input nominal menggunakan awalan `Rp` dan format angka Rupiah.
+- Nama Item / Keterangan berfungsi sebagai uraian transaksi, bukan pengganti kategori akun.
+- Setiap penyimpanan merepresentasikan satu transaksi.
 
-  Akun Warung Maju        Area akun               Menampilkan nama usaha
-                                                  dan kategori UMKM.
+### D. Informasi Kontekstual
 
-  Keluar                  Aksi                    Mengakhiri sesi
-                                                  pengguna.
-  -----------------------------------------------------------------------
+Informasi pada banner berubah mengikuti kombinasi kategori dan metode pembayaran.
 
-### B. Header dan breadcrumb
+| Kondisi | Pesan / Respons yang ditampilkan |
+|---|---|
+| Kategori Persediaan / Belanja Stok atau Beban Operasional Harian + metode Tempo / Utang | “Transaksi tempo akan dicatat sebagai Utang Usaha. Saldo kas tidak langsung berkurang.” |
+| Metode Tunai atau Bank / E-Wallet | Tidak menampilkan peringatan utang. Setelah transaksi valid disimpan, saldo Kas & Setara Kas diperbarui secara real-time sesuai alur sistem. |
+| Kombinasi kategori/metode lainnya | Tidak menampilkan pesan khusus kecuali ada ketentuan sistem lain. Jangan menampilkan informasi akuntansi yang belum ditentukan pada spesifikasi US-09. |
 
--   **Judul header:** Daily Closing.
--   **Notifikasi:** Ikon lonceng dengan indikator notifikasi.
--   **Pemilih akun:** Warung Maju dengan ikon dropdown.
--   **Breadcrumb:** Beranda \> Daily Closing.
+### E. Tombol Aksi
 
-### C. Judul halaman
+| Tombol | Perilaku |
+|---|---|
+| Batal | Membatalkan pengisian form dan kembali ke kondisi awal halaman. Jika ada data yang belum disimpan, sistem dapat menampilkan konfirmasi sebelum menghapus isian. |
+| Simpan Transaksi | Memvalidasi field wajib. Jika valid, menyimpan satu transaksi, memproses jurnal Debit/Kredit otomatis, memperbarui akumulasi harian dan ringkasan Beranda, lalu menampilkan notifikasi sukses. Jika tidak valid, penyimpanan dicegah dan pesan error ditampilkan pada field terkait. |
 
--   **Judul utama:** Catat Keuangan Harianmu.
--   **Deskripsi:** Masukkan 4 angka utama untuk menutup catatan keuangan
-    hari ini.
--   **Estimasi waktu:** Estimasi waktu \< 1 menit.
+### F. Ringkasan Hari Ini
 
-### D. Card 4 Angka Utama
+Panel ini menampilkan akumulasi transaksi pada tanggal yang dipilih / periode harian yang sedang ditampilkan.
 
-Card utama menjadi fokus halaman. Pada desktop, empat field ditampilkan
-dalam grid 2 kolom × 2 baris.
+| Informasi | Keterangan |
+|---|---|
+| Pemasukan | Total transaksi pemasukan yang tercatat pada hari tersebut. |
+| Pengeluaran | Total transaksi pengeluaran yang tercatat pada hari tersebut. |
+| Total Transaksi | Jumlah transaksi satuan yang telah tersimpan pada hari tersebut. |
 
-  -----------------------------------------------------------------------
-  Field             Komponen          Placeholder       Keterangan
-  ----------------- ----------------- ----------------- -----------------
-  Kas Awal          Input nominal     Masukkan nominal  Saldo kas sebelum
-                                                        mulai berjualan.
+- Jika belum ada transaksi, nilai awal ditampilkan sebagai **Rp0** dan total transaksi **0 Transaksi**.
+- Setelah transaksi berhasil disimpan, nilai ringkasan diperbarui.
+- Perlakuan transaksi Tempo / Utang mengikuti ketentuan pencatatan kewajiban dan tidak langsung mengurangi Kas & Setara Kas.
 
-  Pemasukan         Input nominal     Masukkan nominal  Total penjualan
-                                                        tunai dan QRIS
-                                                        hari ini.
+### G. Transaksi Terbaru
 
-  Pengeluaran       Input nominal     Masukkan nominal  Total uang yang
-                                                        keluar hari ini.
+Menampilkan daftar transaksi terbaru untuk membantu pengguna memeriksa hasil pencatatan.
 
-  Kas Akhir Aktual  Input nominal     Masukkan nominal  Uang fisik dan
-                                                        saldo rekening
-                                                        saat tutup.
-  -----------------------------------------------------------------------
+Informasi minimal setiap baris:
+- Ikon atau penanda transaksi.
+- Nama Item / Keterangan.
+- Kategori Akun.
+- Metode Pembayaran.
+- Nominal transaksi.
+- Tanggal dan waktu pencatatan.
 
-**Ketentuan input:** - Setiap input menggunakan prefix mata uang
-**Rp**. - Hanya menerima angka. - Huruf dan simbol selain format nominal
-ditolak. - Format tampilan nominal dapat menggunakan pemisah ribuan agar
-mudah dibaca. - Keempat angka diisi oleh pengguna sebelum proses
-hitung/simpan.
+Tautan **Lihat Semua** mengarahkan pengguna ke halaman Riwayat.
 
-### E. Ringkasan Perhitungan
+### H. Informasi Jurnal Otomatis
 
-Diletakkan di bawah empat input dalam card/area dengan aksen hijau
-lembut.
+Di bagian bawah form tampilkan informasi:
 
-  -----------------------------------------------------------------------
-  Elemen                              Isi / fungsi
-  ----------------------------------- -----------------------------------
-  Judul                               Ringkasan Perhitungan
+**“Jurnal Debit/Kredit dibuat otomatis setelah transaksi disimpan.”**
 
-  Rumus                               Kas Awal + Pemasukan - Pengeluaran
+Jurnal dibentuk oleh sistem di balik layar sesuai enam akun dasar. Pengguna tidak perlu membuat jurnal secara manual pada halaman ini.
 
-  Perkiraan Kas Akhir                 Menampilkan hasil kalkulasi setelah
-                                      tombol Hitung/Simpan ditekan dan
-                                      input valid.
+---
 
-  Keterangan                          Hasil perhitungan dibandingkan
-                                      dengan Kas Akhir Aktual.
-  -----------------------------------------------------------------------
+## 5. Alur Interaksi Pengguna
 
-Rumus sistem:
-
-`Perkiraan Kas Akhir = Kas Awal + Pemasukan - Pengeluaran`
-
-Perbandingan:
-
-`Selisih = Kas Akhir Aktual - Perkiraan Kas Akhir`
-
-Nilai selisih ditampilkan sebagai nominal rupiah. User story tidak
-menetapkan apakah tanda selisih harus ditampilkan sebagai
-positif/negatif atau sebagai nilai absolut; format tersebut perlu
-disepakati saat implementasi.
-
-### F. Area aksi
-
-  -----------------------------------------------------------------------
-  Tombol                  Tipe                    Fungsi
-  ----------------------- ----------------------- -----------------------
-  Batal                   Sekunder / outline      Membatalkan pengisian
-                                                  dan kembali ke halaman
-                                                  sebelumnya.
-
-  Simpan Rekap            Primer                  Memvalidasi empat
-                                                  nominal, menjalankan
-                                                  kalkulasi, dan
-                                                  melanjutkan ke hasil
-                                                  perbandingan.
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## 4. Alur interaksi berdasarkan user_flow_us_09.md
-
-Alur berikut mengikuti urutan pada file user flow:
-
-1.  Pengguna membuka menu **Catat Harian / Daily Closing**.
-2.  Sistem menampilkan form empat angka utama: Kas Awal, Pemasukan,
-    Pengeluaran, dan Kas Akhir Aktual.
-3.  Pengguna mengisi keempat nominal.
-4.  Pengguna menekan tombol **Simpan Rekap**.
-5.  Sistem memeriksa apakah input valid dan hanya berisi angka.
-6.  Jika tidak valid, sistem menampilkan error validasi dan pengguna
-    kembali memperbaiki input.
-7.  Jika valid, sistem menghitung `Kas Awal + Pemasukan - Pengeluaran`.
-8.  Sistem membandingkan hasil perhitungan dengan Kas Akhir Aktual.
-9.  Jika sama, sistem menampilkan status **Balance / Sesuai**.
-10. Jika berbeda, sistem menampilkan peringatan **Ada Selisih** dan
-    memberi opsi untuk memperbaiki angka atau menambahkan catatan
-    selisih.
-11. Pengguna mengonfirmasi penyimpanan.
-12. Sistem menyimpan data ke database.
-13. Sistem mengarahkan pengguna ke Dashboard / Riwayat.
-
-``` mermaid
+```mermaid
 flowchart TD
-    A([Mulai]) --> B[Buka Menu Catat Harian / Daily Closing]
-    B --> C[Input 4 Angka Utama]
-    C --> D[Klik Simpan Rekap]
-    D --> E{Input valid dan hanya angka?}
-    E -- Tidak --> F[Tampilkan Error Validasi]
-    F --> C
-    E -- Ya --> G[Hitung Kas Awal + Pemasukan - Pengeluaran]
-    G --> H{Sama dengan Kas Akhir Aktual?}
-    H -- Ya --> I[Tampilkan Status Balance / Sesuai]
-    H -- Tidak --> J[Tampilkan Peringatan Ada Selisih]
-    J --> K[Perbaiki Angka atau Tambah Catatan Selisih]
-    K --> L[Konfirmasi Simpan]
-    I --> M[Simpan Data ke Database]
-    L --> M
-    M --> N[Arahkan ke Dashboard / Riwayat]
+    A([Mulai]) --> B[Buka Halaman Catat Transaksi]
+    B --> C{Pilih Metode Input}
+
+    C -->|Input Manual Cepat| E[Isi Kategori Akun, Metode Bayar, Nama Item, dan Nominal]
+    C -->|Unggah Foto Nota - US-10| D[Ekstrak Item via OCR]
+    D --> E2[Konfirmasi dan Lengkapi Field Transaksi]
+    E2 --> E
+
+    E --> F[Klik Simpan Transaksi]
+    F --> G{Validasi Field Wajib?}
+
+    G -->|Kosong atau Nominal <= 0| H[Tampilkan Pesan Error pada Field Terkait]
+    H --> E
+
+    G -->|Valid| I{Metode Pembayaran Tempo / Utang?}
+    I -->|Ya, untuk Persediaan atau Beban Operasional| J[Catat Kewajiban ke Utang Usaha; Saldo Kas Tetap]
+    I -->|Tidak - Tunai / Bank / E-Wallet| K[Perbarui Kas & Setara Kas secara Real-Time]
+
+    J --> L[Auto-Generate Jurnal Harian Debit / Kredit]
+    K --> L
+    L --> M[Perbarui Akumulasi Harian - Pra-Closing US-11]
+    M --> N[Tampilkan Notifikasi Sukses dan Perbarui Ringkasan Beranda]
+    N --> O([Selesai])
 ```
 
-------------------------------------------------------------------------
+### Langkah demi Langkah
 
-## 5. Wireframe kondisi hasil --- Balance / Sesuai
+1. Pengguna membuka halaman **Catat Transaksi**.
+2. Pengguna memilih metode input:
+   - **Input Manual Cepat:** langsung mengisi form.
+   - **Unggah Foto Nota (US-10):** sistem mengekstrak item melalui OCR, kemudian pengguna mengonfirmasi dan melengkapi field transaksi.
+3. Pengguna mengisi kategori akun, metode pembayaran, nama item/keterangan, dan nominal.
+4. Pengguna menekan tombol **Simpan Transaksi**.
+5. Sistem memvalidasi field wajib.
+6. Jika ada field kosong atau nominal tidak valid (kurang dari atau sama dengan Rp0), sistem menampilkan pesan error dan pengguna kembali melengkapi form.
+7. Jika data valid, sistem memproses transaksi sesuai metode pembayaran:
+   - Untuk transaksi Persediaan / Belanja Stok atau Beban Operasional Harian dengan Tempo / Utang, sistem mencatat kewajiban ke akun Utang Usaha tanpa langsung mengurangi saldo Kas & Setara Kas.
+   - Untuk pembayaran Tunai atau Bank / E-Wallet, sistem memperbarui saldo Kas & Setara Kas secara real-time.
+8. Sistem membentuk jurnal harian Debit/Kredit secara otomatis.
+9. Sistem memperbarui akumulasi harian sebagai data Pra-Closing US-11.
+10. Sistem menampilkan notifikasi sukses dan memperbarui ringkasan Beranda.
 
-Kondisi ini muncul jika hasil perhitungan sama dengan Kas Akhir Aktual.
+---
 
-``` text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  [ikon kalkulator] Ringkasan Perhitungan                                     │
-│                                                                              │
-│  Kas Awal + Pemasukan - Pengeluaran          Perkiraan Kas Akhir             │
-│  Rp 500.000 + Rp 1.500.000 - Rp 700.000      Rp 1.300.000                    │
-│                                                                              │
-│  ┌────────────────────────────────────────────────────────────────────────┐  │
-│  │  [✓] SALDO BALANCE / SESUAI                                             │  │
-│  │  Kas Akhir Aktual sesuai dengan hasil perhitungan.                     │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-│                                                                              │
-│                                             [Kembali] [Konfirmasi Simpan]    │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+## 6. Kondisi Tampilan (UI States)
 
-*Angka hanya contoh untuk menjelaskan state.*
+| Kondisi | Tampilan yang Diharapkan |
+|---|---|
+| Halaman pertama kali dibuka | Form kosong, Input Manual aktif, tanggal terisi sesuai tanggal awal yang digunakan sistem. |
+| Dropdown kategori dibuka | Menampilkan enam kategori akun yang tersedia. |
+| Metode pembayaran dipilih | Tombol pilihan aktif diberi penanda visual yang jelas. |
+| Tempo / Utang dipilih pada kategori Persediaan atau Beban Operasional | Banner informasi Utang Usaha ditampilkan. |
+| Field wajib kosong | Field terkait diberi border/penanda error dan pesan validasi ditampilkan. |
+| Nominal kosong, nol, negatif, atau tidak valid | Penyimpanan dicegah dan pesan validasi nominal ditampilkan. |
+| Data valid sedang disimpan | Tombol Simpan Transaksi menunjukkan status proses dan mencegah klik berulang. |
+| Transaksi berhasil disimpan | Notifikasi sukses tampil; ringkasan dan daftar transaksi terbaru diperbarui. |
+| Belum ada transaksi hari ini | Ringkasan menampilkan Rp0 dan 0 Transaksi; daftar transaksi menampilkan empty state. |
+| Metode Unggah Foto Nota dipilih | Pengguna diarahkan ke alur unggah dan ekstraksi OCR US-10, lalu kembali ke form konfirmasi transaksi. |
 
-**Perilaku:** - Tampilkan nominal hasil perhitungan. - Tampilkan nominal
-Kas Akhir Aktual. - Tampilkan status **Saldo Balance / Sesuai**. -
-Pengguna dapat mengonfirmasi penyimpanan. - Setelah penyimpanan
-berhasil, arahkan pengguna ke Dashboard / Riwayat.
+---
 
-------------------------------------------------------------------------
+## 7. Validasi dan Pesan Sistem
 
-## 6. Wireframe kondisi hasil --- Ada Selisih
+| Field / Kondisi | Aturan Validasi | Contoh Pesan |
+|---|---|---|
+| Kategori Akun | Tidak boleh kosong. | “Kategori akun wajib dipilih.” |
+| Metode Pembayaran | Tidak boleh kosong. | “Metode pembayaran wajib dipilih.” |
+| Nominal | Tidak boleh kosong dan harus lebih dari Rp0. | “Nominal harus diisi dan lebih dari Rp0.” |
+| Penyimpanan berhasil | Semua field wajib valid dan transaksi berhasil diproses. | “Transaksi berhasil disimpan.” |
 
-Kondisi ini muncul jika hasil perhitungan tidak sama dengan Kas Akhir
-Aktual.
+Pesan validasi ditampilkan dekat field yang bermasalah agar pengguna mengetahui bagian yang perlu diperbaiki.
 
-``` text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  [ikon kalkulator] Ringkasan Perhitungan                                     │
-│                                                                              │
-│  Kas Awal + Pemasukan - Pengeluaran          Perkiraan Kas Akhir             │
-│  Rp 500.000 + Rp 1.500.000 - Rp 700.000      Rp 1.300.000                    │
-│                                                                              │
-│  Kas Akhir Aktual                            Rp 1.250.000                    │
-│                                                                              │
-│  ┌────────────────────────────────────────────────────────────────────────┐  │
-│  │  [!] ADA SELISIH Rp50.000                                               │  │
-│  │  Kas Akhir Aktual berbeda dari hasil perhitungan.                      │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-│                                                                              │
-│  Apa ada hal yang ingin kamu catat terkait selisih ini? (Opsional)           │
-│  ┌────────────────────────────────────────────────────────────────────────┐  │
-│  │  Tambahkan catatan selisih...                                           │  │
-│  │                                                                        │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-│                                                                              │
-│  [Perbaiki Angka]                                  [Konfirmasi Simpan]      │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+---
 
-*Angka dan contoh catatan hanya ilustrasi.*
+## 8. Pemetaan Acceptance Criteria ke UI
 
-**Perilaku:** - Tampilkan perkiraan kas akhir dari rumus. - Tampilkan
-Kas Akhir Aktual yang dimasukkan pengguna. - Tampilkan peringatan **Ada
-Selisih RpX**. - Sediakan opsi **Perbaiki Angka** agar pengguna dapat
-kembali ke form. - Sediakan kolom **Catatan Selisih** yang bersifat
-opsional. - Setelah pengguna melanjutkan/konfirmasi, simpan data sesuai
-alur user flow.
+| Acceptance Criteria US-09 | Implementasi pada Wireframe |
+|---|---|
+| AC 1: Tersedia Kategori Akun, Metode Pembayaran, Nama Item / Keterangan, dan Nominal. | Form Detail Transaksi memuat empat field tersebut, termasuk seluruh enam opsi kategori akun dan tiga opsi metode pembayaran. |
+| AC 2: Persediaan / Belanja Stok atau Beban Operasional dengan Tempo / Utang dicatat sebagai Utang Usaha tanpa langsung memotong Kas & Setara Kas. | Banner informasi kontekstual ditampilkan pada kombinasi tersebut; sistem mencatat kewajiban dan mempertahankan saldo kas. |
+| AC 3: Data valid disimpan sebagai transaksi satuan, jurnal Debit/Kredit dibuat otomatis, dan akumulasi harian diperbarui. | Tombol Simpan Transaksi memicu proses penyimpanan, auto-generate jurnal, pembaruan akumulasi harian, ringkasan, dan notifikasi sukses. |
+| AC 4: Field wajib kosong atau tidak valid mencegah penyimpanan dan memunculkan validasi. | UI States error dan pesan validasi pada Kategori Akun, Metode Pembayaran, serta Nominal. |
 
-**Catatan penting:** User story menyatakan catatan bersifat opsional,
-tetapi data tidak diizinkan disimpan sebelum pengguna memberikan catatan
-opsional ketika terjadi selisih. Frasa ini perlu ditafsirkan bersama
-product owner: apakah pengguna boleh menyimpan tanpa catatan, atau
-catatan sebenarnya wajib saat selisih. Wireframe mempertahankan label
-opsional sesuai user story dan menyediakan konfirmasi simpan sesuai user
-flow.
+---
 
-------------------------------------------------------------------------
+## 9. Catatan Implementasi untuk Developer
 
-## 7. State dan validasi
+1. Simpan setiap transaksi sebagai satu record transaksi; jangan menggabungkan beberapa item menjadi satu transaksi tanpa ketentuan tambahan.
+2. Enam kategori akun yang tersedia harus mengikuti label pada User Story US-09.
+3. Jurnal Debit/Kredit dibuat otomatis di sisi sistem. Form tidak perlu meminta pengguna mengisi akun Debit dan Kredit secara manual.
+4. Untuk kombinasi Persediaan / Belanja Stok atau Beban Operasional Harian dengan Tempo / Utang, catat kewajiban ke Utang Usaha dan jangan mengurangi Kas & Setara Kas pada saat transaksi dicatat.
+5. Untuk Tunai atau Bank / E-Wallet, saldo Kas & Setara Kas diperbarui secara real-time sesuai alur US-09.
+6. Setelah transaksi tersimpan, data masuk ke akumulasi harian / Pra-Closing US-11 dan memperbarui ringkasan Beranda.
+7. Integrasi unggah foto nota merupakan pintu masuk ke alur US-10. Setelah OCR, data tetap perlu dikonfirmasi dan dilengkapi pengguna sebelum disimpan.
+8. Rincian pemetaan jurnal untuk setiap kombinasi kategori dan metode pembayaran tidak dijabarkan satu per satu dalam dokumen US-09; implementasinya mengikuti aturan enam akun dasar yang ditetapkan pada spesifikasi akuntansi sistem.
 
-  -----------------------------------------------------------------------
-  State                   Kondisi                 Perilaku UI
-  ----------------------- ----------------------- -----------------------
-  Default                 Form baru dibuka        Empat input kosong dan
-                                                  ringkasan belum
-                                                  dihitung.
+---
 
-  Input nominal           Pengguna mengetik angka Sistem menerima angka
-                                                  dan menampilkan format
-                                                  rupiah.
+## 10. Batasan Cakupan
 
-  Input non-angka         Pengguna mengetik       Sistem menolak karakter
-                          huruf/simbol yang tidak tersebut atau
-                          diizinkan               menampilkan error
-                                                  validasi.
-
-  Belum lengkap           Satu atau lebih angka   Tampilkan validasi pada
-                          belum diisi saat Simpan field yang belum diisi
-                          Rekap ditekan           jika seluruh angka
-                                                  diwajibkan.
-
-  Input valid             Keempat nominal valid   Sistem menjalankan
-                          dan hanya angka         perhitungan.
-
-  Balance                 Hasil hitung sama       Tampilkan status
-                          dengan Kas Akhir Aktual Balance / Sesuai.
-
-  Ada selisih             Hasil hitung berbeda    Tampilkan nominal
-                          dengan Kas Akhir Aktual selisih dan area
-                                                  catatan opsional.
-
-  Perbaiki angka          Pengguna memilih        Kembalikan pengguna ke
-                          kembali ke form         empat input agar dapat
-                                                  mengubah nominal.
-
-  Konfirmasi simpan       Pengguna melanjutkan    Simpan data ke
-                          setelah hasil           database.
-                          ditampilkan             
-
-  Berhasil disimpan       Database berhasil       Arahkan ke Dashboard /
-                          menyimpan data          Riwayat.
-
-  Gagal menyimpan         Terjadi kegagalan       Tampilkan pesan gagal
-                          penyimpanan             dan pertahankan input
-                                                  agar pengguna tidak
-                                                  kehilangan data.
-  -----------------------------------------------------------------------
-
-### Contoh microcopy validasi
-
--   Input harus berupa angka.
--   Masukkan nominal Kas Awal.
--   Masukkan nominal Pemasukan.
--   Masukkan nominal Pengeluaran.
--   Masukkan nominal Kas Akhir Aktual.
--   Ada Selisih RpX.
--   Saldo Balance / Sesuai.
--   Rekap Daily Closing berhasil disimpan.
--   Rekap gagal disimpan. Silakan coba kembali.
-
-*Pesan untuk field kosong dan kegagalan penyimpanan merupakan
-rekomendasi UX; kondisi yang diwajibkan secara eksplisit oleh user story
-adalah penolakan karakter non-angka, status Balance, dan peringatan
-selisih.*
-
-------------------------------------------------------------------------
-
-## 8. Spesifikasi visual agar konsisten dengan desain SLIKU sebelumnya
-
-  -----------------------------------------------------------------------
-  Elemen                              Acuan desain
-  ----------------------------------- -----------------------------------
-  Sidebar                             Teal gelap dengan struktur navigasi
-                                      yang sama seperti halaman SLIKU
-                                      sebelumnya.
-
-  Menu aktif                          Daily Closing menggunakan highlight
-                                      hijau-teal lembut.
-
-  Header                              Latar cream, judul halaman di kiri,
-                                      notifikasi dan akun di kanan.
-
-  Breadcrumb                          Beranda \> Daily Closing.
-
-  Background                          Cream hangat dengan dekorasi lembut
-                                      khas SLIKU.
-
-  Warna utama                         Teal gelap untuk teks, ikon, dan
-                                      tombol primer.
-
-  Warna pendukung                     Cream, hijau lembut, dan aksen
-                                      biru-teal.
-
-  Card utama                          Putih, rounded corner, shadow
-                                      lembut.
-
-  Grid input                          Dua kolom pada desktop, dua baris.
-
-  Input nominal                       Border tipis, rounded corner,
-                                      prefix Rp di sisi kiri.
-
-  Ikon field                          Ikon sederhana dengan aksen hijau
-                                      lembut.
-
-  Ringkasan perhitungan               Area/card dengan latar hijau-cream
-                                      lembut dan border putus-putus
-                                      halus.
-
-  Status Balance                      Gunakan indikator sukses yang jelas
-                                      dan teks "Saldo Balance / Sesuai".
-
-  Status Selisih                      Gunakan indikator peringatan dan
-                                      nominal selisih yang mudah
-                                      ditemukan.
-
-  Tombol primer                       Teal gelap dengan teks putih.
-
-  Tombol sekunder                     Outline teal dengan latar
-                                      cream/putih.
-
-  Tipografi                           Ikuti keluarga font dan skala
-                                      tipografi desain SLIKU sebelumnya.
-
-  Maskot/dekorasi                     Pertahankan gaya ilustrasi dan
-                                      dekorasi yang digunakan pada
-                                      halaman dashboard SLIKU; jangan
-                                      membuat identitas visual baru.
-  -----------------------------------------------------------------------
-
-**Prinsip konsistensi:** Pertahankan bentuk sidebar, header, akun,
-background, warna, tipografi, card, radius, dan gaya tombol dari desain
-US-05B sampai US-08. Pada US-09, perubahan utamanya adalah menu aktif
-Daily Closing dan konten form pencatatan keuangan.
-
-------------------------------------------------------------------------
-
-## 9. Rekomendasi responsive
-
-  -----------------------------------------------------------------------
-  Perangkat                           Susunan
-  ----------------------------------- -----------------------------------
-  Desktop                             Sidebar penuh; empat input dalam
-                                      grid 2 × 2; ringkasan di bawah
-                                      form.
-
-  Tablet                              Sidebar dipadatkan; grid 2 kolom
-                                      jika lebar cukup, atau 1 kolom pada
-                                      ruang terbatas.
-
-  Mobile                              Sidebar menjadi navigasi ringkas;
-                                      semua input disusun satu kolom;
-                                      ringkasan dan tombol aksi berada di
-                                      bawah input.
-  -----------------------------------------------------------------------
-
-Urutan konten pada mobile: 1. Header dan breadcrumb. 2. Judul dan
-deskripsi. 3. Estimasi waktu. 4. Input Kas Awal. 5. Input Pemasukan. 6.
-Input Pengeluaran. 7. Input Kas Akhir Aktual. 8. Ringkasan perhitungan.
-9. Status Balance / Ada Selisih. 10. Catatan selisih jika diperlukan.
-11. Tombol Batal / Simpan Rekap atau Konfirmasi Simpan.
-
-------------------------------------------------------------------------
-
-## 10. Rekomendasi UX dan handoff developer
-
--   Gunakan input nominal yang hanya menerima angka.
--   Tampilkan prefix **Rp** pada setiap field.
--   Gunakan pemformatan ribuan yang konsisten untuk memudahkan pembacaan
-    nominal.
--   Rumus kalkulasi harus mengikuti ketentuan:
-    `Kas Awal + Pemasukan - Pengeluaran`.
--   Bandingkan hasil kalkulasi dengan Kas Akhir Aktual.
--   Tampilkan status Balance jika kedua nilai sama.
--   Jika berbeda, tampilkan nominal selisih dan sediakan mekanisme
-    memperbaiki angka atau menambahkan catatan.
--   Jangan menyimpan data sebelum validasi dan proses perbandingan
-    selesai.
--   Berikan feedback yang jelas ketika data berhasil disimpan.
--   Setelah berhasil, arahkan pengguna ke Dashboard / Riwayat sesuai
-    user flow.
--   Pertahankan nilai input ketika pengguna kembali untuk memperbaiki
-    angka.
--   Hindari menambahkan field keuangan lain di luar empat angka utama
-    tanpa persetujuan product owner.
-
-------------------------------------------------------------------------
-
-## 11. Hal yang perlu dikonfirmasi sebelum implementasi
-
-1.  **Catatan selisih opsional atau wajib:** user story menyebut catatan
-    opsional, tetapi juga menyatakan data belum diizinkan disimpan
-    sebelum pengguna memberikan catatan opsional. Product owner perlu
-    memastikan apakah pengguna boleh menyimpan selisih tanpa catatan.
-2.  **Waktu kalkulasi:** user flow menyatakan sistem menghitung setelah
-    tombol Simpan Rekap ditekan. Ringkasan pada desain awal dapat
-    menampilkan rumus terlebih dahulu, sedangkan nilai hasil ditampilkan
-    setelah validasi dan kalkulasi.
-3.  **Format nominal:** tentukan apakah nilai nol diperbolehkan untuk
-    setiap field dan bagaimana format angka negatif ditangani. User
-    story hanya menyebut input angka.
-4.  **Definisi selisih:** tentukan apakah UI menampilkan selisih sebagai
-    nilai absolut atau membedakan kondisi kas aktual lebih besar/kecil
-    dari perkiraan.
-5.  **Tujuan setelah simpan:** user flow menyebut Dashboard / Riwayat.
-    Pastikan tujuan akhir yang dipilih untuk implementasi.
-
-------------------------------------------------------------------------
-
-**Dokumen:** Wireframe US-09 --- Input Daily Closing (4 Angka Utama)\
-**Acuan:** `user_story_us_09.md`, `user_flow_us_09.md`, catatan definisi
-4 angka utama dari partner, dan desain visual US-09.
+Wireframe ini hanya merancang halaman pencatatan transaksi US-09 dan interaksi yang disebutkan pada User Story serta User Flow. Detail proses OCR berada pada US-10, sedangkan proses Pra-Closing berada pada US-11. Rincian jurnal per kategori yang tidak disebutkan dalam dokumen sumber tidak ditambahkan sebagai aturan baru pada wireframe ini.

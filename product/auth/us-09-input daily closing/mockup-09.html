@@ -1,408 +1,691 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SLIKU - Daily Closing</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        sliku: {
-                            dark: '#0B3844',
-                            darker: '#082A33',
-                            active: '#2D5862',
-                            cream: '#FAF8EF',
-                            banner: '#F6F4E1',
-                            sage: '#9AC798',
-                            sageLight: '#D8F1C4',
-                            sageMid: '#86B484',
-                            summaryBg: '#EFF3E6',
-                            text: '#10343E',
-                            muted: '#5A7178',
-                            inputBorder: '#D4D7D2',
-                        }
-                    },
-                    boxShadow: {
-                        'card': '0 4px 20px -2px rgba(11, 56, 68, 0.06)',
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIKU - Catat Transaksi</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            sliku: {
+              dark: '#0A434A',
+              darker: '#073339',
+              cream: '#FAF8EF',
+              mintBg: '#E3F3EA',
+              mintSoft: '#DCF1E7',
+              mintBorder: '#B7DFC9',
+              tealActive: '#219A82',
+              tealText: '#0F7A6A',
+              expenseRed: '#9E1936',
+              expenseBadge: '#FCE4E8',
+              incomeBadge: '#D7F2E4',
+              text: '#0E3940',
+              muted: '#577378',
+              border: '#E1EAE5',
             }
+          },
+          boxShadow: {
+            'card': '0 8px 28px -4px rgba(10, 67, 74, 0.06)',
+          }
         }
-    </script>
-    <style>
-        body {
-            background-color: #FAF8EF;
-            color: #10343E;
-        }
-
-        .foliage-accent {
-            background: radial-gradient(circle at 85% 90%, rgba(134, 180, 132, 0.35) 0%, transparent 55%);
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8EF;
+      color: #0E3940;
+    }
+    .hero-mint-glow {
+      background: radial-gradient(circle at 82% 20%, rgba(173, 226, 200, 0.42) 0%, rgba(250, 248, 239, 0) 58%);
+    }
+  </style>
 </head>
+<body class="antialiased min-h-screen flex overflow-x-hidden relative">
 
-<body class="antialiased min-h-screen flex overflow-x-hidden">
-
-    <!-- ==================== SIDEBAR ==================== -->
-    <aside
-        class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
-        <!-- Decorative foliage bottom-left -->
-        <div class="absolute bottom-0 left-0 w-48 h-36 pointer-events-none opacity-30">
-            <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M-20 150C-10 90 35 65 75 150H-20Z" fill="#7CA88A" />
-                <path d="M35 150C55 75 110 80 125 150H35Z" fill="#5D8C73" />
-                <path d="M90 150C115 105 155 110 170 150H90Z" fill="#46725E" />
-            </svg>
-        </div>
-
-        <div class="p-6 z-10">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3 mb-10 px-2">
-                <div class="w-9 h-9 rounded-lg border-2 border-white/90 flex items-center justify-center relative">
-                    <span class="font-extrabold text-xl tracking-tighter">S</span>
-                </div>
-                <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
-            </div>
-
-            <!-- Navigation Links -->
-            <nav class="space-y-2">
-                <!-- Beranda -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                    <span>Beranda</span>
-                </a>
-
-                <!-- Active: Daily Closing -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-sliku-active text-white font-semibold text-sm transition">
-                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
-                    <span>Daily Closing</span>
-                </a>
-
-                <!-- Profil Usaha -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="store" class="w-5 h-5"></i>
-                    <span>Profil Usaha</span>
-                </a>
-
-                <!-- Riwayat -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="history" class="w-5 h-5"></i>
-                    <span>Riwayat</span>
-                </a>
-
-                <!-- Credit Scoring -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    <span>Credit Scoring</span>
-                </a>
-            </nav>
-        </div>
-
-        <!-- Bottom Profile & Logout -->
-        <div class="p-6 z-10">
-            <div class="border-t border-white/15 pt-5 mb-4">
-                <button class="w-full flex items-center justify-between text-left group">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-sliku-dark shrink-0">
-                            <i data-lucide="user" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-white leading-tight">Warung Maju</p>
-                            <p class="text-xs text-white/60 mt-0.5">UMKM</p>
-                        </div>
-                    </div>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/70 group-hover:text-white transition"></i>
-                </button>
-            </div>
-
-            <a href="#"
-                class="flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-                <span>Keluar</span>
-            </a>
-        </div>
-    </aside>
-
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <div class="flex-1 flex flex-col min-w-0 relative">
-
-        <!-- Top Header -->
-        <header class="h-20 bg-sliku-cream border-b border-[#EAE6D7] px-8 flex items-center justify-between shrink-0">
-            <h1 class="text-2xl font-extrabold text-sliku-dark tracking-tight">Daily Closing</h1>
-
-            <div class="flex items-center gap-5">
-                <!-- Notification Bell with Red Dot -->
-                <button class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
-                    <i data-lucide="bell" class="w-5 h-5"></i>
-                    <span
-                        class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-sliku-cream"></span>
-                </button>
-
-                <div class="h-6 w-px bg-[#DCD7C6]"></div>
-
-                <!-- Store Selector -->
-                <button
-                    class="flex items-center gap-2 text-sm font-semibold text-sliku-dark hover:opacity-80 transition">
-                    <span>Warung Maju</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Hero Banner -->
-        <section class="relative bg-sliku-banner px-8 pt-6 pb-14 overflow-hidden">
-            <div class="absolute inset-0 foliage-accent pointer-events-none"></div>
-
-            <div class="max-w-5xl mx-auto relative">
-                <!-- Breadcrumb -->
-                <nav class="flex items-center gap-2 text-xs font-medium text-sliku-muted mb-4">
-                    <a href="#" class="inline-flex items-center gap-1.5 hover:text-sliku-dark transition">
-                        <i data-lucide="home" class="w-3.5 h-3.5"></i>
-                        <span>Beranda</span>
-                    </a>
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                    <span class="font-semibold text-sliku-dark">Daily Closing</span>
-                </nav>
-
-                <!-- Page Title & Subtitle -->
-                <h2 class="text-3xl md:text-[34px] font-extrabold text-sliku-dark tracking-tight">
-                    Catat Keuangan Harianmu
-                </h2>
-                <p class="text-sliku-muted text-sm md:text-base mt-1.5 font-medium">
-                    Masukkan 4 angka utama untuk menutup catatan keuangan hari ini.
-                </p>
-
-                <!-- Time Estimate Pill -->
-                <div
-                    class="inline-flex items-center gap-2 bg-[#E9EEDB] text-sliku-dark text-xs font-bold px-3.5 py-1.5 rounded-full mt-4">
-                    <i data-lucide="clock" class="w-4 h-4 text-sliku-dark"></i>
-                    <span>Estimasi waktu &lt; 1 menit</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main Form Card -->
-        <main class="px-8 -mt-6 pb-12 z-20 flex-1 flex flex-col justify-between">
-            <form id="dailyClosingForm" class="max-w-5xl mx-auto w-full space-y-6" onsubmit="handleSaveRecap(event)">
-
-                <!-- White Container Card -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-[#F0EDE1]">
-
-                    <!-- Card Header -->
-                    <div class="flex items-center gap-3.5 mb-7">
-                        <div
-                            class="w-10 h-10 rounded-full bg-sliku-sageLight flex items-center justify-center text-sliku-dark">
-                            <i data-lucide="calculator" class="w-5 h-5"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-sliku-dark">4 Angka Utama</h3>
-                    </div>
-
-                    <!-- 2x2 Input Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 mb-7">
-
-                        <!-- 1. Kas Awal -->
-                        <div>
-                            <div class="flex items-start gap-3 mb-2.5">
-                                <i data-lucide="coins" class="w-6 h-6 text-sliku-dark shrink-0 mt-0.5"></i>
-                                <div>
-                                    <label for="kasAwal" class="block text-sm font-bold text-sliku-dark leading-tight">
-                                        Kas Awal
-                                    </label>
-                                    <p class="text-xs text-sliku-muted mt-0.5">Saldo kas sebelum mulai berjualan</p>
-                                </div>
-                            </div>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-4 text-sm font-bold text-sliku-dark select-none">Rp</span>
-                                <input type="text" inputmode="numeric" id="kasAwal" placeholder="0"
-                                    oninput="formatAndCalculate(this)"
-                                    class="w-full rounded-xl border border-sliku-inputBorder pl-12 pr-4 py-3 text-sm font-semibold text-sliku-dark placeholder:text-gray-400 focus:outline-none focus:border-sliku-dark focus:ring-2 focus:ring-sliku-dark/10 transition" />
-                            </div>
-                        </div>
-
-                        <!-- 2. Pemasukan -->
-                        <div>
-                            <div class="flex items-start gap-3 mb-2.5">
-                                <i data-lucide="shopping-cart" class="w-6 h-6 text-sliku-dark shrink-0 mt-0.5"></i>
-                                <div>
-                                    <label for="pemasukan"
-                                        class="block text-sm font-bold text-sliku-dark leading-tight">
-                                        Pemasukan
-                                    </label>
-                                    <p class="text-xs text-sliku-muted mt-0.5">Total penjualan tunai dan QRIS hari ini
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-4 text-sm font-bold text-sliku-dark select-none">Rp</span>
-                                <input type="text" inputmode="numeric" id="pemasukan" placeholder="0"
-                                    oninput="formatAndCalculate(this)"
-                                    class="w-full rounded-xl border border-sliku-inputBorder pl-12 pr-4 py-3 text-sm font-semibold text-sliku-dark placeholder:text-gray-400 focus:outline-none focus:border-sliku-dark focus:ring-2 focus:ring-sliku-dark/10 transition" />
-                            </div>
-                        </div>
-
-                        <!-- 3. Pengeluaran -->
-                        <div>
-                            <div class="flex items-start gap-3 mb-2.5">
-                                <i data-lucide="receipt" class="w-6 h-6 text-sliku-dark shrink-0 mt-0.5"></i>
-                                <div>
-                                    <label for="pengeluaran"
-                                        class="block text-sm font-bold text-sliku-dark leading-tight">
-                                        Pengeluaran
-                                    </label>
-                                    <p class="text-xs text-sliku-muted mt-0.5">Total uang yang keluar hari ini</p>
-                                </div>
-                            </div>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-4 text-sm font-bold text-sliku-dark select-none">Rp</span>
-                                <input type="text" inputmode="numeric" id="pengeluaran" placeholder="0"
-                                    oninput="formatAndCalculate(this)"
-                                    class="w-full rounded-xl border border-sliku-inputBorder pl-12 pr-4 py-3 text-sm font-semibold text-sliku-dark placeholder:text-gray-400 focus:outline-none focus:border-sliku-dark focus:ring-2 focus:ring-sliku-dark/10 transition" />
-                            </div>
-                        </div>
-
-                        <!-- 4. Kas Akhir Aktual -->
-                        <div>
-                            <div class="flex items-start gap-3 mb-2.5">
-                                <i data-lucide="wallet" class="w-6 h-6 text-sliku-dark shrink-0 mt-0.5"></i>
-                                <div>
-                                    <label for="kasAkhirAktual"
-                                        class="block text-sm font-bold text-sliku-dark leading-tight">
-                                        Kas Akhir Aktual
-                                    </label>
-                                    <p class="text-xs text-sliku-muted mt-0.5">Uang fisik dan saldo rekening saat tutup
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-4 text-sm font-bold text-sliku-dark select-none">Rp</span>
-                                <input type="text" inputmode="numeric" id="kasAkhirAktual" placeholder="0"
-                                    oninput="formatAndCalculate(this)"
-                                    class="w-full rounded-xl border border-sliku-inputBorder pl-12 pr-4 py-3 text-sm font-semibold text-sliku-dark placeholder:text-gray-400 focus:outline-none focus:border-sliku-dark focus:ring-2 focus:ring-sliku-dark/10 transition" />
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Ringkasan Perhitungan Box -->
-                    <div
-                        class="rounded-2xl bg-sliku-summaryBg border border-[#DCE3CE] px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <!-- Left Side -->
-                        <div class="flex items-center gap-3.5">
-                            <div
-                                class="w-10 h-10 rounded-full bg-sliku-sageLight flex items-center justify-center text-sliku-dark shrink-0">
-                                <i data-lucide="calculator" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-bold text-sliku-dark">Ringkasan Perhitungan</h4>
-                                <p class="text-xs text-sliku-muted mt-0.5">Kas Awal + Pemasukan &minus; Pengeluaran</p>
-                            </div>
-                        </div>
-
-                        <!-- Vertical Divider (Desktop) -->
-                        <div class="hidden sm:block h-10 w-px bg-[#CDD6BC]"></div>
-
-                        <!-- Right Side: Perkiraan Kas Akhir -->
-                        <div class="sm:pr-6">
-                            <p class="text-xs font-bold text-sliku-dark">Perkiraan Kas Akhir:</p>
-                            <p id="perkiraanKasAkhir" class="text-sm italic text-sliku-muted mt-0.5">
-                                Akan dihitung setelah data diisi
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Info Note Below Box -->
-                    <div class="flex items-center gap-2 text-xs font-medium text-sliku-dark mt-4">
-                        <i data-lucide="info" class="w-4 h-4 text-sliku-dark shrink-0"></i>
-                        <span>Jika terdapat selisih, kamu dapat menambahkan catatan sebelum menyimpan.</span>
-                    </div>
-
-                </div>
-
-                <!-- Bottom Action Buttons -->
-                <div class="flex items-center justify-end gap-3 pt-1">
-                    <button type="button" onclick="window.history.back()"
-                        class="px-9 py-3 rounded-full border border-sliku-dark/70 bg-transparent hover:bg-black/5 text-sliku-dark text-sm font-bold transition">
-                        Batal
-                    </button>
-
-                    <button type="submit"
-                        class="px-7 py-3 rounded-full bg-sliku-dark hover:bg-sliku-darker text-white text-sm font-bold inline-flex items-center gap-2 transition shadow-sm">
-                        <span>Simpan Rekap</span>
-                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-            </form>
-        </main>
-
-        <!-- Subtle Decorative Bottom Foliage -->
-        <div class="h-8 w-full bg-gradient-to-t from-sliku-sage/20 to-transparent pointer-events-none"></div>
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <aside class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
+    <!-- Decorative Botanical Foliage Bottom-Left -->
+    <div class="absolute bottom-0 left-0 w-52 h-40 pointer-events-none opacity-35">
+      <svg viewBox="0 0 210 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-20 160C-8 92 42 64 85 160H-20Z" fill="#2A8C7A"/>
+        <path d="M38 160C62 78 122 84 140 160H38Z" fill="#1E7368"/>
+        <path d="M105 160C132 112 175 118 192 160H105Z" fill="#165C56"/>
+      </svg>
     </div>
 
-    <!-- Scripts -->
-    <script>
-        lucide.createIcons();
+    <div class="p-6 z-10">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 mb-10 px-2">
+        <svg class="w-10 h-10 text-white" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="16.5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.5"/>
+          <path d="M23.5 7.5C17.5 6.5 12 10 12 15.2C12 20.4 17.5 21.5 21.5 23.2C25.5 24.9 28 27.2 26.5 31.2C25 35.2 18.5 36.2 13.5 33.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M27.5 11.5C22.5 8.5 15.5 10.5 15.5 15.5C15.5 20.5 21 21.5 24.5 23.5C28 25.5 29.5 29.5 26.5 33" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+        </svg>
+        <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
+      </a>
 
-        function parseRupiah(val) {
-            const cleaned = val.replace(/[^0-9]/g, '');
-            return cleaned ? parseInt(cleaned, 10) : 0;
+      <!-- Sidebar Navigation -->
+      <nav class="space-y-2">
+        <a href="#" class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/85 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span>Beranda</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/85 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          <span>Daily Closing</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/85 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+          <i data-lucide="store" class="w-5 h-5"></i>
+          <span>Profil Usaha</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/85 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span>Riwayat</span>
+        </a>
+
+        <a href="#" class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/85 hover:text-white hover:bg-white/10 font-medium text-sm transition">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span>Credit Scoring</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Profile & Logout -->
+    <div class="p-6 z-10">
+      <div class="border-t border-white/15 pt-5 mb-4">
+        <button type="button" class="w-full flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white text-sliku-dark flex items-center justify-center shrink-0">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1">
+                <p class="text-sm font-bold text-white leading-tight">Warung Maju</p>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/80"></i>
+              </div>
+              <p class="text-xs text-white/70 mt-0.5">UMKM</p>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <a href="#" class="flex items-center gap-3 px-2 py-2 text-sm text-white/90 hover:text-white font-medium transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 relative hero-mint-glow">
+
+    <!-- Decorative Bottom Corner Botanical Leaves -->
+    <div class="fixed bottom-0 right-0 w-64 h-36 pointer-events-none opacity-55 z-0">
+      <svg viewBox="0 0 260 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 140C140 82 185 84 202 140H120Z" fill="#B5E2CB"/>
+        <path d="M175 140C202 68 245 72 268 140H175Z" fill="#9BD4B8"/>
+      </svg>
+    </div>
+
+    <!-- Top Header Utility Bar -->
+    <header class="px-6 sm:px-10 pt-5 pb-2 flex items-center justify-end gap-4 z-20">
+      <!-- Notification Bell -->
+      <button type="button" aria-label="Notifikasi" class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-sliku-cream"></span>
+      </button>
+
+      <!-- Store Dropdown Selector -->
+      <button type="button" class="inline-flex items-center gap-2 text-sliku-dark hover:bg-black/5 text-sm font-bold px-3 py-1.5 rounded-full transition">
+        <span>Warung Maju</span>
+        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="px-6 sm:px-10 pb-10 flex-1 z-10">
+      <div class="max-w-6xl mx-auto">
+
+        <!-- HERO TITLE, SUBTITLE, CONTROLS & MASCOT -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5 relative">
+          <div class="space-y-4">
+            <div>
+              <h1 class="text-3xl sm:text-[38px] font-extrabold text-sliku-dark tracking-tight leading-tight">
+                Catat Transaksi
+              </h1>
+              <p class="text-sm sm:text-base text-sliku-text/85 font-medium mt-1">
+                Catat pemasukan dan pengeluaran usaha Anda.
+              </p>
+            </div>
+
+            <!-- Date Picker Pill & Mode Switcher Tabs -->
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Date Pill -->
+              <label class="inline-flex items-center gap-2.5 bg-white hover:bg-[#F6FBF8] border border-[#D4E2DC] text-sliku-dark text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer shadow-2xs transition">
+                <i data-lucide="calendar" class="w-4 h-4 text-sliku-dark"></i>
+                <span id="displayDateText">16 Nov 2026</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-sliku-muted"></i>
+                <input
+                  type="date"
+                  id="transactionDateInput"
+                  value="2026-11-16"
+                  onchange="updateSelectedDate(this.value)"
+                  class="sr-only"
+                />
+              </label>
+
+              <!-- Mode Switcher Pill Container -->
+              <div class="inline-flex items-center bg-white border border-[#D4E2DC] rounded-full p-1 shadow-2xs">
+                <button
+                  type="button"
+                  id="tabManual"
+                  onclick="switchInputMode('manual')"
+                  class="inline-flex items-center gap-2 bg-sliku-dark text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Input Manual</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tabReceipt"
+                  onclick="switchInputMode('receipt')"
+                  class="inline-flex items-center gap-2 text-sliku-dark hover:bg-[#F2F8F5] text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition"
+                >
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                  <span>Unggah Foto Nota</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Squirrel Mascot Holding Checklist Placeholder -->
+          <div class="hidden lg:flex items-end justify-end pr-8 -mb-5 shrink-0">
+            <div class="w-48 h-40 rounded-t-3xl bg-[#9AC798]/25 border-2 border-dashed border-[#86B484]/55 flex flex-col items-center justify-center text-center p-3">
+              <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
+              <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img src="tupai-transaksi.png"&gt;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 2-COLUMN CONTENT GRID ==================== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- LEFT COLUMN (7 Cols): Detail Transaksi Form + Bottom Auto-Journal Banner -->
+          <div class="lg:col-span-7 space-y-3.5">
+
+            <!-- Detail Transaksi White Card -->
+            <div class="bg-white rounded-[26px] p-6 sm:p-7 shadow-card border border-sliku-border">
+              <!-- Card Title -->
+              <div class="flex items-center gap-3 mb-5">
+                <div class="w-9 h-9 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+                  <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                  Detail Transaksi
+                </h2>
+              </div>
+
+              <!-- Optional Receipt Upload Dropzone (Hidden when Input Manual is active) -->
+              <div id="receiptUploadBox" class="hidden mb-5 rounded-2xl border-2 border-dashed border-sliku-mintBorder bg-[#F4FBF7] p-5 text-center">
+                <div class="w-10 h-10 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-sliku-dark">Unggah atau tarik foto struk/nota ke sini</p>
+                <p class="text-[11px] text-sliku-muted mt-0.5 mb-3">Format JPG, PNG, atau PDF (Maks. 5 MB) untuk ekstraksi otomatis</p>
+                <label class="inline-flex items-center gap-2 bg-white hover:bg-sliku-mintBg border border-sliku-dark/60 text-sliku-dark text-xs font-bold px-4 py-2 rounded-full cursor-pointer transition">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>Pilih File Nota</span>
+                  <input type="file" accept="image/*,.pdf" class="sr-only" onchange="handleReceiptChosen(this)" />
+                </label>
+                <p id="receiptFileName" class="text-xs font-semibold text-sliku-tealText mt-2 hidden"></p>
+              </div>
+
+              <!-- Transaction Form -->
+              <form id="transactionForm" onsubmit="handleSaveTransaction(event)" class="space-y-4">
+
+                <!-- 1. Kategori Akun * -->
+                <div>
+                  <label for="accountCategory" class="block text-xs sm:text-sm font-bold text-sliku-dark mb-1.5">
+                    Kategori Akun <span class="text-red-500">*</span>
+                  </label>
+                  <div class="relative flex items-center rounded-xl border border-[#CBD8D2] bg-white focus-within:border-sliku-tealActive focus-within:ring-2 focus-within:ring-sliku-tealActive/15 overflow-hidden transition">
+                    <div class="w-11 h-11 flex items-center justify-center text-sliku-dark border-r border-[#E4ECE8] bg-[#FAFDFB] shrink-0">
+                      <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    </div>
+                    <select
+                      id="accountCategory"
+                      name="kategori"
+                      onchange="updateCategoryInfo()"
+                      class="w-full h-11 pl-3.5 pr-10 bg-transparent text-xs sm:text-sm font-semibold text-sliku-dark appearance-none focus:outline-none cursor-pointer"
+                    >
+                      <option value="Persediaan / Belanja Stok" data-type="expense" selected>Persediaan / Belanja Stok</option>
+                      <option value="Pendapatan Penjualan" data-type="income">Pendapatan Penjualan</option>
+                      <option value="Biaya Operasional" data-type="expense">Biaya Operasional</option>
+                      <option value="Listrik, Air & Internet" data-type="expense">Listrik, Air &amp; Internet</option>
+                      <option value="Gaji & Upah Karyawan" data-type="expense">Gaji &amp; Upah Karyawan</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-sliku-dark absolute right-3.5 pointer-events-none"></i>
+                  </div>
+                </div>
+
+                <!-- 2. Metode Pembayaran * -->
+                <div>
+                  <label class="block text-xs sm:text-sm font-bold text-sliku-dark mb-1.5">
+                    Metode Pembayaran <span class="text-red-500">*</span>
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <!-- Option 1: Tunai -->
+                    <button
+                      type="button"
+                      data-method="Tunai"
+                      onclick="selectPaymentMethod('Tunai')"
+                      class="pay-method-btn h-11 px-3 rounded-xl border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-sliku-dark text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 transition"
+                    >
+                      <i data-lucide="banknote" class="w-4 h-4 text-sliku-tealText shrink-0"></i>
+                      <span>Tunai</span>
+                    </button>
+
+                    <!-- Option 2: Bank / E-Wallet -->
+                    <button
+                      type="button"
+                      data-method="Bank / E-Wallet"
+                      onclick="selectPaymentMethod('Bank / E-Wallet')"
+                      class="pay-method-btn h-11 px-3 rounded-xl border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-sliku-dark text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 transition"
+                    >
+                      <i data-lucide="landmark" class="w-4 h-4 text-sliku-tealText shrink-0"></i>
+                      <span>Bank / E-Wallet</span>
+                    </button>
+
+                    <!-- Option 3: Tempo / Utang (SELECTED BY DEFAULT) -->
+                    <button
+                      type="button"
+                      data-method="Tempo"
+                      onclick="selectPaymentMethod('Tempo')"
+                      class="pay-method-btn h-11 px-3 rounded-xl border-[1.5px] border-sliku-tealActive bg-sliku-mintSoft text-sliku-dark text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-2 transition"
+                    >
+                      <i data-lucide="clock" class="w-4 h-4 text-sliku-tealText shrink-0"></i>
+                      <span>Tempo / Utang</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 3. Nama Item / Keterangan * -->
+                <div>
+                  <label for="itemDescription" class="block text-xs sm:text-sm font-bold text-sliku-dark mb-1.5">
+                    Nama Item / Keterangan <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="itemDescription"
+                    name="keterangan"
+                    required
+                    value="Pembelian bahan baku"
+                    placeholder="Contoh: Pembelian bahan baku atau Penjualan produk"
+                    class="w-full h-11 px-4 rounded-xl border border-[#CBD8D2] bg-white text-xs sm:text-sm font-medium text-sliku-dark placeholder:text-sliku-muted/50 focus:outline-none focus:border-sliku-tealActive focus:ring-2 focus:ring-sliku-tealActive/15 transition"
+                  />
+                </div>
+
+                <!-- 4. Nominal (Rp) * -->
+                <div>
+                  <label for="amountInput" class="block text-xs sm:text-sm font-bold text-sliku-dark mb-1.5">
+                    Nominal (Rp) <span class="text-red-500">*</span>
+                  </label>
+                  <div class="w-full sm:w-64 flex items-center rounded-xl border border-[#CBD8D2] bg-white focus-within:border-sliku-tealActive focus-within:ring-2 focus-within:ring-sliku-tealActive/15 overflow-hidden transition">
+                    <span class="px-3.5 h-11 flex items-center justify-center text-xs sm:text-sm font-bold text-sliku-muted bg-[#F7FAF9] border-r border-[#E4ECE8]">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      id="amountInput"
+                      name="nominal"
+                      required
+                      value="250.000"
+                      oninput="formatRupiahInput(this)"
+                      class="w-full h-11 px-3.5 text-xs sm:text-sm font-bold text-sliku-dark focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <!-- Dynamic Payment Method Notice Banner -->
+                <div id="paymentNoticeBox" class="rounded-2xl bg-sliku-mintSoft px-4 py-3 flex items-start gap-3 text-xs sm:text-[13px] text-sliku-dark">
+                  <i data-lucide="info" class="w-4 h-4 text-sliku-tealText shrink-0 mt-0.5"></i>
+                  <p id="paymentNoticeText" class="leading-relaxed font-medium">
+                    Transaksi tempo akan dicatat sebagai <span class="underline font-bold">Utang Usaha</span>.<br />
+                    Saldo kas tidak langsung berkurang.
+                  </p>
+                </div>
+
+                <!-- Form Footer Buttons -->
+                <div class="pt-1 flex flex-wrap items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onclick="resetTransactionForm()"
+                    class="bg-white hover:bg-gray-50 border border-sliku-dark text-sliku-dark text-xs sm:text-sm font-bold px-10 py-2.5 rounded-full transition"
+                  >
+                    Batal
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="inline-flex items-center gap-2 bg-sliku-dark hover:bg-sliku-darker text-white text-xs sm:text-sm font-bold px-7 py-2.5 rounded-full transition shadow-xs"
+                  >
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Simpan Transaksi</span>
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+            <!-- Bottom Auto-Journal Info Bar -->
+            <div class="rounded-2xl bg-sliku-mintBg border border-sliku-mintBorder px-4 py-3 flex items-center gap-3 text-xs sm:text-[13px] font-semibold text-sliku-dark">
+              <div class="w-5 h-5 rounded-full bg-[#138A63] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+              <span>Jurnal Debit/Kredit dibuat otomatis setelah transaksi disimpan.</span>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN (5 Cols): Ringkasan Hari Ini & Transaksi Terbaru -->
+          <div class="lg:col-span-5 space-y-5">
+
+            <!-- CARD 1: Ringkasan Hari Ini -->
+            <div class="bg-white rounded-[26px] p-6 shadow-card border border-sliku-border">
+              <div class="flex items-center gap-3 mb-5">
+                <div class="w-9 h-9 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+                  <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                  Ringkasan Hari Ini
+                </h2>
+              </div>
+
+              <div class="space-y-4">
+                <!-- Pemasukan -->
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-sliku-incomeBadge text-[#158A58] flex items-center justify-center shrink-0">
+                      <i data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sliku-dark">Pemasukan</span>
+                  </div>
+                  <span id="summaryIncome" class="text-lg sm:text-xl font-extrabold text-sliku-tealText tracking-tight">
+                    Rp 1.250.000
+                  </span>
+                </div>
+
+                <!-- Pengeluaran -->
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-sliku-expenseBadge text-sliku-expenseRed flex items-center justify-center shrink-0">
+                      <i data-lucide="arrow-down" class="w-4 h-4 stroke-[2.5]"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sliku-dark">Pengeluaran</span>
+                  </div>
+                  <span id="summaryExpense" class="text-lg sm:text-xl font-extrabold text-sliku-expenseRed tracking-tight">
+                    Rp 750.000
+                  </span>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-[#E6EEEA]"></div>
+
+                <!-- Total Transaksi -->
+                <div class="flex items-center justify-between gap-3 pt-0.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-sliku-incomeBadge text-[#158A58] flex items-center justify-center shrink-0">
+                      <i data-lucide="list" class="w-4 h-4 stroke-[2.5]"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-sliku-dark">Total Transaksi</span>
+                  </div>
+                  <span id="summaryCount" class="text-base sm:text-lg font-extrabold text-sliku-dark">
+                    2 Transaksi
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CARD 2: Transaksi Terbaru -->
+            <div class="bg-white rounded-[26px] p-6 shadow-card border border-sliku-border">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-sliku-dark tracking-tight">
+                    Transaksi Terbaru
+                  </h2>
+                </div>
+
+                <a href="#" class="inline-flex items-center gap-1 text-xs font-extrabold text-sliku-tealText hover:text-sliku-dark transition">
+                  <span>Lihat Semua</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+
+              <!-- Transaction List -->
+              <div id="recentTransactionsList" class="divide-y divide-[#E9F0EC]">
+
+                <!-- Item 1 -->
+                <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+                      <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-sm font-extrabold text-sliku-dark truncate">
+                        Pembelian bahan baku
+                      </p>
+                      <p class="text-[11px] text-sliku-muted truncate mt-0.5">
+                        Persediaan / Belanja Stok &bull; Tempo
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <p class="text-xs sm:text-sm font-extrabold text-sliku-dark">
+                      Rp 250.000
+                    </p>
+                    <p class="text-[11px] text-sliku-muted mt-0.5">
+                      16 Nov 2026 &bull; 10.24
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+                      <i data-lucide="banknote" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-sm font-extrabold text-sliku-dark truncate">
+                        Penjualan minuman
+                      </p>
+                      <p class="text-[11px] text-sliku-muted truncate mt-0.5">
+                        Pendapatan Penjualan &bull; Tunai
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <p class="text-xs sm:text-sm font-extrabold text-sliku-dark">
+                      Rp 750.000
+                    </p>
+                    <p class="text-[11px] text-sliku-muted mt-0.5">
+                      16 Nov 2026 &bull; 09.50
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotice" class="fixed bottom-6 right-6 z-50 hidden bg-sliku-dark text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-2xl shadow-lg flex items-center gap-2.5">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#6EE7B7] shrink-0"></i>
+    <span id="toastText">Transaksi berhasil disimpan!</span>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    lucide.createIcons();
+
+    let selectedPaymentMethod = 'Tempo';
+    let currentIncome = 1250000;
+    let currentExpense = 750000;
+    let transactionCount = 2;
+
+    function formatIDR(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function formatRupiahInput(input) {
+      const digits = input.value.replace(/\D/g, '');
+      input.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+    }
+
+    function updateSelectedDate(isoDate) {
+      if (!isoDate) return;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const [y, m, d] = isoDate.split('-');
+      document.getElementById('displayDateText').textContent = `${Number(d)} ${months[Number(m) - 1]} ${y}`;
+    }
+
+    function switchInputMode(mode) {
+      const tabManual = document.getElementById('tabManual');
+      const tabReceipt = document.getElementById('tabReceipt');
+      const receiptBox = document.getElementById('receiptUploadBox');
+
+      if (mode === 'manual') {
+        tabManual.className = 'inline-flex items-center gap-2 bg-sliku-dark text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition';
+        tabReceipt.className = 'inline-flex items-center gap-2 text-sliku-dark hover:bg-[#F2F8F5] text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition';
+        receiptBox.classList.add('hidden');
+      } else {
+        tabReceipt.className = 'inline-flex items-center gap-2 bg-sliku-dark text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition';
+        tabManual.className = 'inline-flex items-center gap-2 text-sliku-dark hover:bg-[#F2F8F5] text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition';
+        receiptBox.classList.remove('hidden');
+      }
+    }
+
+    function handleReceiptChosen(input) {
+      const fileLabel = document.getElementById('receiptFileName');
+      if (input.files && input.files[0]) {
+        fileLabel.textContent = `File terpilih: ${input.files[0].name}`;
+        fileLabel.classList.remove('hidden');
+      }
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-method') === method;
+        if (isSelected) {
+          btn.className = 'pay-method-btn h-11 px-3 rounded-xl border-[1.5px] border-sliku-tealActive bg-sliku-mintSoft text-sliku-dark text-xs sm:text-[13px] font-extrabold flex items-center justify-center gap-2 transition';
+        } else {
+          btn.className = 'pay-method-btn h-11 px-3 rounded-xl border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-sliku-dark text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 transition';
         }
+      });
 
-        function formatRibuan(num) {
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        }
+      const noticeText = document.getElementById('paymentNoticeText');
+      if (method === 'Tempo') {
+        noticeText.innerHTML = 'Transaksi tempo akan dicatat sebagai <span class="underline font-bold">Utang Usaha</span>.<br />Saldo kas tidak langsung berkurang.';
+      } else if (method === 'Tunai') {
+        noticeText.innerHTML = 'Transaksi tunai akan langsung menyesuaikan <span class="underline font-bold">Saldo Kas Laci</span>.<br />Pastikan uang fisik sesuai saat Daily Closing.';
+      } else {
+        noticeText.innerHTML = 'Transaksi non-tunai akan dicatat pada <span class="underline font-bold">Rekening Bank / E-Wallet</span>.<br />Simpan bukti transfer atau mutasi QRIS bila tersedia.';
+      }
+    }
 
-        function formatAndCalculate(input) {
-            const raw = input.value.replace(/[^0-9]/g, '');
-            input.value = raw ? formatRibuan(parseInt(raw, 10)) : '';
+    function resetTransactionForm() {
+      document.getElementById('itemDescription').value = '';
+      document.getElementById('amountInput').value = '';
+    }
 
-            const kasAwalEl = document.getElementById('kasAwal').value;
-            const pemasukanEl = document.getElementById('pemasukan').value;
-            const pengeluaranEl = document.getElementById('pengeluaran').value;
-            const outputEl = document.getElementById('perkiraanKasAkhir');
+    function handleSaveTransaction(event) {
+      event.preventDefault();
+      const selectEl = document.getElementById('accountCategory');
+      const category = selectEl.value;
+      const type = selectEl.options[selectEl.selectedIndex].getAttribute('data-type');
+      const description = document.getElementById('itemDescription').value.trim();
+      const rawAmount = document.getElementById('amountInput').value.replace(/\D/g, '');
+      const amount = Number(rawAmount);
+      const dateText = document.getElementById('displayDateText').textContent;
 
-            if (!kasAwalEl && !pemasukanEl && !pengeluaranEl) {
-                outputEl.textContent = 'Akan dihitung setelah data diisi';
-                outputEl.className = 'text-sm italic text-sliku-muted mt-0.5';
-                return;
-            }
+      if (!description || !amount) return;
 
-            const kasAwal = parseRupiah(kasAwalEl);
-            const pemasukan = parseRupiah(pemasukanEl);
-            const pengeluaran = parseRupiah(pengeluaranEl);
-            const estimasi = kasAwal + pemasukan - pengeluaran;
+      // Update Summary
+      if (type === 'income') {
+        currentIncome += amount;
+      } else {
+        currentExpense += amount;
+      }
+      transactionCount += 1;
 
-            const prefix = estimasi < 0 ? '-Rp ' : 'Rp ';
-            outputEl.textContent = prefix + formatRibuan(Math.abs(estimasi));
-            outputEl.className = 'text-base font-extrabold text-sliku-dark mt-0.5';
-        }
+      document.getElementById('summaryIncome').textContent = formatIDR(currentIncome);
+      document.getElementById('summaryExpense').textContent = formatIDR(currentExpense);
+      document.getElementById('summaryCount').textContent = `${transactionCount} Transaksi`;
 
-        function handleSaveRecap(event) {
-            event.preventDefault();
-            alert('Rekap Daily Closing berhasil disimpan!');
-        }
-    </script>
+      // Prepend to Recent Transactions List
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
+      const iconName = type === 'income' ? 'banknote' : 'shopping-cart';
+
+      const itemHtml = `
+        <div class="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-sliku-mintSoft text-sliku-tealText flex items-center justify-center shrink-0">
+              <i data-lucide="${iconName}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-extrabold text-sliku-dark truncate">${description}</p>
+              <p class="text-[11px] text-sliku-muted truncate mt-0.5">${category} &bull; ${selectedPaymentMethod}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs sm:text-sm font-extrabold text-sliku-dark">${formatIDR(amount)}</p>
+            <p class="text-[11px] text-sliku-muted mt-0.5">${dateText} &bull; ${timeStr}</p>
+          </div>
+        </div>
+      `;
+
+      const list = document.getElementById('recentTransactionsList');
+      list.insertAdjacentHTML('afterbegin', itemHtml);
+      lucide.createIcons();
+
+      // Show Toast
+      const toast = document.getElementById('toastNotice');
+      document.getElementById('toastText').textContent = `Transaksi "${description}" (${formatIDR(amount)}) berhasil disimpan!`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+  </script>
 </body>
-
 </html>

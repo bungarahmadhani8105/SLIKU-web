@@ -1,634 +1,756 @@
 'use client';
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { DashboardMenuKey } from '../../us-05a-dashboard/components/Sidebar';
-import { getLocalTodayYmd } from '../../../../shared/utils/dailyClosingStorage';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  Banknote,
+  BarChart2,
+  Calendar,
+  Camera,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  FilePenLine,
+  Info,
+  Landmark,
+  List,
+  Lock,
+  Pencil,
+  Save,
+  ShoppingCart,
+} from 'lucide-react';
+import {
+  ACCOUNT_CATEGORY_OPTIONS,
+  PAYMENT_METHOD_OPTIONS,
+  formatRupiah,
+  getAccountCategoryLabel,
+  getAccountFlowType,
+  getPaymentMethodLabel,
+  isTempoAllowed,
+  type AccountCategory,
+  type PaymentMethod,
+} from '@/lib/accounting/journalMapper';
+import type {
+  DailyClosingFormProps,
+  DailySummaryMetrics,
+  TransactionRecord,
+} from '../types/transaction';
 
-const subscribeNoop = () => () => { };
+const INDONESIAN_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 
-function readEditModeFlag(): boolean {
-    if (typeof window === 'undefined') return false;
-    return window.location.search.includes('mode=edit');
+function formatDisplayDate(isoDate: string): string {
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  const [year, month, day] = parts;
+  const monthIdx = Number(month) - 1;
+  return `${Number(day)} ${INDONESIAN_MONTHS[monthIdx] ?? month} ${year}`;
 }
 
-function readClosingsRaw(): string | null {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem('sliku_daily_closings');
+function formatDisplayTime(isoTimestamp: string): string {
+  const dateObj = new Date(isoTimestamp);
+  if (Number.isNaN(dateObj.getTime())) return '';
+  const hours = String(dateObj.getHours()).padStart(2, '0');
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+  return `${hours}.${minutes}`;
 }
 
-interface DailyClosingFormProps {
-    onNavigateMenu: (menu: DashboardMenuKey, featureTitle?: string) => void;
-    onOpenMobileSidebar: () => void;
+function calculateDailySummary(
+  transactions: TransactionRecord[]
+): DailySummaryMetrics {
+  return transactions.reduce<DailySummaryMetrics>(
+    (acc, item) => {
+      const flowType = getAccountFlowType(item.account_category);
+      if (flowType === 'income') {
+        acc.totalIncome += Number(item.amount);
+      } else if (flowType === 'expense') {
+        acc.totalExpense += Number(item.amount);
+      }
+      acc.totalCount += 1;
+      return acc;
+    },
+    { totalIncome: 0, totalExpense: 0, totalCount: 0 }
+  );
 }
 
-interface DailyClosingRecord {
-    id: string;
-    user_id: string;
-    tanggal_pencatatan: string;
-    kas_awal: number;
-    pemasukan: number;
-    pengeluaran: number;
-    kas_akhir_aktual: number;
-    selisih: number;
-    catatan: string | null;
-    confidence_level?: 'V1' | 'V2' | 'V3' | 'V4';
-    closing_status?: 'DRAFT' | 'CLOSED';
-    created_at: string;
-}
-
-interface CalculationOutcome {
-    perkiraanKasAkhir: number;
-    kasAkhirAktual: number;
-    selisih: number;
-    isBalance: boolean;
-}
-
-function formatRupiahDigits(rawDigits: string): string {
-    if (!rawDigits) return '';
-    const num = Number(rawDigits);
-    if (Number.isNaN(num)) return '';
-    return num.toLocaleString('id-ID');
-}
-
-function formatTodayLabelId(ymd: string): string {
-    const parts = ymd.split('-').map(Number);
-    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return ymd;
-    const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
-    return new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    }).format(localDate);
-}
-
-export function DailyClosingForm({
-    onOpenMobileSidebar,
+export default function DailyClosingForm({
+  initialDate,
+  initialTransactions,
+  initialClosingStatus = 'OPEN',
+  receiptUploadSlot,
 }: DailyClosingFormProps) {
-    const router = useRouter();
+  const [selectedDate, setSelectedDate] = useState<string>(initialDate);
+  const [inputMode, setInputMode] = useState<'manual' | 'receipt'>('manual');
+  const [closingStatus, setClosingStatus] = useState<'OPEN' | 'CLOSED'>(
+    initialClosingStatus
+  );
+  const [transactions, setTransactions] =
+    useState<TransactionRecord[]>(initialTransactions);
 
-    const [storeName, setStoreName] = useState('Warung Maju');
-    const isEditMode = useSyncExternalStore(subscribeNoop, readEditModeFlag, () => false);
-    const rawClosings = useSyncExternalStore(subscribeNoop, readClosingsRaw, () => null);
-    const todayYmd = useSyncExternalStore(subscribeNoop, getLocalTodayYmd, () => '');
+  // Form state
+  const [accountCategory, setAccountCategory] =
+    useState<AccountCategory>('PERSEDIAAN_STOK');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TUNAI');
+  const [itemName, setItemName] = useState<string>('');
+  const [rawAmountDigits, setRawAmountDigits] = useState<string>('');
 
-    const draftToEdit = useMemo<DailyClosingRecord | null>(() => {
-        if (!isEditMode || !rawClosings) return null;
-        try {
-            const parsed: unknown = JSON.parse(rawClosings);
-            if (!Array.isArray(parsed) || parsed.length === 0) return null;
-            const first = parsed[0] as DailyClosingRecord;
-            if (first && first.closing_status !== 'CLOSED') return first;
-            return null;
-        } catch {
-            return null;
-        }
-    }, [isEditMode, rawClosings]);
+  // UI & Validation states
+  const [fieldErrors, setFieldErrors] = useState<{
+    accountCategory?: string;
+    paymentMethod?: string;
+    itemName?: string;
+    amount?: string;
+  }>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isLoadingDate, setIsLoadingDate] = useState<boolean>(false);
 
-    const [kasAwalDraft, setKasAwalDraft] = useState<string | null>(null);
-    const [pemasukanDraft, setPemasukanDraft] = useState<string | null>(null);
-    const [pengeluaranDraft, setPengeluaranDraft] = useState<string | null>(null);
-    const [kasAkhirAktualDraft, setKasAkhirAktualDraft] = useState<string | null>(null);
+  const summary = useMemo(
+    () => calculateDailySummary(transactions),
+    [transactions]
+  );
 
-    const kasAwal = kasAwalDraft !== null ? kasAwalDraft : (draftToEdit ? String(draftToEdit.kas_awal) : '');
-    const pemasukan = pemasukanDraft !== null ? pemasukanDraft : (draftToEdit ? String(draftToEdit.pemasukan) : '');
-    const pengeluaran = pengeluaranDraft !== null ? pengeluaranDraft : (draftToEdit ? String(draftToEdit.pengeluaran) : '');
-    const kasAkhirAktual = kasAkhirAktualDraft !== null ? kasAkhirAktualDraft : (draftToEdit ? String(draftToEdit.kas_akhir_aktual) : '');
+  const formattedAmountInput = useMemo(() => {
+    if (!rawAmountDigits) return '';
+    return Number(rawAmountDigits).toLocaleString('id-ID');
+  }, [rawAmountDigits]);
 
-    const [nonDigitAlert, setNonDigitAlert] = useState('');
-    const [formError, setFormError] = useState('');
-    const [calculation, setCalculation] = useState<CalculationOutcome | null>(null);
-    const [catatanSelisihDraft, setCatatanSelisihDraft] = useState<string | null>(null);
-    const catatanSelisih = catatanSelisihDraft !== null ? catatanSelisihDraft : (draftToEdit?.catatan || '');
-    const [isSaving, setIsSaving] = useState(false);
-    const [successBanner, setSuccessBanner] = useState('');
-    const [showNotifPopover, setShowNotifPopover] = useState(false);
+  const showTempoWarning =
+    paymentMethod === 'TEMPO_UTANG' && isTempoAllowed(accountCategory);
 
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const savedProfile = localStorage.getItem('sliku_business_profile');
-        if (savedProfile) {
-            try {
-                const parsed = JSON.parse(savedProfile);
-                if (parsed?.nama_usaha) setStoreName(parsed.nama_usaha);
-            } catch {
-                // Abaikan jika JSON tidak valid
-            }
-        }
-    }, []);
+  const isClosed = closingStatus === 'CLOSED';
 
-    const handleNumericInput = (
-        rawValue: string,
-        setter: React.Dispatch<React.SetStateAction<string | null>>
-    ) => {
-        const hasNonDigit = /[^\d.]/.test(rawValue);
-        if (hasNonDigit) {
-            setNonDigitAlert('Input hanya menerima format angka.');
-        } else if (nonDigitAlert) {
-            setNonDigitAlert('');
-        }
+  async function handleDateChange(newDate: string) {
+    if (!newDate) return;
+    setSelectedDate(newDate);
+    setIsLoadingDate(true);
+    setServerError(null);
 
-        const digitsOnly = rawValue.replace(/\D/g, '');
-        const normalized = digitsOnly.replace(/^0+(?=\d)/, '');
-        setter(normalized);
+    try {
+      const response = await fetch(
+        `/api/transactions?date=${encodeURIComponent(newDate)}`
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setTransactions(data.transactions ?? []);
+        setClosingStatus(data.closingStatus ?? 'OPEN');
+      }
+    } catch {
+      setServerError('Gagal memuat data transaksi untuk tanggal yang dipilih.');
+    } finally {
+      setIsLoadingDate(false);
+    }
+  }
 
-        if (formError) setFormError('');
-        if (calculation) setCalculation(null);
-    };
+  function handleCategoryChange(nextCategory: AccountCategory) {
+    setAccountCategory(nextCategory);
+    setFieldErrors((prev) => ({ ...prev, accountCategory: undefined }));
 
-    const persistDailyClosing = (outcome: CalculationOutcome, noteText: string) => {
-        setIsSaving(true);
+    // Validasi logis: reset Tempo/Utang jika kategori tidak mengizinkan utang
+    if (paymentMethod === 'TEMPO_UTANG' && !isTempoAllowed(nextCategory)) {
+      setPaymentMethod('TUNAI');
+    }
+  }
 
-        setTimeout(() => {
-            if (typeof window !== 'undefined') {
-                const existingRaw = localStorage.getItem('sliku_daily_closings');
-                let list: DailyClosingRecord[] = [];
-                if (existingRaw) {
-                    try {
-                        const parsed = JSON.parse(existingRaw);
-                        if (Array.isArray(parsed)) list = parsed;
-                    } catch {
-                        list = [];
-                    }
-                }
+  function handleAmountChange(value: string) {
+    const digitsOnly = value.replace(/\D/g, '');
+    setRawAmountDigits(digitsOnly);
+    if (Number(digitsOnly) > 0) {
+      setFieldErrors((prev) => ({ ...prev, amount: undefined }));
+    }
+  }
 
-                const now = new Date();
-                const jakartaTodayYmd = getLocalTodayYmd();
+  function resetForm() {
+    setItemName('');
+    setRawAmountDigits('');
+    setFieldErrors({});
+    setServerError(null);
+  }
 
-                if (draftToEdit) {
-                    const updatedList = list.map((item) =>
-                        item.id === draftToEdit.id
-                            ? {
-                                ...item,
-                                tanggal_pencatatan: jakartaTodayYmd,
-                                kas_awal: Number(kasAwal),
-                                pemasukan: Number(pemasukan),
-                                pengeluaran: Number(pengeluaran),
-                                kas_akhir_aktual: outcome.kasAkhirAktual,
-                                selisih: outcome.selisih,
-                                catatan: noteText.trim() ? noteText.trim() : null,
-                            }
-                            : item
-                    );
-                    localStorage.setItem(
-                        'sliku_daily_closings',
-                        JSON.stringify(updatedList)
-                    );
-                } else {
-                    const newRecord: DailyClosingRecord = {
-                        id: `dc-${Date.now()}`,
-                        user_id: 'umkm-warung-maju',
-                        tanggal_pencatatan: jakartaTodayYmd,
-                        kas_awal: Number(kasAwal),
-                        pemasukan: Number(pemasukan),
-                        pengeluaran: Number(pengeluaran),
-                        kas_akhir_aktual: outcome.kasAkhirAktual,
-                        selisih: outcome.selisih,
-                        catatan: noteText.trim() ? noteText.trim() : null,
-                        confidence_level: 'V1',
-                        closing_status: 'DRAFT',
-                        created_at: now.toISOString(),
-                    };
+  function validateForm(): boolean {
+    const errors: {
+      accountCategory?: string;
+      paymentMethod?: string;
+      itemName?: string;
+      amount?: string;
+    } = {};
 
-                    localStorage.setItem(
-                        'sliku_daily_closings',
-                        JSON.stringify([newRecord, ...list])
-                    );
-                }
-            }
+    if (!accountCategory) {
+      errors.accountCategory = 'Kategori akun wajib dipilih.';
+    }
+    if (!paymentMethod) {
+      errors.paymentMethod = 'Metode pembayaran wajib dipilih.';
+    }
+    if (!itemName.trim()) {
+      errors.itemName = 'Nama item / keterangan wajib diisi.';
+    }
+    const numericAmount = Number(rawAmountDigits);
+    if (!rawAmountDigits || Number.isNaN(numericAmount) || numericAmount <= 0) {
+      errors.amount = 'Nominal harus diisi dan lebih dari Rp0.';
+    }
 
-            setIsSaving(false);
-            setSuccessBanner(
-                outcome.isBalance
-                    ? 'Saldo Balance / Sesuai — Melanjutkan ke konfirmasi rekonsiliasi...'
-                    : 'Rekap Daily Closing disimpan — Melanjutkan ke konfirmasi rekonsiliasi...'
-            );
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  }
 
-            setTimeout(() => {
-                router.push('/daily-closing/konfirmasi-rekonsiliasi');
-            }, 1000);
-        }, 400);
-    };
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setServerError(null);
 
-    const handleCalculateAndSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (isSaving || successBanner) return;
+    if (isClosed) {
+      setServerError(
+        'Tutup buku pada tanggal ini sudah dikunci (CLOSED). Pilih tanggal aktif untuk mencatat transaksi baru.'
+      );
+      return;
+    }
 
-        setFormError('');
-        setNonDigitAlert('');
+    if (!validateForm()) return;
 
-        if (
-            kasAwal === '' ||
-            pemasukan === '' ||
-            pengeluaran === '' ||
-            kasAkhirAktual === ''
-        ) {
-            setFormError('Semua 4 angka utama wajib diisi sebelum menyimpan rekap.');
-            return;
-        }
+    setIsSubmitting(true);
+    const numericAmount = Number(rawAmountDigits);
 
-        const numKasAwal = Number(kasAwal);
-        const numPemasukan = Number(pemasukan);
-        const numPengeluaran = Number(pengeluaran);
-        const numKasAktual = Number(kasAkhirAktual);
+    try {
+      const response = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transactionDate: selectedDate,
+          accountCategory,
+          paymentMethod,
+          itemName: itemName.trim(),
+          amount: numericAmount,
+        }),
+      });
 
-        const perkiraanKasAkhir = numKasAwal + numPemasukan - numPengeluaran;
-        const selisih = numKasAktual - perkiraanKasAkhir;
-        const isBalance = selisih === 0;
+      const result = await response.json();
 
-        const outcome: CalculationOutcome = {
-            perkiraanKasAkhir,
-            kasAkhirAktual: numKasAktual,
-            selisih,
-            isBalance,
-        };
+      if (!response.ok) {
+        setServerError(result.error ?? 'Gagal menyimpan transaksi.');
+        return;
+      }
 
-        setCalculation(outcome);
+      const savedTx: TransactionRecord = {
+        id: result.transaction.id,
+        transaction_date: result.transaction.transaction_date,
+        account_category: result.transaction.account_category,
+        payment_method: result.transaction.payment_method,
+        item_name: result.transaction.item_name,
+        amount: Number(result.transaction.amount),
+        receipt_image_url: result.transaction.receipt_image_url ?? null,
+        created_at: result.transaction.created_at,
+      };
 
-        if (isBalance) {
-            persistDailyClosing(outcome, '');
-        }
-    };
+      setTransactions((prev) => [savedTx, ...prev]);
+      resetForm();
 
-    const nominalFields = [
-        {
-            id: 'kas-awal',
-            label: 'Kas Awal',
-            subtitle: 'Saldo kas sebelum mulai berjualan',
-            value: kasAwal,
-            setter: setKasAwalDraft,
-            icon: '🪙',
-        },
-        {
-            id: 'pemasukan',
-            label: 'Pemasukan',
-            subtitle: 'Total penjualan tunai dan QRIS hari ini',
-            value: pemasukan,
-            setter: setPemasukanDraft,
-            icon: '🛒',
-        },
-        {
-            id: 'pengeluaran',
-            label: 'Pengeluaran',
-            subtitle: 'Total uang yang keluar hari ini',
-            value: pengeluaran,
-            setter: setPengeluaranDraft,
-            icon: '🧾',
-        },
-        {
-            id: 'kas-akhir-aktual',
-            label: 'Kas Akhir Aktual',
-            subtitle: 'Uang fisik dan saldo rekening saat tutup',
-            value: kasAkhirAktual,
-            setter: setKasAkhirAktualDraft,
-            icon: '👛',
-        },
-    ];
+      setToastMessage(
+        `Transaksi "${savedTx.item_name}" (${formatRupiah(savedTx.amount)}) berhasil disimpan.`
+      );
+      setTimeout(() => setToastMessage(null), 3500);
+    } catch {
+      setServerError('Terjadi gangguan jaringan. Silakan coba lagi.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
-    const isDiffStep = calculation !== null && !calculation.isBalance;
-
-    return (
-        <div className="flex-1 flex flex-col min-w-0 bg-[#FAF8EF] text-[#10343E] relative overflow-x-hidden">
-            {/* TOP HEADER */}
-            <header className="h-20 bg-[#FAF8EF] border-b border-[#EAE6D7] px-5 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
-                <div className="flex items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={onOpenMobileSidebar}
-                        aria-label="Buka menu navigasi"
-                        className="lg:hidden p-2 rounded-xl border border-[#DCD7C6] text-[#0B3844] hover:bg-black/5"
-                    >
-                        ☰
-                    </button>
-                    <h1 className="text-2xl font-extrabold text-[#0B3844] tracking-tight">
-                        Daily Closing
-                    </h1>
-                </div>
-
-                <div className="flex items-center gap-5">
-                    <div className="relative">
-                        <button
-                            type="button"
-                            onClick={() => setShowNotifPopover((prev) => !prev)}
-                            aria-label="Notifikasi"
-                            className="relative p-2 text-[#0B3844] hover:bg-black/5 rounded-full transition cursor-pointer"
-                        >
-                            🔔
-                            <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-[#FAF8EF]" />
-                        </button>
-
-                        {showNotifPopover && (
-                            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-lg border border-[#F0EDE1] p-4 z-40 text-xs">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="font-bold text-[#0B3844]">Notifikasi</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowNotifPopover(false)}
-                                        className="text-[#5A7178] hover:text-[#0B3844] cursor-pointer"
-                                    >
-                                        Tutup
-                                    </button>
-                                </div>
-                                <div className="p-2.5 rounded-xl bg-[#FAF8EF] text-[#5A7178]">
-                                    <p className="font-semibold text-[#0B3844]">
-                                        Tutup Buku Harian
-                                    </p>
-                                    <p className="mt-0.5">
-                                        Catat 4 angka utama setiap tutup toko untuk menjaga skor kredit UMKM.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="h-6 w-px bg-[#DCD7C6]" />
-
-                    <div className="flex items-center gap-2 text-sm font-semibold text-[#0B3844]">
-                        <span>{storeName}</span>
-                        <span>▾</span>
-                    </div>
-                </div>
-            </header>
-
-            {/* HERO BANNER */}
-            <section className="relative bg-[#F6F4E1] px-5 sm:px-8 pt-6 pb-16 overflow-hidden">
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(circle at 85% 90%, rgba(134, 180, 132, 0.35) 0%, transparent 55%)',
-                    }}
-                />
-                <div className="max-w-6xl mx-auto relative z-10">
-                    <nav
-                        aria-label="Breadcrumb"
-                        className="flex items-center gap-2 text-xs font-semibold text-[#5A7178] mb-3"
-                    >
-                        <Link
-                            href="/dashboard"
-                            className="hover:text-[#0B3844] transition-colors"
-                        >
-                            Beranda
-                        </Link>
-                        <span>›</span>
-                        <span className="text-[#0B3844]">Daily Closing</span>
-                    </nav>
-
-                    <h2 className="text-3xl md:text-[34px] font-extrabold text-[#0B3844] tracking-tight">
-                        Catat Keuangan Harianmu
-                    </h2>
-                    <p className="text-[#5A7178] text-sm sm:text-base mt-1.5 font-medium">
-                        Masukkan 4 angka utama untuk menutup catatan keuangan hari ini.
-                    </p>
-
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-                        {todayYmd && (
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#DCE3CE] text-[#0B3844] text-xs font-bold">
-                                <span>📅</span>
-                                <span>{formatTodayLabelId(todayYmd)}</span>
-                            </div>
-                        )}
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8EFE0] text-[#285249] text-xs font-bold">
-                            <span>🕒</span>
-                            <span>Estimasi waktu &lt; 1 menit</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* MAIN FORM CARD */}
-            <main className="px-5 sm:px-8 -mt-8 pb-12 z-20 relative">
-                <form
-                    onSubmit={handleCalculateAndSubmit}
-                    className="max-w-6xl mx-auto"
-                    noValidate
-                >
-                    {successBanner && (
-                        <div
-                            role="status"
-                            className="mb-5 rounded-2xl bg-[#E6F4EA] border border-[#2D6A4F]/30 px-5 py-4 flex items-center gap-3 text-sm font-bold text-[#1E5631]"
-                        >
-                            <span className="w-6 h-6 rounded-full bg-[#2D6A4F] text-white flex items-center justify-center text-xs shrink-0">
-                                ✓
-                            </span>
-                            <span>{successBanner}</span>
-                        </div>
-                    )}
-
-                    {(formError || nonDigitAlert) && (
-                        <div
-                            role="alert"
-                            className="mb-5 rounded-2xl bg-[#FDE8E5] border border-[#B93829]/30 px-5 py-3.5 flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#B93829]"
-                        >
-                            <span>⚠️</span>
-                            <span>{formError || nonDigitAlert}</span>
-                        </div>
-                    )}
-
-                    <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(11,56,68,0.06)] border border-[#F0EDE1]">
-                        {/* Header Card */}
-                        <div className="flex items-center gap-3 mb-7">
-                            <div className="w-10 h-10 rounded-xl bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] text-lg shrink-0">
-                                🧮
-                            </div>
-                            <h3 className="text-lg sm:text-xl font-bold text-[#0B3844]">
-                                4 Angka Utama
-                            </h3>
-                        </div>
-
-                        {/* Grid 2x2 Input Nominal */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {nominalFields.map((field) => (
-                                <div key={field.id}>
-                                    <div className="flex items-start gap-3 mb-2.5">
-                                        <span className="text-xl leading-none mt-0.5 select-none">
-                                            {field.icon}
-                                        </span>
-                                        <div>
-                                            <label
-                                                htmlFor={field.id}
-                                                className="block text-sm sm:text-base font-bold text-[#0B3844]"
-                                            >
-                                                {field.label}
-                                            </label>
-                                            <p className="text-xs text-[#5A7178] mt-0.5">
-                                                {field.subtitle}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center rounded-2xl border border-[#DCE0D8] bg-[#FAF9F5] focus-within:bg-white focus-within:border-[#0B3844] focus-within:ring-2 focus-within:ring-[#0B3844]/10 px-4 py-3 transition-all">
-                                        <span className="text-sm font-bold text-[#0B3844] mr-3 select-none">
-                                            Rp
-                                        </span>
-                                        <input
-                                            id={field.id}
-                                            type="text"
-                                            inputMode="numeric"
-                                            value={formatRupiahDigits(field.value)}
-                                            onChange={(e) =>
-                                                handleNumericInput(e.target.value, field.setter)
-                                            }
-                                            placeholder="0"
-                                            className="w-full text-sm sm:text-base font-semibold text-[#10343E] placeholder:text-[#9AA8AC] bg-transparent outline-none"
-                                        />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Box Ringkasan Perhitungan */}
-                        <div className="mt-7 rounded-2xl bg-[#F3F6EA] border border-[#DCE5D2] p-4 sm:p-5">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div className="flex items-center gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-[#D8F1C4] flex items-center justify-center text-[#0B3844] text-lg shrink-0">
-                                        🧮
-                                    </div>
-                                    <div>
-                                        <p className="text-sm sm:text-base font-bold text-[#0B3844]">
-                                            Ringkasan Perhitungan
-                                        </p>
-                                        <p className="text-xs sm:text-sm text-[#49636A] mt-0.5">
-                                            Kas Awal + Pemasukan - Pengeluaran
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="hidden md:block h-10 w-px bg-[#D4DEC9]" />
-
-                                <div className="md:text-right">
-                                    <p className="text-xs sm:text-sm font-bold text-[#0B3844]">
-                                        Perkiraan Kas Akhir:
-                                    </p>
-                                    {calculation ? (
-                                        <p className="text-base sm:text-lg font-extrabold text-[#0B3844] mt-0.5">
-                                            Rp {calculation.perkiraanKasAkhir.toLocaleString('id-ID')}
-                                        </p>
-                                    ) : (
-                                        <p className="text-xs sm:text-sm italic text-[#5A7178] mt-0.5">
-                                            Akan dihitung setelah data diisi
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Status Balance / Sesuai */}
-                            {calculation && calculation.isBalance && (
-                                <div className="mt-4 rounded-xl bg-[#E1F3E6] border border-[#4E9A51]/40 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm font-bold text-[#1E5631]">
-                                    <span>✅</span>
-                                    <span>
-                                        Saldo Balance / Sesuai — Kas Akhir Aktual (Rp{' '}
-                                        {calculation.kasAkhirAktual.toLocaleString('id-ID')}) sama dengan hasil perhitungan.
-                                    </span>
-                                </div>
-                            )}
-
-                            {/* Peringatan Ada Selisih + Catatan Opsional */}
-                            {isDiffStep && calculation && (
-                                <div className="mt-4 rounded-xl bg-[#FFF4E5] border border-[#D97706]/40 p-4 space-y-3">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <p className="text-sm font-extrabold text-[#9A3412]">
-                                            ⚠️ Ada Selisih Rp
-                                            {Math.abs(calculation.selisih).toLocaleString('id-ID')}
-                                        </p>
-                                        <span className="text-xs font-semibold text-[#9A3412]">
-                                            Kas Akhir Aktual: Rp{' '}
-                                            {calculation.kasAkhirAktual.toLocaleString('id-ID')} (
-                                            {calculation.selisih < 0 ? 'Kurang' : 'Lebih'})
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="catatan-selisih"
-                                            className="block text-xs font-bold text-[#0B3844] mb-1.5"
-                                        >
-                                            Catatan Selisih (Opsional)
-                                        </label>
-                                        <textarea
-                                            id="catatan-selisih"
-                                            rows={2}
-                                            value={catatanSelisih}
-                                            onChange={(e) => setCatatanSelisihDraft(e.target.value)}
-                                            placeholder="Contoh: Selisih kembalian tunai atau biaya parkir kurir..."
-                                            className="w-full rounded-xl border border-[#DCE0D8] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#10343E] outline-none focus:border-[#0B3844]"
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Info Catatan Bawah */}
-                        <div className="mt-5 flex items-center gap-2 text-xs sm:text-sm text-[#3E5860]">
-                            <span className="w-4 h-4 rounded-full border border-[#0B3844] text-[#0B3844] inline-flex items-center justify-center text-[10px] font-bold shrink-0">
-                                i
-                            </span>
-                            <span>
-                                Jika terdapat selisih, kamu dapat menambahkan catatan sebelum menyimpan.
-                            </span>
-                        </div>
-
-                        {/* Pintasan ke US-10: Unggah Bukti & Simulasi OCR */}
-                        <div className="mt-5 rounded-2xl bg-[#EFF4E3] border border-[#DCE3CE] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-[#0B3844]">
-                                <span className="text-base shrink-0">🧾</span>
-                                <span>
-                                    Punya foto nota transaksi? Lampirkan melalui simulasi OCR untuk menaikkan Data Confidence menjadi <strong>V2</strong>.
-                                </span>
-                            </div>
-                            <Link
-                                href="/daily-closing/unggah-bukti"
-                                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border border-[#0B3844]/40 bg-white hover:bg-[#FAF8EF] text-[#0B3844] text-xs font-bold transition shrink-0 whitespace-nowrap"
-                            >
-                                <span>Unggah Foto Nota ›</span>
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* BARIS TOMBOL AKSI BAWAH */}
-                    <div className="mt-6 flex items-center justify-end gap-3.5">
-                        {isDiffStep && calculation ? (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() => setCalculation(null)}
-                                    disabled={isSaving}
-                                    className="min-w-[155px] py-3 px-6 rounded-full border border-[#0B3844]/40 bg-[#FAF8EF] hover:bg-[#EFECE0] text-[#0B3844] text-sm font-bold transition cursor-pointer"
-                                >
-                                    Perbaiki Angka
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => persistDailyClosing(calculation, catatanSelisih)}
-                                    disabled={isSaving}
-                                    className="min-w-[195px] py-3 px-7 rounded-full bg-[#0B3844] hover:bg-[#082A33] disabled:opacity-60 text-white text-sm font-bold transition shadow-sm cursor-pointer"
-                                >
-                                    {isSaving ? 'Menyimpan...' : 'Konfirmasi Simpan ›'}
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() => router.push('/dashboard')}
-                                    className="min-w-[130px] py-3 px-7 rounded-full border border-[#0B3844]/40 bg-[#FAF8EF] hover:bg-[#EFECE0] text-[#0B3844] text-sm font-bold transition cursor-pointer"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={isSaving || Boolean(successBanner)}
-                                    className="min-w-[195px] py-3 px-7 rounded-full bg-[#0B3844] hover:bg-[#082A33] disabled:opacity-60 text-white text-sm font-bold transition shadow-sm cursor-pointer"
-                                >
-                                    {isSaving ? 'Menyimpan...' : 'Simpan Rekap ›'}
-                                </button>
-                            </>
-                        )}
-                    </div>
-                </form>
-            </main>
+  return (
+    <div className="w-full max-w-6xl mx-auto">
+      {/* Header Judul & Kontrol Tanggal / Mode Input */}
+      <div className="mb-5 space-y-4">
+        <div>
+          <h1 className="text-2xl sm:text-[34px] font-extrabold text-[#0A434A] tracking-tight leading-tight">
+            Catat Transaksi
+          </h1>
+          <p className="text-sm sm:text-base text-[#0E3940]/85 font-medium mt-1">
+            Catat pemasukan dan pengeluaran usaha Anda.
+          </p>
         </div>
-    );
+
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Date Picker Pill */}
+          <label className="min-h-[44px] inline-flex items-center gap-2.5 bg-white hover:bg-[#F6FBF8] border border-[#D4E2DC] text-[#0A434A] text-xs sm:text-sm font-bold px-4 py-2 rounded-full cursor-pointer transition">
+            <Calendar className="w-4 h-4 text-[#0A434A]" />
+            <span>{formatDisplayDate(selectedDate)}</span>
+            <ChevronDown className="w-4 h-4 text-[#577378]" />
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => handleDateChange(e.target.value)}
+              className="sr-only"
+              aria-label="Pilih tanggal transaksi"
+            />
+          </label>
+
+          {/* Mode Switcher Tabs (Input Manual / Unggah Foto Nota US-10) */}
+          <div className="inline-flex items-center bg-white border border-[#D4E2DC] rounded-full p-1">
+            <button
+              type="button"
+              onClick={() => setInputMode('manual')}
+              className={`min-h-[38px] inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition ${
+                inputMode === 'manual'
+                  ? 'bg-[#0A434A] text-white'
+                  : 'text-[#0A434A] hover:bg-[#F2F8F5]'
+              }`}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Input Manual</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setInputMode('receipt')}
+              className={`min-h-[38px] inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full transition ${
+                inputMode === 'receipt'
+                  ? 'bg-[#0A434A] text-white'
+                  : 'text-[#0A434A] hover:bg-[#F2F8F5]'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Unggah Foto Nota</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Banner Peringatan Jika Tanggal Sudah CLOSED */}
+      {isClosed && (
+        <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 flex items-center gap-3 text-xs sm:text-sm text-amber-900 font-semibold">
+          <Lock className="w-4 h-4 shrink-0 text-amber-700" />
+          <span>
+            Buku kas tanggal {formatDisplayDate(selectedDate)} sudah ditutup (
+            <strong>CLOSED</strong>). Pilih tanggal aktif untuk mencatat
+            transaksi baru.
+          </span>
+        </div>
+      )}
+
+      {/* Grid Utama 2 Kolom */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* KOLOM KIRI (7 Kolom): Form Detail Transaksi + Info Auto-Jurnal */}
+        <div className="lg:col-span-7 space-y-3.5">
+          <div className="bg-white rounded-[26px] p-5 sm:p-7 shadow-[0_8px_28px_-4px_rgba(10,67,74,0.06)] border border-[#E1EAE5]">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
+                <FilePenLine className="w-5 h-5" />
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
+                Detail Transaksi
+              </h2>
+            </div>
+
+            {/* Slot Integrasi Unggah Foto Nota (US-10) */}
+            {inputMode === 'receipt' && (
+              <div className="mb-5">
+                {receiptUploadSlot ?? (
+                  <div className="rounded-2xl border-2 border-dashed border-[#B7DFC9] bg-[#F4FBF7] p-5 text-center">
+                    <p className="text-xs sm:text-sm font-bold text-[#0A434A]">
+                      Mode Unggah Foto Nota (US-10)
+                    </p>
+                    <p className="text-xs text-[#577378] mt-1">
+                      Setelah nota dipindai melalui OCR, item akan muncul untuk
+                      dikonfirmasi dan disimpan ke pencatatan harian.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {serverError && (
+              <div className="mb-4 rounded-xl bg-[#FCE4E8] border border-[#9E1936]/30 px-4 py-3 text-xs sm:text-sm font-semibold text-[#9E1936]">
+                {serverError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* 1. Kategori Akun * */}
+              <div>
+                <label
+                  htmlFor="accountCategory"
+                  className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                >
+                  Kategori Akun <span className="text-red-500">*</span>
+                </label>
+                <div
+                  className={`relative flex items-center rounded-xl border bg-white overflow-hidden transition ${
+                    fieldErrors.accountCategory
+                      ? 'border-red-500'
+                      : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
+                  }`}
+                >
+                  <div className="w-11 h-11 flex items-center justify-center text-[#0A434A] border-r border-[#E4ECE8] bg-[#FAFDFB] shrink-0">
+                    <ShoppingCart className="w-4 h-4" />
+                  </div>
+                  <select
+                    id="accountCategory"
+                    value={accountCategory}
+                    disabled={isClosed || isSubmitting}
+                    onChange={(e) =>
+                      handleCategoryChange(e.target.value as AccountCategory)
+                    }
+                    className="w-full h-11 pl-3.5 pr-10 bg-transparent text-xs sm:text-sm font-semibold text-[#0A434A] appearance-none focus:outline-none cursor-pointer disabled:opacity-60"
+                  >
+                    {ACCOUNT_CATEGORY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#0A434A] absolute right-3.5 pointer-events-none" />
+                </div>
+                {fieldErrors.accountCategory && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">
+                    {fieldErrors.accountCategory}
+                  </p>
+                )}
+              </div>
+
+              {/* 2. Metode Pembayaran * */}
+              <div>
+                <span className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5">
+                  Metode Pembayaran <span className="text-red-500">*</span>
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {PAYMENT_METHOD_OPTIONS.map((method) => {
+                    const isSelected = paymentMethod === method.value;
+                    const isDisabledOption =
+                      isClosed ||
+                      isSubmitting ||
+                      (method.value === 'TEMPO_UTANG' &&
+                        !isTempoAllowed(accountCategory));
+
+                    return (
+                      <button
+                        key={method.value}
+                        type="button"
+                        disabled={isDisabledOption}
+                        onClick={() => {
+                          setPaymentMethod(method.value);
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            paymentMethod: undefined,
+                          }));
+                        }}
+                        title={
+                          method.value === 'TEMPO_UTANG' &&
+                          !isTempoAllowed(accountCategory)
+                            ? 'Tempo / Utang hanya berlaku untuk Persediaan / Belanja Stok atau Beban Operasional Harian'
+                            : undefined
+                        }
+                        className={`min-h-[44px] px-3 rounded-xl text-xs sm:text-[13px] flex items-center justify-center gap-2 transition ${
+                          isSelected
+                            ? 'border-[1.5px] border-[#219A82] bg-[#DCF1E7] text-[#0A434A] font-extrabold'
+                            : 'border border-[#CBD8D2] bg-white hover:bg-[#F7FBF9] text-[#0A434A] font-bold'
+                        } disabled:opacity-45 disabled:cursor-not-allowed`}
+                      >
+                        {method.value === 'TUNAI' && (
+                          <Banknote className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                        )}
+                        {method.value === 'BANK_EWALLET' && (
+                          <Landmark className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                        )}
+                        {method.value === 'TEMPO_UTANG' && (
+                          <Clock className="w-4 h-4 text-[#0F7A6A] shrink-0" />
+                        )}
+                        <span>{method.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {fieldErrors.paymentMethod && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">
+                    {fieldErrors.paymentMethod}
+                  </p>
+                )}
+              </div>
+
+              {/* 3. Nama Item / Keterangan * */}
+              <div>
+                <label
+                  htmlFor="itemName"
+                  className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                >
+                  Nama Item / Keterangan <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="itemName"
+                  type="text"
+                  value={itemName}
+                  disabled={isClosed || isSubmitting}
+                  onChange={(e) => {
+                    setItemName(e.target.value);
+                    if (e.target.value.trim()) {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        itemName: undefined,
+                      }));
+                    }
+                  }}
+                  placeholder="Contoh: Pembelian bahan baku atau Penjualan produk"
+                  className={`w-full h-11 px-4 rounded-xl border bg-white text-xs sm:text-sm font-medium text-[#0A434A] placeholder:text-[#577378]/50 focus:outline-none transition disabled:opacity-60 ${
+                    fieldErrors.itemName
+                      ? 'border-red-500'
+                      : 'border-[#CBD8D2] focus:border-[#219A82] focus:ring-2 focus:ring-[#219A82]/15'
+                  }`}
+                />
+                {fieldErrors.itemName && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">
+                    {fieldErrors.itemName}
+                  </p>
+                )}
+              </div>
+
+              {/* 4. Nominal (Rp) * */}
+              <div>
+                <label
+                  htmlFor="amountInput"
+                  className="block text-xs sm:text-sm font-bold text-[#0A434A] mb-1.5"
+                >
+                  Nominal (Rp) <span className="text-red-500">*</span>
+                </label>
+                <div
+                  className={`w-full sm:w-64 flex items-center rounded-xl border bg-white overflow-hidden transition ${
+                    fieldErrors.amount
+                      ? 'border-red-500'
+                      : 'border-[#CBD8D2] focus-within:border-[#219A82] focus-within:ring-2 focus-within:ring-[#219A82]/15'
+                  }`}
+                >
+                  <span className="px-3.5 h-11 flex items-center justify-center text-xs sm:text-sm font-bold text-[#577378] bg-[#F7FAF9] border-r border-[#E4ECE8]">
+                    Rp
+                  </span>
+                  <input
+                    id="amountInput"
+                    type="text"
+                    inputMode="numeric"
+                    value={formattedAmountInput}
+                    disabled={isClosed || isSubmitting}
+                    onChange={(e) => handleAmountChange(e.target.value)}
+                    placeholder="0"
+                    className="w-full h-11 px-3.5 text-xs sm:text-sm font-bold text-[#0A434A] focus:outline-none disabled:opacity-60"
+                  />
+                </div>
+                {fieldErrors.amount && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">
+                    {fieldErrors.amount}
+                  </p>
+                )}
+              </div>
+
+              {/* Informasi Kontekstual */}
+              {showTempoWarning && (
+                <div className="rounded-2xl bg-[#DCF1E7] px-4 py-3 flex items-start gap-3 text-xs sm:text-[13px] text-[#0A434A]">
+                  <Info className="w-4 h-4 text-[#0F7A6A] shrink-0 mt-0.5" />
+                  <p className="leading-relaxed font-medium">
+                    Transaksi tempo akan dicatat sebagai{' '}
+                    <span className="underline font-bold">Utang Usaha</span>.
+                    Saldo kas tidak langsung berkurang.
+                  </p>
+                </div>
+              )}
+
+              {/* Tombol Aksi */}
+              <div className="pt-1 flex flex-wrap items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={resetForm}
+                  className="min-h-[44px] bg-white hover:bg-gray-50 border border-[#0A434A] text-[#0A434A] text-xs sm:text-sm font-bold px-8 sm:px-10 py-2.5 rounded-full transition disabled:opacity-50"
+                >
+                  Batal
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isClosed || isSubmitting}
+                  className="min-h-[44px] inline-flex items-center gap-2 bg-[#0A434A] hover:bg-[#073339] text-white text-xs sm:text-sm font-bold px-7 py-2.5 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>
+                    {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Info Bar Jurnal Otomatis */}
+          <div className="rounded-2xl bg-[#E3F3EA] border border-[#B7DFC9] px-4 py-3 flex items-center gap-3 text-xs sm:text-[13px] font-semibold text-[#0A434A]">
+            <div className="w-5 h-5 rounded-full bg-[#138A63] text-white flex items-center justify-center shrink-0">
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
+            </div>
+            <span>
+              Jurnal Debit/Kredit dibuat otomatis setelah transaksi disimpan.
+            </span>
+          </div>
+        </div>
+
+        {/* KOLOM KANAN (5 Kolom): Ringkasan Hari Ini & Transaksi Terbaru */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Card 1: Ringkasan Hari Ini */}
+          <div className="bg-white rounded-[26px] p-5 sm:p-6 shadow-[0_8px_28px_-4px_rgba(10,67,74,0.06)] border border-[#E1EAE5]">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
+                <BarChart2 className="w-5 h-5" />
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
+                Ringkasan Hari Ini
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#D7F2E4] text-[#158A58] flex items-center justify-center shrink-0">
+                    <ArrowUp className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
+                    Pemasukan
+                  </span>
+                </div>
+                <span className="text-base sm:text-xl font-extrabold text-[#0F7A6A] tracking-tight">
+                  {isLoadingDate ? '...' : formatRupiah(summary.totalIncome)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#FCE4E8] text-[#9E1936] flex items-center justify-center shrink-0">
+                    <ArrowDown className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
+                    Pengeluaran
+                  </span>
+                </div>
+                <span className="text-base sm:text-xl font-extrabold text-[#9E1936] tracking-tight">
+                  {isLoadingDate ? '...' : formatRupiah(summary.totalExpense)}
+                </span>
+              </div>
+
+              <div className="border-t border-[#E6EEEA]" />
+
+              <div className="flex items-center justify-between gap-3 pt-0.5">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-[#D7F2E4] text-[#158A58] flex items-center justify-center shrink-0">
+                    <List className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-bold text-[#0A434A]">
+                    Total Transaksi
+                  </span>
+                </div>
+                <span className="text-sm sm:text-lg font-extrabold text-[#0A434A]">
+                  {isLoadingDate ? '...' : `${summary.totalCount} Transaksi`}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Transaksi Terbaru */}
+          <div className="bg-white rounded-[26px] p-5 sm:p-6 shadow-[0_8px_28px_-4px_rgba(10,67,74,0.06)] border border-[#E1EAE5]">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h2 className="text-lg sm:text-xl font-extrabold text-[#0A434A] tracking-tight">
+                  Transaksi Terbaru
+                </h2>
+              </div>
+
+              <Link
+                href="/riwayat"
+                className="min-h-[44px] inline-flex items-center gap-1 text-xs font-extrabold text-[#0F7A6A] hover:text-[#0A434A] transition"
+              >
+                <span>Lihat Semua</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {transactions.length === 0 ? (
+              <div className="py-8 text-center">
+                <p className="text-xs sm:text-sm font-bold text-[#0A434A]">
+                  Belum ada transaksi pada tanggal ini
+                </p>
+                <p className="text-xs text-[#577378] mt-1">
+                  Mulai catat pemasukan atau pengeluaran usaha Anda di formulir
+                  sebelah kiri.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E9F0EC]">
+                {transactions.slice(0, 5).map((tx) => {
+                  const isIncome =
+                    getAccountFlowType(tx.account_category) === 'income';
+                  return (
+                    <div
+                      key={tx.id}
+                      className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-full bg-[#DCF1E7] text-[#0F7A6A] flex items-center justify-center shrink-0">
+                          {isIncome ? (
+                            <Banknote className="w-4 h-4" />
+                          ) : (
+                            <ShoppingCart className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#0A434A] truncate">
+                            {tx.item_name}
+                          </p>
+                          <p className="text-[11px] text-[#577378] truncate mt-0.5">
+                            {getAccountCategoryLabel(tx.account_category)}{' '}
+                            &bull; {getPaymentMethodLabel(tx.payment_method)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <p className="text-xs sm:text-sm font-extrabold text-[#0A434A]">
+                          {formatRupiah(Number(tx.amount))}
+                        </p>
+                        <p className="text-[11px] text-[#577378] mt-0.5">
+                          {formatDisplayDate(tx.transaction_date)}
+                          {tx.created_at
+                            ? ` • ${formatDisplayTime(tx.created_at)}`
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Toast Sukses */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 bg-[#0A434A] text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-2xl shadow-lg flex items-center gap-2.5"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#6EE7B7] shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+    </div>
+  );
 }
