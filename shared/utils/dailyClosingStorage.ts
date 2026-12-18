@@ -301,7 +301,8 @@ export function readClosedDailyClosings(
     const merchantMatches =
       itemMerchantId === merchantId ||
       itemMerchantId === DEFAULT_MERCHANT_ID ||
-      !item.merchant_id;
+      !item.merchant_id ||
+      !merchantId;
     if (!merchantMatches) continue;
 
     const closingId =
@@ -624,7 +625,7 @@ export function readCashBalanceSummary(
   }
 
   const latest = closedList[0];
-  const isClosedToday = latest.closing_date === todayYmd;
+  const isClosedToday = latest.closing_date === todayYmd || Boolean(latest.locked_at && latest.locked_at.slice(0, 10) === todayYmd);
 
   return {
     currentCashBalance: latest.actual_closing_balance,
