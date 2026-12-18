@@ -1,135 +1,32 @@
-# Spesifikasi Struktur Data & Skema Database: US-18 (Lihat Detail 5 Faktor Skor)
+# Database Schema - NEW US-18: Lihat Detail 5 Faktor Skor (Berbasis Akuntansi UMKM)
 
-Dokumen ini mendefinisikan struktur tabel rincian faktor penilaian (`score_factor_breakdown`), relasinya dengan `business_health_snapshot` (US-15), serta kontrak respons API untuk merender lima *progress bar* pada **US-18**.
+Fitur Detail 5 Faktor Skor membaca agregasi historis dari tabel **`daily_closings`** (`status = 'CLOSED'`, US-11) dan **`transactions`** (US-09) selama 30 hari terakhir untuk menghitung lima indikator kesehatan usaha secara akurat sesuai teori akuntansi.
 
-## 1. Entity Relationship Diagram (ERD)
+## Aksi pada Sistem/Database
 
-```mermaid
-erDiagram
-    MERCHANT ||--o{ BUSINESS_HEALTH_SNAPSHOT : memiliki_evaluasi
-    BUSINESS_HEALTH_SNAPSHOT ||--|{ SCORE_FACTOR_BREAKDOWN : dirinci_menjadi_5_faktor
+### 1. Sumber Data Perhitungan (Read-Only Query)
+Sistem mengambil ringkasan 30 hari terakhir dari `daily_closings` (`WHERE user_id = ... AND status = 'CLOSED'`):
+* **Profitabilitas (Margin Usaha Murni):**
+  * Menggunakan `total_sales` dikurangi (`total_inventory_purchase` + `total_operational_expense`).
+  * Kolom `total_prive` (pengambilan pribadi pemilik) dan `total_capital` (setoran modal) **dikecualikan** dari perhitungan laba/rugi agar kinerja operasional warung tidak bias.
+* **Kesehatan Arus Kas (Kapasitas Bayar & Rasio Utang):**
+  * Menggunakan surplus kas bersih operasional dibandingkan dengan sisa kewajiban utang berjalan (`SUM(total_debt_created) - SUM(total_debt_paid)`).
+* **Stabilitas Omzet, Pertumbuhan Usaha, & Disiplin Pencatatan:**
+  * Dihitung dari konsistensi `total_sales`, tren pertumbuhan periode berjalan vs periode sebelumnya, serta jumlah hari berstatus `CLOSED` + bukti nota (US-10).
 
-    MERCHANT {
-        string merchant_id PK
-        string store_name
-    }
+### 2. Tabel `credit_score_snapshots` (Opsional / Cache Hasil Scoring)
+* `id` (UUID / Primary Key)
+* `user_id` (Foreign Key → `users.id`)
+* `total_score` (Integer 0–1000)
+* `grade` (String — misal `A`, `B`, `C`)
+* `revenue_stability_score` (Integer 0–100)
+* `profitability_score` (Integer 0–100)
+* `recording_discipline_score` (Integer 0–100)
+* `business_growth_score` (Integer 0–100)
+* `cashflow_health_score` (Integer 0–100)
+* `weakest_factor` (String — memicu rekomendasi di US-19)
+* `calculated_at` (Timestamp)
 
-    BUSINESS_HEALTH_SNAPSHOT {
-        string snapshot_id PK
-        string merchant_id FK
-        int health_score "0 - 1000"
-        string grade_code "A / B / C / D / E"
-        string confidence_level "C1 / C2 / C3 / C4"
-        timestamp calculated_at
-    }
-
-    SCORE_FACTOR_BREAKDOWN {
-        string factor_id PK
-        string snapshot_id FK
-        string factor_code "CASH_STRENGTH / REV_STABILITY / DISCIPLINE / EVIDENCE / LIQUIDITY"
-        string factor_name
-        int weight_percentage
-        int raw_score "0 - 100"
-        decimal weighted_contribution
-        string status_category "STRONG / MODERATE / WEAK"
-        text diagnostic_note
-    }
-```
-
-## 2. Spesifikasi Tabel & Field Utama
-
-### A. Tabel `score_factor_breakdown` (Rincian 5 Faktor Penyusun Skor)
-
-Menyimpan hasil kalkulasi per dimensi penilaian setiap kali snapshot *Health Score* diperbarui, sehingga pengguna dapat melihat rinciannya secara instan.
-
-* `factor_id` (VARCHAR(36), Primary Key): Identifier unik rincian faktor.
-* `snapshot_id` (VARCHAR(36), Foreign Key): Referensi ke ID snapshot pada tabel `business_health_snapshot` (US-15).
-* `factor_code` (VARCHAR(25)): Kode standar faktor (`'CASH_STRENGTH'`, `'REV_STABILITY'`, `'DISCIPLINE'`, `'EVIDENCE'`, `'LIQUIDITY'`).
-* `factor_name` (VARCHAR(60)): Nama faktor yang ditampilkan pada UI (contoh: `'Kekuatan Arus Kas'`, `'Stabilitas Pendapatan'`).
-* `weight_percentage` (INTEGER): Bobot kontribusi faktor terhadap total skor (contoh: `30`, `25`, `20`, `15`, `10`; total $= 100\%$).
-* `raw_score` (INTEGER): Nilai capaian faktor dalam skala persentase `0` hingga `100` yang langsung menjadi panjang *progress bar* di antarmuka.
-* `weighted_contribution` (DECIMAL(6,2)): Kontribusi poin terhadap total *Health Score* skala $1000$ ($\text{raw\_score} \times \text{weight\_percentage} \div 10$).
-* `status_category` (VARCHAR(15)): Klasifikasi warna indikator (`'STRONG'` untuk $\ge 75$, `'MODERATE'` untuk $50 - 74$, `'WEAK'` untuk $< 50$).
-* `diagnostic_note` (TEXT): Penjelasan singkat kondisi faktor tersebut berdasarkan riwayat pengguna.
-
-### B. Kueri SQL Pengambilan 5 Faktor Skor (US-18)
-
-```sql
-SELECT 
-    bhs.snapshot_id,
-    bhs.health_score,
-    bhs.grade_code,
-    sfb.factor_code,
-    sfb.factor_name,
-    sfb.weight_percentage,
-    sfb.raw_score,
-    sfb.weighted_contribution,
-    sfb.status_category,
-    sfb.diagnostic_note
-FROM business_health_snapshot bhs
-JOIN score_factor_breakdown sfb 
-    ON bhs.snapshot_id = sfb.snapshot_id
-WHERE bhs.merchant_id = :merchant_id
-ORDER BY bhs.calculated_at DESC, sfb.weight_percentage DESC
-LIMIT 5;
-```
-
-## 3. Contoh Respons Payload API Detail 5 Faktor (JSON)
-
-Ketika pengguna menekan tombol **"Lihat Detail Skor"** (US-18), *backend* mengirimkan payload terstruktur berikut ke *frontend* untuk merender kelima *progress bar*:
-
-```json
-{
-  "merchant_id": "mrc-10045",
-  "snapshot_id": "snp-20261120-09",
-  "overall_health_score": 785,
-  "grade_code": "B",
-  "factors": [
-    {
-      "factor_code": "CASH_STRENGTH",
-      "factor_name": "Kekuatan Arus Kas",
-      "weight_percentage": 30,
-      "raw_score": 88,
-      "weighted_contribution": 264.0,
-      "status_category": "STRONG",
-      "diagnostic_note": "Surplus kas harian rata-rata mencapai 42% dari total pemasukan."
-    },
-    {
-      "factor_code": "REV_STABILITY",
-      "factor_name": "Stabilitas Pendapatan",
-      "weight_percentage": 25,
-      "raw_score": 80,
-      "weighted_contribution": 200.0,
-      "status_category": "STRONG",
-      "diagnostic_note": "Omzet harian stabil dalam 14 hari terakhir tanpa penurunan tajam."
-    },
-    {
-      "factor_code": "DISCIPLINE",
-      "factor_name": "Kedisiplinan Pencatatan",
-      "weight_percentage": 20,
-      "raw_score": 85,
-      "weighted_contribution": 170.0,
-      "status_category": "STRONG",
-      "diagnostic_note": "Rutin melakukan Daily Closing dengan tingkat kecocokan kas 95%."
-    },
-    {
-      "factor_code": "EVIDENCE",
-      "factor_name": "Kelengkapan Bukti Data",
-      "weight_percentage": 15,
-      "raw_score": 46,
-      "weighted_contribution": 69.0,
-      "status_category": "WEAK",
-      "diagnostic_note": "Baru 30% pengeluaran besar yang dilengkapi foto nota OCR (US-10)."
-    },
-    {
-      "factor_code": "LIQUIDITY",
-      "factor_name": "Ketahanan Likuiditas",
-      "weight_percentage": 10,
-      "raw_score": 82,
-      "weighted_contribution": 82.0,
-      "status_category": "STRONG",
-      "diagnostic_note": "Saldo kas tersedia cukup untuk menutup biaya operasional 6 hari ke depan."
-    }
-  ]
-}
-```
+## Catatan untuk Vibe Coder
+* **Pemisahan Prive & Modal:** Pastikan fungsi kalkulasi *Profitabilitas* di backend secara eksplisit mengecualikan `account_category IN ('PRIVE', 'MODAL_PEMILIK')` agar penarikan uang pribadi pemilik tidak terbaca sebagai kerugian usaha.
+* **Recalculate Trigger:** Jalankan pembaruan kalkulasi 5 faktor secara otomatis setiap kali pengguna menyelesaikan *Daily Closing* (`CLOSED` di US-11) atau melunasi utang usaha, sehingga data di US-15, US-18, dan US-19 selalu sinkron.

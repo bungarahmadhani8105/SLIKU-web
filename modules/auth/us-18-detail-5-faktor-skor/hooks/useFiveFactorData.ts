@@ -85,10 +85,14 @@ export function useFiveFactorData(): UseFiveFactorDataReturn {
           };
         });
 
-        const weakestFactors = updatedFactors
-          .filter((f) => f.statusCategory !== 'STRONG')
+        const weakestFactors = [...updatedFactors]
           .sort((a, b) => a.rawScore - b.rawScore)
           .slice(0, 2);
+
+        const weakest = weakestFactors[0];
+        const dynamicTip = weakest
+          ? `Fokus pada ${weakest.factorName} (${weakest.rawScore}%) lalu lanjutkan ke Rencana Perbaikan 30 Hari (US-19).`
+          : prev.dynamicTip;
 
         return {
           ...prev,
@@ -100,6 +104,7 @@ export function useFiveFactorData(): UseFiveFactorDataReturn {
           gradeCode: remote.gradeCode ?? prev.gradeCode,
           factors: updatedFactors,
           weakestFactors,
+          dynamicTip,
         };
       });
     } catch (err) {

@@ -1,463 +1,78 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SLIKU - Detail 5 Faktor Skor</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        sliku: {
-                            dark: '#0B3844',
-                            darker: '#082A33',
-                            active: '#2D5862',
-                            cream: '#FAF8EF',
-                            banner: '#F6F4E1',
-                            sage: '#9AC798',
-                            sageLight: '#D8F1C4',
-                            sageMid: '#86B484',
-                            greenPrimary: '#1E824C',
-                            tealBtn: '#26786D',
-                            tealBtnHover: '#1D5E55',
-                            optimalBg: '#DDF2DC',
-                            optimalText: '#1E7A3E',
-                            cukupBg: '#FFF1CC',
-                            cukupText: '#9A6700',
-                            perhatianBg: '#FDE8E5',
-                            perhatianText: '#B93829',
-                            text: '#10343E',
-                            muted: '#5A7178',
-                            border: '#D8DDD7',
-                        }
-                    },
-                    boxShadow: {
-                        'card': '0 4px 20px -2px rgba(11, 56, 68, 0.06)',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #FAF8EF;
-            color: #10343E;
-        }
-
-        .foliage-accent {
-            background: radial-gradient(circle at 85% 90%, rgba(134, 180, 132, 0.35) 0%, transparent 55%);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIKU - Detail 5 Faktor Skor (NEW US-18)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
+<body class="bg-[#FAF8EF] text-[#10343E] min-h-screen flex">
+  <aside class="w-64 bg-[#0B3844] text-white p-6 flex flex-col justify-between shrink-0">
+    <div>
+      <div class="text-2xl font-extrabold mb-8">SLIKU</div>
+      <nav class="space-y-2 text-sm">
+        <div class="px-4 py-2.5 rounded-full text-white/75">Beranda</div>
+        <div class="px-4 py-2.5 rounded-full text-white/75">Daily Closing</div>
+        <div class="px-4 py-2.5 rounded-full text-white/75">Profil Usaha</div>
+        <div class="px-4 py-2.5 rounded-full text-white/75">Riwayat</div>
+        <div class="px-4 py-2.5 rounded-full bg-[#2D5862] font-semibold">Credit Scoring</div>
+      </nav>
+    </div>
+    <div class="text-xs text-white/70 border-t border-white/15 pt-4">Warung Maju • UMKM</div>
+  </aside>
 
-<body class="antialiased min-h-screen flex overflow-x-hidden">
-
-    <!-- ==================== SIDEBAR ==================== -->
-    <aside
-        class="w-64 bg-sliku-dark text-white flex flex-col justify-between shrink-0 relative overflow-hidden min-h-screen">
-        <!-- Decorative foliage bottom-left -->
-        <div class="absolute bottom-0 left-0 w-48 h-36 pointer-events-none opacity-30">
-            <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M-20 150C-10 90 35 65 75 150H-20Z" fill="#7CA88A" />
-                <path d="M35 150C55 75 110 80 125 150H35Z" fill="#5D8C73" />
-                <path d="M90 150C115 105 155 110 170 150H90Z" fill="#46725E" />
-            </svg>
-        </div>
-
-        <div class="p-6 z-10">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3 mb-10 px-2">
-                <div class="w-9 h-9 rounded-lg border-2 border-white/90 flex items-center justify-center relative">
-                    <span class="font-extrabold text-xl tracking-tighter">S</span>
-                </div>
-                <span class="text-2xl font-extrabold tracking-wide">SLIKU</span>
-            </div>
-
-            <!-- Navigation Links -->
-            <nav class="space-y-2">
-                <!-- Beranda -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                    <span>Beranda</span>
-                </a>
-
-                <!-- Daily Closing -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
-                    <span>Daily Closing</span>
-                </a>
-
-                <!-- Profil Usaha -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="store" class="w-5 h-5"></i>
-                    <span>Profil Usaha</span>
-                </a>
-
-                <!-- Riwayat -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full text-white/80 hover:text-white hover:bg-white/10 font-medium text-sm transition">
-                    <i data-lucide="history" class="w-5 h-5"></i>
-                    <span>Riwayat</span>
-                </a>
-
-                <!-- Active: Credit Scoring -->
-                <a href="#"
-                    class="flex items-center gap-3.5 px-4 py-3 rounded-full bg-sliku-active text-white font-semibold text-sm transition">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    <span>Credit Scoring</span>
-                </a>
-            </nav>
-        </div>
-
-        <!-- Bottom Profile & Logout -->
-        <div class="p-6 z-10">
-            <div class="border-t border-white/15 pt-5 mb-4">
-                <button class="w-full flex items-center justify-between text-left group">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-10 h-10 rounded-full bg-[#E8E6D9] flex items-center justify-center text-sliku-dark shrink-0">
-                            <i data-lucide="user" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-white leading-tight">Warung Maju</p>
-                            <p class="text-xs text-white/60 mt-0.5">UMKM</p>
-                        </div>
-                    </div>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-white/70 group-hover:text-white transition"></i>
-                </button>
-            </div>
-
-            <a href="#"
-                class="flex items-center gap-3 px-2 py-2 text-sm text-white/85 hover:text-white font-medium transition">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-                <span>Keluar</span>
-            </a>
-        </div>
-    </aside>
-
-    <!-- ==================== MAIN CONTENT ==================== -->
-    <div class="flex-1 flex flex-col min-w-0 relative">
-
-        <!-- Top Back Bar & Header Controls -->
-        <header class="h-16 bg-sliku-cream px-8 flex items-center justify-between shrink-0">
-            <a href="#"
-                class="inline-flex items-center gap-2 text-sm font-extrabold text-sliku-dark hover:opacity-80 transition">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Kembali ke Credit Scoring</span>
-            </a>
-
-            <div class="flex items-center gap-5">
-                <!-- Notification Bell with Red Dot -->
-                <button class="relative p-2 text-sliku-dark hover:bg-black/5 rounded-full transition">
-                    <i data-lucide="bell" class="w-5 h-5"></i>
-                    <span
-                        class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-sliku-cream"></span>
-                </button>
-
-                <div class="h-6 w-px bg-[#DCD7C6]"></div>
-
-                <!-- Store Selector -->
-                <button
-                    class="flex items-center gap-2 text-sm font-semibold text-sliku-dark hover:opacity-80 transition">
-                    <span>Warung Maju</span>
-                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Hero Banner -->
-        <section class="relative bg-sliku-banner px-8 pt-2 pb-8 overflow-hidden">
-            <div class="absolute inset-0 foliage-accent pointer-events-none"></div>
-
-            <div class="max-w-6xl mx-auto relative flex flex-col md:flex-row items-start md:items-end justify-between">
-                <div class="z-10 max-w-2xl">
-                    <h1 class="text-3xl md:text-[34px] font-extrabold text-sliku-dark tracking-tight leading-tight">
-                        Detail 5 Faktor Skor
-                    </h1>
-                    <p class="text-sliku-muted text-sm md:text-base mt-1 font-medium">
-                        Lihat rincian penilaian dari 5 faktor utama yang membentuk skor kesehatan usaha Anda.
-                    </p>
-                </div>
-
-                <!-- Mascot Placeholder (Ganti src dengan file PNG transparan tupai SLIKU memegang clipboard) -->
-                <div class="hidden md:flex items-end justify-end relative z-10 -mb-8 pr-8">
-                    <div
-                        class="w-48 h-40 rounded-t-3xl bg-sliku-sage/25 border-2 border-dashed border-sliku-sageMid/50 flex flex-col items-center justify-center text-center p-3">
-                        <span class="text-xs font-semibold text-sliku-dark">Area Maskot Tupai</span>
-                        <span class="text-[11px] text-sliku-muted mt-1">Ganti dengan &lt;img
-                            src="tupai-score.png"&gt;</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main Content -->
-        <main class="px-8 pt-2 pb-10 z-20 flex-1 space-y-4">
-            <div class="max-w-6xl mx-auto space-y-3.5">
-
-                <!-- ==================== FACTOR 1: KEKUATAN ARUS KAS (30% | 90% | OPTIMAL) ==================== -->
-                <div
-                    class="bg-white rounded-2xl px-6 py-4 shadow-card border border-[#ECE8D9] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <!-- Left: Icon + Title + Description (5 Cols) -->
-                    <div class="lg:col-span-5 flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-[#DDF2E5] text-[#23885A] flex items-center justify-center shrink-0">
-                            <i data-lucide="coins" class="w-6 h-6 stroke-[2.2]"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-extrabold text-sliku-dark leading-snug">Kekuatan Arus Kas</h2>
-                            <p class="text-xs text-sliku-muted mt-0.5 leading-relaxed">
-                                Kemampuan menghasilkan arus kas yang stabil.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Middle: Bobot + Score + Progress Bar (5 Cols) -->
-                    <div class="lg:col-span-5 flex items-center gap-4 lg:border-l lg:border-gray-200 lg:pl-5">
-                        <div class="shrink-0 text-left pr-2 border-r border-gray-200">
-                            <span class="block text-[11px] font-semibold text-sliku-muted leading-none">Bobot</span>
-                            <span class="block text-base font-extrabold text-sliku-dark mt-1">30%</span>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-sliku-dark shrink-0 w-12">90%</span>
-
-                        <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
-                            <div class="h-full w-[90%] bg-gradient-to-r from-[#2EA44F] to-[#4EC36B] rounded-full"></div>
-                        </div>
-                    </div>
-
-                    <!-- Right: Status Pill (2 Cols) -->
-                    <div class="lg:col-span-2 flex lg:justify-end">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-sliku-optimalBg text-sliku-optimalText text-xs font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 fill-sliku-optimalText text-white"></i>
-                            <span>Optimal</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- ==================== FACTOR 2: STABILITAS PENDAPATAN (25% | 75% | CUKUP) ==================== -->
-                <div
-                    class="bg-white rounded-2xl px-6 py-4 shadow-card border border-[#ECE8D9] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div class="lg:col-span-5 flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-[#DDF2E5] text-[#23885A] flex items-center justify-center shrink-0">
-                            <i data-lucide="bar-chart-3" class="w-6 h-6 stroke-[2.2]"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-extrabold text-sliku-dark leading-snug">Stabilitas Pendapatan</h2>
-                            <p class="text-xs text-sliku-muted mt-0.5 leading-relaxed">
-                                Konsistensi pendapatan usaha dari waktu ke waktu.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5 flex items-center gap-4 lg:border-l lg:border-gray-200 lg:pl-5">
-                        <div class="shrink-0 text-left pr-2 border-r border-gray-200">
-                            <span class="block text-[11px] font-semibold text-sliku-muted leading-none">Bobot</span>
-                            <span class="block text-base font-extrabold text-sliku-dark mt-1">25%</span>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-sliku-dark shrink-0 w-12">75%</span>
-
-                        <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
-                            <div class="h-full w-[75%] bg-gradient-to-r from-[#EAB308] to-[#FACC15] rounded-full"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-2 flex lg:justify-end">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-sliku-cukupBg text-sliku-cukupText text-xs font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 fill-sliku-cukupText text-white"></i>
-                            <span>Cukup</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- ==================== FACTOR 3: KEDISIPLINAN PENCATATAN (20% | 60% | CUKUP) ==================== -->
-                <div
-                    class="bg-white rounded-2xl px-6 py-4 shadow-card border border-[#ECE8D9] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div class="lg:col-span-5 flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-[#DDF2E5] text-[#23885A] flex items-center justify-center shrink-0">
-                            <i data-lucide="file-check-2" class="w-6 h-6 stroke-[2.2]"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-extrabold text-sliku-dark leading-snug">Kedisiplinan Pencatatan
-                            </h2>
-                            <p class="text-xs text-sliku-muted mt-0.5 leading-relaxed">
-                                Ketepatan dan konsistensi pencatatan transaksi.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5 flex items-center gap-4 lg:border-l lg:border-gray-200 lg:pl-5">
-                        <div class="shrink-0 text-left pr-2 border-r border-gray-200">
-                            <span class="block text-[11px] font-semibold text-sliku-muted leading-none">Bobot</span>
-                            <span class="block text-base font-extrabold text-sliku-dark mt-1">20%</span>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-sliku-dark shrink-0 w-12">60%</span>
-
-                        <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
-                            <div class="h-full w-[60%] bg-gradient-to-r from-[#F97316] to-[#FB923C] rounded-full"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-2 flex lg:justify-end">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-sliku-cukupBg text-sliku-cukupText text-xs font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 fill-sliku-cukupText text-white"></i>
-                            <span>Cukup</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- ==================== FACTOR 4: KELENGKAPAN BUKTI DATA (15% | 80% | OPTIMAL) ==================== -->
-                <div
-                    class="bg-white rounded-2xl px-6 py-4 shadow-card border border-[#ECE8D9] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div class="lg:col-span-5 flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-[#DDF2E5] text-[#23885A] flex items-center justify-center shrink-0">
-                            <i data-lucide="camera" class="w-6 h-6 stroke-[2.2]"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-extrabold text-sliku-dark leading-snug">Kelengkapan Bukti Data
-                            </h2>
-                            <p class="text-xs text-sliku-muted mt-0.5 leading-relaxed">
-                                Ketersediaan bukti transaksi (foto (foto nota, dll)).
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5 flex items-center gap-4 lg:border-l lg:border-gray-200 lg:pl-5">
-                        <div class="shrink-0 text-left pr-2 border-r border-gray-200">
-                            <span class="block text-[11px] font-semibold text-sliku-muted leading-none">Bobot</span>
-                            <span class="block text-base font-extrabold text-sliku-dark mt-1">15%</span>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-sliku-dark shrink-0 w-12">80%</span>
-
-                        <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
-                            <div class="h-full w-[80%] bg-gradient-to-r from-[#2EA44F] to-[#4EC36B] rounded-full"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-2 flex lg:justify-end">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-sliku-optimalBg text-sliku-optimalText text-xs font-extrabold px-3.5 py-1.5 rounded-full shrink-0">
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 fill-sliku-optimalText text-white"></i>
-                            <span>Optimal</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- ==================== FACTOR 5: KETAHANAN LIKUIDITAS (10% | 50% | PERLU PERHATIAN) ==================== -->
-                <div
-                    class="bg-white rounded-2xl px-6 py-4 shadow-card border border-[#ECE8D9] grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div class="lg:col-span-5 flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-2xl bg-[#DDF2E5] text-[#23885A] flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-6 h-6 stroke-[2.2]"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-extrabold text-sliku-dark leading-snug">Ketahanan Likuiditas</h2>
-                            <p class="text-xs text-sliku-muted mt-0.5 leading-relaxed">
-                                Kemampuan memenuhi kewajiban jangka pendek.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-5 flex items-center gap-4 lg:border-l lg:border-gray-200 lg:pl-5">
-                        <div class="shrink-0 text-left pr-2 border-r border-gray-200">
-                            <span class="block text-[11px] font-semibold text-sliku-muted leading-none">Bobot</span>
-                            <span class="block text-base font-extrabold text-sliku-dark mt-1">10%</span>
-                        </div>
-
-                        <span class="text-xl font-extrabold text-sliku-dark shrink-0 w-12">50%</span>
-
-                        <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
-                            <div class="h-full w-[50%] bg-gradient-to-r from-[#EF4444] to-[#F87171] rounded-full"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-2 flex lg:justify-end">
-                        <span
-                            class="inline-flex items-center gap-1.5 bg-sliku-perhatianBg text-sliku-perhatianText text-xs font-extrabold px-3 py-1.5 rounded-full shrink-0">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 fill-sliku-perhatianText text-white"></i>
-                            <span>Perlu Perhatian</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- ==================== BOTTOM ROW: TIPS BANNER & ACTION BUTTONS ==================== -->
-                <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4 pt-2">
-                    <!-- Tips Meningkatkan Skor Banner -->
-                    <div
-                        class="flex-1 rounded-2xl bg-[#E8F4E6] border border-[#C6E2C3] px-5 py-3.5 flex items-center gap-3.5">
-                        <div
-                            class="w-9 h-9 rounded-full bg-[#CCE7C9] text-sliku-greenPrimary flex items-center justify-center shrink-0">
-                            <i data-lucide="lightbulb" class="w-5 h-5"></i>
-                        </div>
-                        <div class="text-xs sm:text-sm text-sliku-dark leading-snug">
-                            <span class="font-extrabold">Tips Meningkatkan Skor</span>
-                            <span class="text-sliku-muted ml-1">
-                                Fokus pada faktor yang masih perlu perhatian, seperti <strong
-                                    class="text-sliku-dark font-bold">Ketahanan Likuiditas</strong>, agar skor usaha
-                                Anda semakin baik.
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-                        <button type="button" onclick="openImprovementPath()"
-                            class="w-full sm:w-auto bg-sliku-tealBtn hover:bg-sliku-tealBtnHover text-white text-sm font-bold px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 transition shadow-sm">
-                            <i data-lucide="wrench" class="w-4 h-4"></i>
-                            <span>Lihat Jalur Perbaikan</span>
-                        </button>
-
-                        <a href="#"
-                            class="w-full sm:w-auto bg-white hover:bg-gray-50 border border-sliku-dark/70 text-sliku-dark text-sm font-bold px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 transition">
-                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                            <span>Kembali ke Credit Scoring</span>
-                        </a>
-                    </div>
-                </div>
-
-            </div>
-        </main>
-
-        <!-- Subtle Decorative Bottom Foliage -->
-        <div class="h-6 w-full bg-gradient-to-t from-sliku-sage/20 to-transparent pointer-events-none"></div>
+  <main class="flex-1 p-8 max-w-6xl mx-auto space-y-5">
+    <div class="flex items-center justify-between bg-[#F6F4E1] rounded-2xl p-6 border border-[#ECE8D9]">
+      <div>
+        <a href="#" class="text-xs font-bold text-[#0B3844]">← Kembali ke Credit Scoring</a>
+        <h1 class="text-3xl font-extrabold text-[#0B3844] mt-2">Detail 5 Faktor Skor</h1>
+        <p class="text-sm text-[#5A7178] mt-1">
+          Berbasis Daily Closing CLOSED (30 hari) — memisahkan Persediaan, Beban Operasional, Utang, dan Prive.
+        </p>
+      </div>
+      <img src="/images/ciku-dashboard.png" alt="Maskot Ciku SLIKU" class="w-24 h-24 object-contain hidden sm:block" />
     </div>
 
-    <!-- Scripts -->
-    <script>
-        lucide.createIcons();
+    <section id="factors-list" class="space-y-3"></section>
 
-        function openImprovementPath() {
-            alert('Membuka Jalur Perbaikan untuk meningkatkan Ketahanan Likuiditas (50%), Kedisiplinan Pencatatan (60%), dan Stabilitas Pendapatan (75%).');
-        }
-    </script>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#E8F4E6] border border-[#C6E2C3] rounded-2xl p-4">
+      <p id="weakest-tip" class="text-sm text-[#0B3844] font-medium"></p>
+      <a href="#" class="bg-[#26786D] hover:bg-[#1D5E55] text-white text-sm font-bold px-5 py-2.5 rounded-full shrink-0 text-center">
+        Lihat Jalur Perbaikan (US-19)
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const factors = [
+      { name: 'Stabilitas Omzet', desc: 'Konsistensi total_sales harian/periodik.', score: 78, tone: 'bg-emerald-500', badge: 'Optimal' },
+      { name: 'Profitabilitas', desc: 'Margin murni: penjualan - (stok + beban operasional), tanpa prive/modal.', score: 72, tone: 'bg-amber-400', badge: 'Cukup' },
+      { name: 'Disiplin Pencatatan', desc: 'Rutinitas CLOSED (US-11) & bukti nota OCR (US-10).', score: 85, tone: 'bg-emerald-500', badge: 'Optimal' },
+      { name: 'Pertumbuhan Usaha', desc: 'Tren pertumbuhan periode berjalan vs periode lalu.', score: 65, tone: 'bg-amber-400', badge: 'Cukup' },
+      { name: 'Kesehatan Arus Kas', desc: 'Surplus kas bersih operasional vs sisa utang berjalan.', score: 48, tone: 'bg-rose-500', badge: 'Perlu Perhatian' },
+    ];
+    const container = document.getElementById('factors-list');
+    factors.forEach((f) => {
+      const row = document.createElement('div');
+      row.className = 'bg-white rounded-2xl p-5 border border-[#ECE8D9] flex flex-col md:flex-row md:items-center justify-between gap-4';
+      row.innerHTML = `
+        <div class="md:w-1/3">
+          <div class="font-extrabold text-[#0B3844]">${f.name}</div>
+          <div class="text-xs text-[#5A7178] mt-0.5">${f.desc}</div>
+        </div>
+        <div class="flex-1 flex items-center gap-3">
+          <span class="font-extrabold text-lg w-12">${f.score}%</span>
+          <div class="flex-1 h-2.5 bg-[#E7ECE8] rounded-full overflow-hidden">
+            <div class="h-full ${f.tone}" style="width:${f.score}%"></div>
+          </div>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#FAF8EF] border border-[#ECE8D9] self-start md:self-center">${f.badge}</span>
+      `;
+      container.appendChild(row);
+    });
+    const weakest = [...factors].sort((a, b) => a.score - b.score)[0];
+    document.getElementById('weakest-tip').textContent =
+      `Faktor terlemah saat ini: ${weakest.name} (${weakest.score}%). Prioritaskan di Rencana Perbaikan 30 Hari.`;
+  </script>
 </body>
-
 </html>
-```[cite: 21]

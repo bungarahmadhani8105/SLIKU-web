@@ -106,6 +106,13 @@ function FactorIcon({ name }: { name: string }) {
           <circle cx="12" cy="13" r="4" />
         </svg>
       );
+    case 'trending-up':
+      return (
+        <svg className={cls} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+          <polyline points="16 7 22 7 22 13" />
+        </svg>
+      );
     case 'shield-check':
     default:
       return (
