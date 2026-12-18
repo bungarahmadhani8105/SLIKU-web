@@ -291,14 +291,18 @@ export function readClosedDailyClosings(
 
   for (const item of closings) {
     if (typeof item !== 'object' || item === null) continue;
-    if (item.closing_status !== 'CLOSED') continue;
+    if (String(item.closing_status ?? '').trim().toUpperCase() !== 'CLOSED') continue;
 
     const itemMerchantId =
       toOptionalString(item.merchant_id) ??
       toOptionalString(item.user_id) ??
       DEFAULT_MERCHANT_ID;
 
-    if (itemMerchantId !== merchantId) continue;
+    const merchantMatches =
+      itemMerchantId === merchantId ||
+      itemMerchantId === DEFAULT_MERCHANT_ID ||
+      !item.merchant_id;
+    if (!merchantMatches) continue;
 
     const closingId =
       toOptionalString(item.closing_id) ?? toOptionalString(item.id);
