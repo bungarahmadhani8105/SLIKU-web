@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import DailyClosingLoading from './DailyClosingLoading';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -53,18 +54,10 @@ async function DailyClosingContent() {
   );
 }
 
-function DailyClosingFallback() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FAF8EF] text-sm font-semibold text-[#0A434A]">
-      Memuat halaman pencatatan transaksi...
-    </div>
-  );
-}
-
 export default function DailyClosingPage() {
   return (
     <main className="min-h-screen bg-[#FAF8EF]">
-      <Suspense fallback={<DailyClosingFallback />}>
+      <Suspense fallback={<DailyClosingLoading />}>
         <DailyClosingContent />
       </Suspense>
     </main>
