@@ -1,785 +1,389 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SLIKU - Konfirmasi Rekonsiliasi Kas</title>
-    <style>
-        :root {
-            --sidebar-bg: #0f4c54;
-            --sidebar-active: #397c76;
-            --page-bg: #f4f7f2;
-            --card-bg: #ffffff;
-            --accent-teal: #115e63;
-            --mint-soft: #e6f4ea;
-            --mint-border: #bfe3cb;
-            --sky-soft: #e8f3f4;
-            --text-main: #123942;
-            --text-muted: #5c757b;
-            --border-light: #dfeae8;
-            --success-green: #2c8a4b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #f3f7f1 0%, #eaf3ef 50%, #f6f8f3 100%);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 225px;
-            min-width: 225px;
-            background: linear-gradient(180deg, #11535b 0%, #0b3c43 100%);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 24px 16px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .sidebar::after {
-            content: "";
-            position: absolute;
-            bottom: -40px;
-            left: -30px;
-            width: 220px;
-            height: 180px;
-            background: radial-gradient(circle at 30% 70%, rgba(154, 206, 150, 0.28), transparent 70%);
-            pointer-events: none;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 0 8px 28px;
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-        }
-
-        .brand svg {
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .nav-item a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 12px;
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background 0.2s ease;
-        }
-
-        .nav-item a:hover {
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .nav-item.active a {
-            background: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .sidebar-footer {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            padding-top: 20px;
-        }
-
-        .user-box {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 6px 8px;
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.18);
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        .user-meta {
-            font-size: 13px;
-            line-height: 1.3;
-        }
-
-        .user-meta strong {
-            display: block;
-            font-weight: 600;
-        }
-
-        .user-meta span {
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .logout-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            color: rgba(255, 255, 255, 0.85);
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        /* Main Content */
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 36px;
-            border-bottom: 1px solid rgba(18, 57, 66, 0.08);
-            background: rgba(255, 255, 255, 0.45);
-            backdrop-filter: blur(6px);
-        }
-
-        .topbar-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--accent-teal);
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--accent-teal);
-        }
-
-        .notif-btn {
-            position: relative;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--accent-teal);
-            display: grid;
-            place-items: center;
-        }
-
-        .notif-dot {
-            position: absolute;
-            top: 0;
-            right: 1px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #e0533c;
-        }
-
-        .content-wrapper {
-            padding: 24px 36px 40px;
-            max-width: 1120px;
-            width: 100%;
-            position: relative;
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-        }
-
-        .breadcrumb a {
-            color: var(--text-muted);
-            text-decoration: none;
-        }
-
-        .breadcrumb strong {
-            color: var(--accent-teal);
-            font-weight: 600;
-        }
-
-        .page-header {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .page-title {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--accent-teal);
-            margin-bottom: 6px;
-        }
-
-        .page-subtitle {
-            font-size: 15px;
-            color: var(--text-muted);
-        }
-
-        .mascot-badge {
-            background: linear-gradient(135deg, #67d3df, #359fb0);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            box-shadow: 0 6px 16px rgba(53, 159, 176, 0.25);
-            white-space: nowrap;
-        }
-
-        /* Main Card */
-        .reconcile-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 28px;
-            box-shadow: 0 10px 30px rgba(18, 57, 66, 0.06);
-            border: 1px solid #e8efed;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .status-header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .check-circle {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: #3aa35c;
-            color: #fff;
-            display: grid;
-            place-items: center;
-            font-size: 20px;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .status-header h2 {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .status-header p {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* Summary Box */
-        .summary-box {
-            background: #f2f8f8;
-            border-radius: 16px;
-            padding: 18px;
-            border: 1px solid #e2efef;
-        }
-
-        .summary-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--accent-teal);
-            margin-bottom: 14px;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-        }
-
-        .metric-card {
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 16px;
-            border: 1px solid #e5eeec;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .metric-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: #e6f4ef;
-            color: var(--accent-teal);
-            display: grid;
-            place-items: center;
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-
-        .metric-text span {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .metric-text strong {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-
-        /* Calculation Row */
-        .calc-bar {
-            background: #f8fbfa;
-            border: 1px solid #e6efed;
-            border-radius: 16px;
-            padding: 18px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .calc-col {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .calc-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: #e8f2f1;
-            color: var(--accent-teal);
-            display: grid;
-            place-items: center;
-            font-size: 18px;
-        }
-
-        .calc-col small {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .calc-col strong {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-
-        .calc-formula {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .selisih-col {
-            text-align: center;
-            border-left: 1px solid #dce8e6;
-            border-right: 1px solid #dce8e6;
-            padding: 0 36px;
-        }
-
-        .selisih-col small {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .selisih-col strong {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--success-green);
-        }
-
-        .match-badge {
-            background: var(--mint-soft);
-            border: 1px solid var(--mint-border);
-            color: var(--success-green);
-            padding: 10px 22px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-        }
-
-        .match-badge small {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            opacity: 0.85;
-        }
-
-        .match-badge strong {
-            font-size: 17px;
-            font-weight: 800;
-        }
-
-        /* Proof Section */
-        .proof-box {
-            border: 1px solid #e4ecea;
-            border-radius: 16px;
-            padding: 16px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .proof-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .receipt-thumb {
-            width: 78px;
-            height: 56px;
-            border-radius: 8px;
-            background: #f5f5f5;
-            border: 1px solid #dcdcdc;
-            padding: 6px;
-            font-size: 8px;
-            line-height: 1.25;
-            color: #333;
-            font-family: monospace;
-            overflow: hidden;
-        }
-
-        .proof-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .proof-file {
-            font-size: 13px;
-            color: var(--accent-teal);
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        .proof-meta {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .v2-pill {
-            background: var(--mint-soft);
-            color: var(--success-green);
-            border: 1px solid var(--mint-border);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .btn-outline {
-            background: #ffffff;
-            border: 1px solid #c6d8d5;
-            color: var(--accent-teal);
-            padding: 10px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-        }
-
-        .btn-outline:hover {
-            background: #f4f9f8;
-        }
-
-        /* Footer Actions */
-        .actions-row {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 12px;
-            padding-top: 6px;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary {
-            background: var(--accent-teal);
-            color: #ffffff;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 6px 16px rgba(17, 94, 99, 0.22);
-        }
-
-        .btn-primary:hover {
-            background: #0c474b;
-        }
-
-        @media (max-width: 960px) {
-            .metrics-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .selisih-col {
-                border: none;
-                padding: 0;
-                text-align: left;
-            }
-        }
-
-        @media (max-width: 720px) {
-            body {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                width: 100%;
-                min-width: 100%;
-                padding: 16px;
-            }
-
-            .metrics-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .content-wrapper,
-            .topbar {
-                padding-left: 18px;
-                padding-right: 18px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLIKU — Konfirmasi Rekonsiliasi Kas (US-11)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-top: #0F4750;
+      --sidebar-bottom: #0B363E;
+      --accent-teal: #0F4C54;
+      --text-main: #0F3E46;
+      --text-body: #355860;
+      --text-muted: #5F7C82;
+      --card-bg: #FFFFFF;
+      --summary-bg: #EEF6F5;
+      --calc-bg: #F6FAF8;
+      --mint-bg: #E1F3E6;
+      --mint-border: #C4E6CE;
+      --green-text: #1F7A3E;
+      --green-icon: #339B56;
+      --orange-bg: #FFF4E6;
+      --orange-border: #F5C98E;
+      --orange-text: #B45309;
+      --minus-color: #9A554A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 88% 12%, rgba(202, 233, 218, 0.55) 0%, rgba(235, 245, 239, 0.15) 36%, transparent 60%),
+        linear-gradient(125deg, #FBFBF6 0%, #F4F8F2 50%, #EAF3EE 100%);
+    }
+
+    /* SIDEBAR UTAMA / LAMA SLIKU (hapus blok ini saat embed ke shell Next.js/React yang sudah punya Sidebar.tsx) */
+    .sidebar {
+      width: 224px;
+      min-width: 224px;
+      background: linear-gradient(180deg, var(--sidebar-top) 0%, var(--sidebar-bottom) 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 22px; font-weight: 800; padding: 0 8px 26px; }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-list a { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 999px; color: rgba(255,255,255,.88); text-decoration: none; font-size: 13.5px; font-weight: 500; }
+    .nav-list a:hover { background: rgba(255,255,255,.1); }
+    .nav-list a.active { background: linear-gradient(90deg, #4E8B7B 0%, #6FA492 100%); font-weight: 600; }
+    .sidebar-footer { border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; font-size: 12.5px; color: rgba(255,255,255,.85); }
+
+    /* MAIN */
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid rgba(15,76,84,.08); }
+    .topbar-title { font-size: 19px; font-weight: 700; color: var(--accent-teal); }
+
+    .content-wrapper { padding: 18px 32px 32px; max-width: 1120px; width: 100%; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-body); margin-bottom: 16px; }
+    .breadcrumb a { color: inherit; text-decoration: none; }
+
+    .hero-status-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .status-left { display: flex; align-items: flex-start; gap: 14px; }
+    .status-circle { width: 44px; height: 44px; border-radius: 50%; background: var(--green-icon); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex-shrink: 0; }
+    .status-circle.warn { background: var(--orange-text); }
+    .status-circle.locked { background: #1D4F8A; }
+    .hero-title { font-size: 30px; font-weight: 800; color: #0F474E; line-height: 1.15; }
+    .hero-subtitle { font-size: 14px; color: var(--text-body); margin-top: 5px; }
+
+    .reconcile-card { background: var(--card-bg); border-radius: 22px; padding: 20px; border: 1px solid #DCE9E7; box-shadow: 0 14px 36px rgba(15,70,78,.07); display: flex; flex-direction: column; gap: 14px; }
+
+    .summary-box { background: var(--summary-bg); border: 1px solid #DFECEA; border-radius: 16px; padding: 14px; }
+    .summary-header { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .metric-card { background: #fff; border: 1px solid #E3ECEB; border-radius: 13px; padding: 11px 12px; }
+    .metric-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-body); }
+    .metric-value { display: block; font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-sub { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .plus { color: #2C8A4B; }
+    .minus { color: var(--minus-color); }
+    .noncash { color: #A66E12; }
+
+    .calc-strip { background: var(--calc-bg); border: 1px solid #E1ECEA; border-radius: 15px; padding: 14px 18px; }
+    .calc-strip.diff-mode { background: #FFFBF3; border-color: var(--orange-border); }
+    .calc-row { display: grid; grid-template-columns: 1fr 1.15fr 0.75fr auto; gap: 16px; align-items: center; }
+    .actual-input-wrap { display: flex; align-items: center; background: #fff; border: 1.5px solid #B6CFCF; border-radius: 10px; height: 38px; overflow: hidden; margin-top: 4px; }
+    .input-prefix { padding: 0 10px; background: #F4F8F7; border-right: 1px solid #E1ECEA; font-size: 13px; font-weight: 600; color: var(--text-muted); height: 100%; display: flex; align-items: center; }
+    .actual-input-wrap input { width: 100%; height: 100%; border: none; outline: none; padding: 0 10px; font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--mint-bg); border: 1px solid var(--mint-border); color: var(--green-text); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .status-pill.diff { background: var(--orange-bg); border-color: var(--orange-border); color: var(--orange-text); }
+
+    .note-box { display: none; background: var(--orange-bg); border: 1px solid var(--orange-border); border-radius: 14px; padding: 14px 16px; }
+    .note-box.show { display: block; }
+    .note-box textarea { width: 100%; min-height: 64px; margin-top: 6px; padding: 10px; border-radius: 10px; border: 1px solid #EBC182; font-size: 13px; }
+
+    .proof-box { background: #fff; border: 1px solid #E1ECEA; border-radius: 15px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .proof-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .receipt-thumb { width: 84px; height: 54px; border-radius: 8px; background: #EAE4D7; border: 1px solid #D3CCBA; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #4A463E; }
+    .v2-pill { background: var(--mint-bg); border: 1px solid var(--mint-border); color: var(--green-text); padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+
+    .actions-row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .btn-outline { background: #fff; border: 1.25px solid #96B2B6; color: var(--text-main); padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: linear-gradient(180deg, #135A63 0%, #0D444C 100%); border: none; color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(11,54,62,.48); z-index: 60; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: #fff; border-radius: 20px; max-width: 480px; width: 100%; padding: 22px 24px; box-shadow: 0 24px 60px rgba(11,54,62,.26); }
+    .modal-summary { background: #F4F9F8; border: 1px solid #DFECEA; border-radius: 12px; padding: 12px; margin: 12px 0 16px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+    .modal-summary-row { display: flex; justify-content: space-between; gap: 10px; }
+
+    @media (max-width: 960px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calc-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+      .metrics-grid, .calc-row { grid-template-columns: 1fr; }
+      .topbar, .content-wrapper { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
 </head>
-
 <body>
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <div>
-            <div class="brand">
-                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M18 6C13.5 6 10 9.5 10 14C10 16.5 11.2 18.8 13 20.3C11.2 21.8 10 24 10 26.5C10 29.5 12.2 31 15 31C16.8 31 18 30 18 28.5C18 30 19.2 31 21 31C23.8 31 26 29.5 26 26.5C26 24 24.8 21.8 23 20.3C24.8 18.8 26 16.5 26 14C26 9.5 22.5 6 18 6Z"
-                        stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
-                    <path d="M18 11V25M14 15L18 11L22 15" stroke="#8CE0D0" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                </svg>
-                <span>SLIKU</span>
-            </div>
-
-            <ul class="nav-list">
-                <li class="nav-item"><a href="#">🏠 Beranda</a></li>
-                <li class="nav-item active"><a href="#">📅 Daily Closing</a></li>
-                <li class="nav-item"><a href="#">🏪 Profil Usaha</a></li>
-                <li class="nav-item"><a href="#">🕒 Riwayat</a></li>
-                <li class="nav-item"><a href="#">📈 Credit Scoring</a></li>
-            </ul>
-        </div>
-
-        <div class="sidebar-footer">
-            <div class="user-box">
-                <div class="avatar">👤</div>
-                <div class="user-meta">
-                    <strong>Warung Maju ⌄</strong>
-                    <span>UMKM</span>
-                </div>
-            </div>
-            <a href="#" class="logout-btn">↪ Keluar</a>
-        </div>
-    </aside>
-
-    <!-- Main Area -->
-    <div class="main">
-        <header class="topbar">
-            <div class="topbar-title">Konfirmasi Rekonsiliasi Kas</div>
-            <div class="topbar-right">
-                <button class="notif-btn" aria-label="Notifikasi">
-                    🔔
-                    <span class="notif-dot"></span>
-                </button>
-                <span>Warung Maju ⌄</span>
-            </div>
-        </header>
-
-        <main class="content-wrapper">
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="#">🏠 Beranda</a>
-                <span>&gt;</span>
-                <a href="#">Daily Closing</a>
-                <span>&gt;</span>
-                <strong>Konfirmasi Rekonsiliasi</strong>
-            </nav>
-
-            <div class="page-header">
-                <div>
-                    <h1 class="page-title">Rekapitulasi Daily Closing</h1>
-                    <p class="page-subtitle">Pastikan data berikut sudah sesuai sebelum disimpan secara final.</p>
-                </div>
-                <div class="mascot-badge">👍 Siap Dikunci</div>
-            </div>
-
-            <section class="reconcile-card">
-                <div class="status-header">
-                    <div class="check-circle">✓</div>
-                    <div>
-                        <h2>Saldo Sesuai (Match)</h2>
-                        <p>Perhitungan sesuai dengan kas aktual. Data siap untuk dikunci.</p>
-                    </div>
-                </div>
-
-                <div class="summary-box">
-                    <div class="summary-label">🧾 Ringkasan Angka</div>
-                    <div class="metrics-grid">
-                        <div class="metric-card">
-                            <div class="metric-icon">👛</div>
-                            <div class="metric-text">
-                                <span>Kas Awal</span>
-                                <strong>Rp 100.000</strong>
-                            </div>
-                        </div>
-
-                        <div class="metric-card">
-                            <div class="metric-icon">📈</div>
-                            <div class="metric-text">
-                                <span>Pemasukan</span>
-                                <strong>Rp 850.000</strong>
-                            </div>
-                        </div>
-
-                        <div class="metric-card">
-                            <div class="metric-icon">📥</div>
-                            <div class="metric-text">
-                                <span>Pengeluaran</span>
-                                <strong>Rp 200.000</strong>
-                            </div>
-                        </div>
-
-                        <div class="metric-card">
-                            <div class="metric-icon">🖼️</div>
-                            <div class="metric-text">
-                                <span>Kas Akhir Aktual</span>
-                                <strong>Rp 750.000</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="calc-bar">
-                    <div class="calc-col">
-                        <div class="calc-icon">⚖️</div>
-                        <div>
-                            <small>Saldo Teoritis</small>
-                            <strong>Rp 750.000</strong>
-                            <div class="calc-formula">(Kas Awal + Pemasukan) – Pengeluaran = 100.000 + 850.000 – 200.000
-                                = 750.000</div>
-                        </div>
-                    </div>
-
-                    <div class="selisih-col">
-                        <small>Selisih Kas</small>
-                        <strong>Rp 0</strong>
-                    </div>
-
-                    <div class="match-badge">
-                        <span>✓</span>
-                        <div>
-                            <small>Status</small>
-                            <strong>Match</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="proof-box">
-                    <div class="proof-left">
-                        <div class="receipt-thumb">
-                            <strong>TOKO MAJU</strong><br />
-                            Beras 10.000<br />
-                            Gula 10.000<br />
-                            Total: Rp20.000<br />
-                            22/11/2026
-                        </div>
-                        <div>
-                            <div class="proof-title">Bukti Nota</div>
-                            <div class="proof-file">nota-belanja.jpg</div>
-                            <div class="proof-meta">2.4 MB • 22/11/2026, 17:24</div>
-                        </div>
-                        <span class="v2-pill">✓ V2 • Dengan Bukti</span>
-                    </div>
-
-                    <button type="button" class="btn-outline"
-                        onclick="alert('Membuka detail bukti nota: nota-belanja.jpg')">
-                        👁 Lihat Detail
-                    </button>
-                </div>
-
-                <div class="actions-row">
-                    <button type="button" class="btn-outline">✎ Ubah Data</button>
-                    <button type="button" class="btn-outline">← Kembali</button>
-                    <button type="button" class="btn-primary"
-                        onclick="alert('Data Daily Closing berhasil dikunci dan disimpan secara final!')">
-                        🔒 Kunci &amp; Simpan Final →
-                    </button>
-                </div>
-            </section>
-        </main>
+  <!-- SIDEBAR UTAMA / LAMA (gunakan nav rute aplikasi SLIKU yang sudah ada) -->
+  <aside class="sidebar" data-sliku-sidebar="main">
+    <div>
+      <a href="/beranda" class="brand">SLIKU</a>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="/beranda" data-nav="beranda">Beranda</a></li>
+          <li><a href="/daily-closing" class="active" data-nav="daily-closing">Daily Closing</a></li>
+          <li><a href="/profil-usaha" data-nav="profil-usaha">Profil Usaha</a></li>
+          <li><a href="/riwayat" data-nav="riwayat">Riwayat</a></li>
+          <li><a href="/credit-scoring" data-nav="credit-scoring">Credit Scoring</a></li>
+        </ul>
+      </nav>
     </div>
+    <div class="sidebar-footer">
+      <div><strong>Warung Maju</strong></div>
+      <div>UMKM • Mode Rekonsiliasi</div>
+    </div>
+  </aside>
 
+  <!-- KONTEN UTAMA US-11 (copas bagian ini jika shell layout sudah punya sidebar) -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">Konfirmasi Rekonsiliasi Kas</div>
+      <div style="font-size:13.5px;font-weight:700;">Warung Maju</div>
+    </header>
+
+    <main class="content-wrapper" id="us11-konfirmasi-root">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/beranda">Beranda</a>
+        <span>&rsaquo;</span>
+        <a href="/daily-closing">Daily Closing</a>
+        <span>&rsaquo;</span>
+        <strong>Konfirmasi Rekonsiliasi</strong>
+      </nav>
+
+      <div class="hero-status-row">
+        <div class="status-left">
+          <div class="status-circle" id="statusCircle">&#10003;</div>
+          <div>
+            <h1 class="hero-title" id="heroTitle">Saldo Sesuai (Match)</h1>
+            <p class="hero-subtitle" id="heroSubtitle">Perhitungan sesuai dengan kas aktual. Data siap untuk ditutup dan dikunci.</p>
+          </div>
+        </div>
+        <!-- Ganti dengan <img src="/maskot-sliku.png" alt="Maskot SLIKU" style="height:88px;object-fit:contain;" /> bila file tersedia -->
+      </div>
+
+      <section class="reconcile-card">
+        <div class="summary-box">
+          <div class="summary-header">Rekap Transaksi per Kelompok Akun</div>
+          <div class="metrics-grid">
+            <div class="metric-card"><span class="metric-label">Kas Awal</span><strong class="metric-value">Rp 100.000</strong><span class="metric-sub">Dari CLOSED kemarin</span></div>
+            <div class="metric-card"><span class="metric-label">Penjualan</span><strong class="metric-value">Rp 850.000</strong><span class="metric-sub plus">+Kas &bull; Tunai/Bank</span></div>
+            <div class="metric-card"><span class="metric-label">Belanja Stok</span><strong class="metric-value">Rp 150.000</strong><span class="metric-sub minus">&minus;Kas &bull; Tunai/Bank</span></div>
+            <div class="metric-card"><span class="metric-label">Beban Operasional</span><strong class="metric-value">Rp 50.000</strong><span class="metric-sub minus">&minus;Kas &bull; Tunai/Bank</span></div>
+            <div class="metric-card"><span class="metric-label">Utang Baru (Tempo)</span><strong class="metric-value">Rp 50.000</strong><span class="metric-sub noncash">Non-Kas &bull; Kewajiban</span></div>
+            <div class="metric-card"><span class="metric-label">Pembayaran Utang</span><strong class="metric-value">Rp 50.000</strong><span class="metric-sub minus">&minus;Kas &bull; Tunai/Bank</span></div>
+            <div class="metric-card"><span class="metric-label">Modal Pemilik</span><strong class="metric-value">Rp 100.000</strong><span class="metric-sub plus">+Kas &bull; Tunai/Bank</span></div>
+            <div class="metric-card"><span class="metric-label">Prive / Tarik Pribadi</span><strong class="metric-value">Rp 50.000</strong><span class="metric-sub minus">&minus;Kas &bull; Tunai/Bank</span></div>
+          </div>
+        </div>
+
+        <div class="calc-strip" id="calcStrip">
+          <div class="calc-row">
+            <div>
+              <span class="metric-label">Perkiraan Kas Akhir</span>
+              <strong style="font-size:20px;font-weight:800;">Rp 750.000</strong>
+            </div>
+            <div>
+              <label for="actualCashInput" style="font-size:12px;font-weight:700;">Kas Akhir Aktual *</label>
+              <div class="actual-input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input type="text" id="actualCashInput" inputmode="numeric" value="750.000" oninput="handleActualInput(this)" />
+              </div>
+            </div>
+            <div>
+              <span class="metric-label">Selisih Kas</span>
+              <strong id="selisihVal" style="font-size:18px;font-weight:800;color:#1F7A3E;">Rp 0</strong>
+            </div>
+            <span class="status-pill" id="statusPill">Status Match</span>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#5F7C82;">
+            (Kas Awal + Masuk) &ndash; Keluar = 100.000 + 950.000 &ndash; 300.000 = 750.000
+          </div>
+        </div>
+
+        <div class="note-box" id="discrepancyNoteBox">
+          <label for="discrepancyNote" style="font-size:13px;font-weight:700;color:#92400E;">Catatan Penjelasan Selisih (opsional)</label>
+          <textarea id="discrepancyNote" placeholder="Contoh: Selisih uang receh kembalian pelanggan sore hari..."></textarea>
+        </div>
+
+        <div class="proof-box">
+          <div class="proof-left">
+            <div class="receipt-thumb">NOTA OCR</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;">Ringkasan Bukti Transaksi Hari Ini</div>
+              <div style="font-size:12.5px;color:#355860;">4 dari 7 transaksi dengan foto nota (V2) &bull; 3 catatan mandiri (V1)</div>
+              <div style="font-size:11px;color:#5F7C82;">4 nota-belanja.jpg &bull; 2.4 MB &bull; 18/12/2026</div>
+            </div>
+            <span class="v2-pill">V2 &bull; Dengan Bukti</span>
+          </div>
+          <button type="button" class="btn-outline" onclick="openModal('detailModal')">Lihat Detail</button>
+        </div>
+
+        <div class="actions-row">
+          <a class="btn-outline" id="btnEdit" href="/daily-closing?mode=edit&amp;step=us-09">Ubah Data</a>
+          <a class="btn-outline" href="/daily-closing">Kembali</a>
+          <button type="button" class="btn-primary" id="btnLock" onclick="openConfirmModal()">
+            <span id="btnLockLabel">Tutup Buku &amp; Kunci Hari Ini &rarr;</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Detail Transaksi (US-09 & US-10 OCR) -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Detail 7 Transaksi Hari Ini (18 Des 2026)</h3>
+      <p style="font-size:12.5px;color:#355860;margin-bottom:12px;">4 transaksi berbukti nota/OCR (V2, US-10) &bull; 3 catatan mandiri (V1, US-09).</p>
+      <div class="modal-summary">
+        <div class="modal-summary-row"><span>Penjualan Tunai (V2 &bull; nota-1.jpg)</span><strong>+Rp 500.000</strong></div>
+        <div class="modal-summary-row"><span>Penjualan QRIS (V1 &bull; Mandiri)</span><strong>+Rp 350.000</strong></div>
+        <div class="modal-summary-row"><span>Belanja Stok (V2 &bull; nota-2.jpg)</span><strong>&minus;Rp 150.000</strong></div>
+        <div class="modal-summary-row"><span>Beban Operasional (V2 &bull; nota-3.jpg)</span><strong>&minus;Rp 50.000</strong></div>
+        <div class="modal-summary-row"><span>Utang Tempo (V2 &bull; nota-4.jpg)</span><strong>Rp 50.000</strong></div>
+        <div class="modal-summary-row"><span>Bayar Utang &amp; Modal/Prive (V1)</span><strong>Net Rp 0</strong></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a class="btn-outline" href="/daily-closing?tab=ocr">Buka Upload OCR (US-10)</a>
+        <button type="button" class="btn-primary" onclick="closeModal('detailModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Kunci -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;">Tutup Buku &amp; Kunci Hari Ini?</h3>
+      <p style="font-size:12.5px;color:#355860;">Status berubah menjadi <strong>CLOSED</strong> dan seluruh 7 transaksi terkunci untuk Riwayat &amp; Credit Scoring.</p>
+      <div class="modal-summary" id="confirmSummary"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-outline" onclick="closeModal('confirmModal')">Periksa Kembali</button>
+        <button type="button" class="btn-primary" onclick="finalizeLock()">Ya, Tutup Buku &amp; Kunci</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sukses -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-box">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:#1F7A3E;">Tutup Buku Berhasil Dikunci</h3>
+      <p style="font-size:12.5px;color:#355860;">Tersimpan sebagai <strong>CLOSED</strong>. Data siap dibaca di Riwayat dan Credit Scoring.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <a class="btn-outline" href="/riwayat">Lihat Riwayat</a>
+        <a class="btn-primary" href="/credit-scoring" onclick="applyLockedState()">Ke Credit Scoring &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXPECTED_CASH = 750000;
+    let currentActualCash = 750000;
+    let isClosed = false;
+
+    const fmtDots = (n) => Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const fmtSigned = (n) => n === 0 ? "Rp 0" : (n < 0 ? "\u2212Rp " : "+Rp ") + fmtDots(n);
+
+    function handleActualInput(el) {
+      const digits = el.value.replace(/\D/g, "");
+      currentActualCash = digits ? parseInt(digits, 10) : 0;
+      el.value = digits ? fmtDots(currentActualCash) : "";
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const diff = currentActualCash - EXPECTED_CASH;
+      const circle = document.getElementById("statusCircle");
+      const title = document.getElementById("heroTitle");
+      const subtitle = document.getElementById("heroSubtitle");
+      const strip = document.getElementById("calcStrip");
+      const selisih = document.getElementById("selisihVal");
+      const pill = document.getElementById("statusPill");
+      const noteBox = document.getElementById("discrepancyNoteBox");
+
+      selisih.textContent = fmtSigned(diff);
+      selisih.style.color = diff === 0 ? "#1F7A3E" : "#B45309";
+
+      if (isClosed) {
+        circle.className = "status-circle locked";
+        circle.innerHTML = "&#128274;";
+        title.textContent = "Buku Harian Dikunci (CLOSED)";
+        subtitle.textContent = "Rekapitulasi dan 7 transaksi tanggal 18 Des 2026 sudah terkunci untuk Credit Scoring.";
+        noteBox.classList.remove("show");
+        return;
+      }
+
+      if (diff === 0) {
+        circle.className = "status-circle";
+        circle.innerHTML = "&#10003;";
+        title.textContent = "Saldo Sesuai (Match)";
+        subtitle.textContent = "Perhitungan sesuai dengan kas aktual. Data siap untuk ditutup dan dikunci.";
+        strip.classList.remove("diff-mode");
+        pill.className = "status-pill";
+        pill.textContent = "Status Match";
+        noteBox.classList.remove("show");
+      } else {
+        circle.className = "status-circle warn";
+        circle.innerHTML = "!";
+        title.textContent = "Terdapat Selisih Kas";
+        subtitle.textContent = "Kas akhir aktual belum sesuai dengan perkiraan sistem. Periksa kembali atau tambahkan catatan.";
+        strip.classList.add("diff-mode");
+        pill.className = "status-pill diff";
+        pill.textContent = "Ada Selisih";
+        noteBox.classList.add("show");
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    function openConfirmModal() {
+      const diff = currentActualCash - EXPECTED_CASH;
+      const note = document.getElementById("discrepancyNote").value.trim();
+      let rows = `
+        <div class="modal-summary-row"><span>Perkiraan Kas Akhir</span><strong>Rp ${fmtDots(EXPECTED_CASH)}</strong></div>
+        <div class="modal-summary-row"><span>Kas Akhir Aktual</span><strong>Rp ${fmtDots(currentActualCash)}</strong></div>
+        <div class="modal-summary-row"><span>Selisih Kas</span><strong>${fmtSigned(diff)}</strong></div>
+      `;
+      if (diff !== 0) rows += `<div class="modal-summary-row"><span>Catatan</span><strong>${note || "(tidak diisi)"}</strong></div>`;
+      document.getElementById("confirmSummary").innerHTML = rows;
+      openModal("confirmModal");
+    }
+
+    function finalizeLock() {
+      closeModal("confirmModal");
+      openModal("successModal");
+    }
+
+    function applyLockedState() {
+      isClosed = true;
+      document.getElementById("actualCashInput").disabled = true;
+      document.getElementById("discrepancyNote").disabled = true;
+      document.getElementById("btnEdit").style.display = "none";
+      document.getElementById("btnLock").disabled = true;
+      document.getElementById("btnLockLabel").textContent = "Sudah Dikunci (CLOSED)";
+      updateStatusUI();
+      window.dispatchEvent(new CustomEvent("sliku:us11-closed", {
+        detail: { closing_date: "2026-12-18", expected_cash: EXPECTED_CASH, actual_cash: currentActualCash, discrepancy_amount: currentActualCash - EXPECTED_CASH, status: "CLOSED" }
+      }));
+    }
+  </script>
 </body>
-
 </html>

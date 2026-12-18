@@ -383,6 +383,7 @@ export default function DailyClosingForm({
   initialDate,
   initialTransactions,
   initialClosingStatus = 'OPEN',
+  initialInputMode = 'manual',
   receiptUploadSlot,
 }: DailyClosingFormProps) {
   const router = useRouter();
@@ -400,7 +401,7 @@ export default function DailyClosingForm({
   };
 
   const [selectedDate, setSelectedDate] = useState<string>(initialDate);
-  const [inputMode, setInputMode] = useState<'manual' | 'receipt'>('manual');
+  const [inputMode, setInputMode] = useState<'manual' | 'receipt'>(initialInputMode);
   const [closingStatus, setClosingStatus] = useState<'OPEN' | 'CLOSED'>(
     initialClosingStatus
   );
@@ -438,6 +439,9 @@ export default function DailyClosingForm({
     paymentMethod === 'TEMPO_UTANG' && isTempoAllowed(accountCategory);
 
   const isClosed = closingStatus === 'CLOSED';
+  const reconciliationHref = `/daily-closing/konfirmasi-rekonsiliasi?date=${encodeURIComponent(
+    selectedDate
+  )}`;
 
   async function handleLogout() {
     try {
@@ -451,6 +455,11 @@ export default function DailyClosingForm({
   async function handleDateChange(newDate: string) {
     if (!newDate) return;
     setSelectedDate(newDate);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      params.set('date', newDate);
+      window.history.replaceState(null, '', `/daily-closing?${params.toString()}`);
+    }
     setIsLoadingDate(true);
     setServerError(null);
 
@@ -708,16 +717,25 @@ export default function DailyClosingForm({
           </div>
 
           {isClosed && (
-            <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 flex items-center gap-3 text-xs sm:text-sm text-amber-900 font-semibold">
-              <SvgIcon
-                name="lock"
-                className="w-4 h-4 shrink-0 text-amber-700"
-              />
-              <span>
-                Buku kas tanggal {formatDisplayDate(selectedDate)} sudah ditutup
-                (<strong>CLOSED</strong>). Pilih tanggal aktif untuk mencatat
-                transaksi baru.
-              </span>
+            <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 font-semibold">
+              <div className="flex items-center gap-3">
+                <SvgIcon
+                  name="lock"
+                  className="w-4 h-4 shrink-0 text-amber-700"
+                />
+                <span>
+                  Buku kas tanggal {formatDisplayDate(selectedDate)} sudah ditutup
+                  (<strong>CLOSED</strong>). Pilih tanggal aktif untuk mencatat
+                  transaksi baru.
+                </span>
+              </div>
+              <Link
+                href={reconciliationHref}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 underline underline-offset-2 hover:opacity-80 shrink-0"
+              >
+                <span>Lihat Rekap Terkunci</span>
+                <SvgIcon name="arrow-right" className="w-3.5 h-3.5" />
+              </Link>
             </div>
           )}
 
@@ -1077,6 +1095,51 @@ export default function DailyClosingForm({
                         ? '...'
                         : `${summary.totalCount} Transaksi`}
                     </span>
+                  </div>
+
+                  <div className="border-t border-[#E6EEEA]" />
+
+                  <div className="pt-1 space-y-2">
+                    {isLoadingDate ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0A434A] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full opacity-50 cursor-not-allowed"
+                      >
+                        <span>Memuat data tanggal...</span>
+                      </button>
+                    ) : isClosed ? (
+                      <Link
+                        href={reconciliationHref}
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F2F8F5] border-[1.5px] border-[#0A434A] text-[#0A434A] text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition"
+                      >
+                        <SvgIcon name="lock" className="w-4 h-4" />
+                        <span>Lihat Hasil Rekonsiliasi (CLOSED)</span>
+                        <SvgIcon name="arrow-right" className="w-4 h-4" />
+                      </Link>
+                    ) : summary.totalCount > 0 ? (
+                      <Link
+                        href={reconciliationHref}
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0A434A] hover:bg-[#073339] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition shadow-2xs"
+                      >
+                        <span>Lanjut ke Konfirmasi Rekonsiliasi</span>
+                        <SvgIcon name="arrow-right" className="w-4 h-4" />
+                      </Link>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0A434A] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full opacity-45 cursor-not-allowed"
+                        >
+                          <span>Lanjut ke Konfirmasi Rekonsiliasi</span>
+                          <SvgIcon name="arrow-right" className="w-4 h-4" />
+                        </button>
+                        <p className="text-[11px] text-[#577378] text-center">
+                          Catat minimal 1 transaksi terlebih dahulu untuk melanjutkan tutup buku.
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

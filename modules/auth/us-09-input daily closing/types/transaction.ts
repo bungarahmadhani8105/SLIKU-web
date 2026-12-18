@@ -26,5 +26,6 @@ export interface DailyClosingFormProps {
   initialDate: string;
   initialTransactions: TransactionRecord[];
   initialClosingStatus?: 'OPEN' | 'CLOSED';
+  initialInputMode?: 'manual' | 'receipt';
   receiptUploadSlot?: React.ReactNode;
 }
