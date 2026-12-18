@@ -20,6 +20,7 @@ import type {
   TransactionRecord,
 } from '../types/transaction';
 import { ReceiptOcrUploader } from '@/modules/auth/us-10-unggah bukti-simulasi ocr';
+import { Sidebar, type DashboardMenuKey } from '@/modules/auth/us-05a-dashboard/components/Sidebar';
 
 const INDONESIAN_MONTHS = [
   'Jan',
@@ -386,6 +387,17 @@ export default function DailyClosingForm({
 }: DailyClosingFormProps) {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const handleSelectMenu = (menu: DashboardMenuKey) => {
+    if (menu === 'daily-closing') return;
+    const routes: Record<DashboardMenuKey, string> = {
+      beranda: '/dashboard',
+      'daily-closing': '/daily-closing',
+      'profil-usaha': '/profil-usaha',
+      riwayat: '/riwayat',
+      'credit-scoring': '/credit-scoring',
+    };
+    router.push(routes[menu]);
+  };
 
   const [selectedDate, setSelectedDate] = useState<string>(initialDate);
   const [inputMode, setInputMode] = useState<'manual' | 'receipt'>('manual');
@@ -569,81 +581,16 @@ export default function DailyClosingForm({
     }
   }
 
-  const SidebarContent = (
-    <div className="flex flex-col justify-between h-full relative overflow-hidden">
-      {/* Bagian Atas: Logo & Menu */}
-      <div className="pt-6 px-4">
-        <Link href="/dashboard" className="flex items-center gap-3 px-2">
-          <SlikuLogoMark />
-          <span className="text-2xl font-extrabold tracking-tight text-white">
-            SLIKU
-          </span>
-        </Link>
-
-        <nav className="mt-8 space-y-1.5" aria-label="Navigasi Utama">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className={`min-h-[44px] flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm transition ${
-                item.active
-                  ? 'bg-white/15 text-white font-extrabold shadow-xs'
-                  : 'text-white/85 hover:text-white hover:bg-white/10 font-semibold'
-              }`}
-            >
-              <SvgIcon name={item.icon} className="w-5 h-5 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      {/* Bagian Bawah: Profil Usaha & Keluar */}
-      <div className="px-4 pb-6 pt-4 border-t border-white/15 relative z-10">
-        <Link
-          href="/profil-usaha"
-          className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/10 transition"
-        >
-          <div className="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <SvgIcon name="user" className="w-4 h-4 text-white" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1">
-              <p className="text-sm font-bold text-white truncate">
-                {merchantName}
-              </p>
-              <SvgIcon
-                name="chevron-down"
-                className="w-3.5 h-3.5 text-white/80 shrink-0"
-              />
-            </div>
-            <p className="text-xs text-white/75 font-medium">UMKM</p>
-          </div>
-        </Link>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-3 min-h-[44px] w-full flex items-center gap-3.5 px-3 py-2 rounded-xl text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
-        >
-          <SvgIcon name="logout" className="w-5 h-5 shrink-0" />
-          <span>Keluar</span>
-        </button>
-      </div>
-
-      {/* Aksen daun hijau lembut di sudut kiri bawah sidebar */}
-      <div className="pointer-events-none absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-[#1C7C76]/35 blur-2xl" />
-    </div>
-  );
-
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAF8EF]">
-      {/* SIDEBAR DESKTOP */}
-      <aside className="hidden lg:block w-[236px] shrink-0 bg-[#0A434A] text-white sticky top-0 h-screen">
-        {SidebarContent}
-      </aside>
-
+      {/* SIDEBAR UTAMA */}
+      <Sidebar
+        activeMenu="daily-closing"
+        onSelectMenu={handleSelectMenu}
+        storeName={merchantName}
+        isMobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
       {/* HEADER MOBILE (< 1024px) */}
       <header className="lg:hidden sticky top-0 z-40 bg-[#0A434A] text-white px-4 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
@@ -665,27 +612,6 @@ export default function DailyClosingForm({
           {merchantName}
         </span>
       </header>
-
-      {/* DRAWER SIDEBAR MOBILE */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/40"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative w-64 max-w-[80vw] bg-[#0A434A] text-white h-full shadow-xl">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Tutup menu navigasi"
-              className="absolute top-4 right-3 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-white/80 hover:text-white"
-            >
-              <SvgIcon name="close" className="w-5 h-5" />
-            </button>
-            {SidebarContent}
-          </div>
-        </div>
-      )}
 
       {/* KONTEN UTAMA KANAN */}
       <div className="flex-1 min-w-0 flex flex-col">
